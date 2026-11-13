@@ -93,3 +93,16 @@ roi_plan:
   flags_file: config/roi_flags.yaml
   flags_key: extended_invalid
   skipped_roi: extended
+verify:
+  expected_roi_hash: 0550eba87f035d129025caa863a251d364cfb9efc8586d229f2c71c4871b518d
+  expected_roi_flags_sha256: e3231b86ee9f1b4fa43497fe672bb43f0fe5371a29f0352fe656b09f60531f83
+  expected_manifest_files: 217
+  first_year: 2018
+  last_year: 2026
+  metadata_files: [manifest.json, run_state.json]
+  tidy_dir: tidy
+  reflectance_bands: [B1, B2, B3, B4, B5, B6, B7, B8, B8A, B9, B11, B12]
+  reflectance_reducers: [mean, median]
+  reflectance_dn_max: 10000
+  few_scenes_per_year: 30
+  output_root: data/interim/gee_verify
