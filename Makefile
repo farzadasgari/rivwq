@@ -112,3 +112,7 @@ match-audits:
 .PHONY: gate-a
 gate-a:
 	$(PY) pipeline/gate_a_report.py --gee-run-id $(GEE_RUN_ID) $(if $(PREFIX),--prefix $(PREFIX),)
+
+.PHONY: verify-gee
+verify-gee:
+	$(PY) pipeline/verify_gee.py --run-id $(RUN_ID) $(if $(COMPARE_RUN_ID),--compare-run-id $(COMPARE_RUN_ID),)
