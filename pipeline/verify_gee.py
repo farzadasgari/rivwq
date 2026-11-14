@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from rivwq import data_runs
 from rivwq.gee import checks, export, manifest, roi, roi_plan, verify
 
 
@@ -76,6 +77,10 @@ def main() -> None:
     run_dir = raw_root / args.run_id
     out = args.out or roi.REPO_ROOT / settings["output_root"] / args.run_id
     out.mkdir(parents=True, exist_ok=True)
+    run_id_result = data_runs.run_id_check(run_dir)
+    claimed_elsewhere = data_runs.other_folders_with_run_id(raw_root, args.run_id)
+    for folder in claimed_elsewhere:
+        print(f"WARNING: {raw_root / folder} also has manifest run_id {args.run_id}")
     current = manifest.read_json(run_dir / "manifest.json")
     state = manifest.read_json(run_dir / "run_state.json")
     sites = list(current["sites"])
@@ -123,6 +128,7 @@ def main() -> None:
         write_table(comparison, out, "compare_runs")
 
     hard = {
+        "run_id_matches_folder": run_id_result["ok"],
         "manifest_entries_ok": bool(integrity["ok"].all()),
         "tidy_outside_manifest_empty": not tidy_extra,
         "run_state_ok": state_result["ok"],
@@ -135,6 +141,8 @@ def main() -> None:
     summary = {
         "run_id": args.run_id,
         "hard_checks": hard,
+        "run_id_check": run_id_result,
+        "warning_other_folders_with_run_id": claimed_elsewhere,
         "all_hard_checks_pass": all(hard.values()),
         "manifest_files": len(current["files"]),
         "manifest_failures": integrity.loc[~integrity["ok"], "path"].tolist(),
