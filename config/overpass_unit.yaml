@@ -1,0 +1,60 @@
+unit:
+  key:
+    - site_no
+    - utc_date
+    - target
+  datatake_key:
+    - site_no
+    - datatake
+    - target
+  order:
+    - column: valid_count
+      ascending: false
+    - column: mgrs_tile
+      ascending: true
+    - column: system_index
+      ascending: true
+  datatake_separator: "_"
+  datatake_position: 0
+paths:
+  input_root: data/interim/matched_full
+  output_root: data/interim/matched_full
+  gate_file: matched_overpass_2018_2024.parquet
+  sealed_file: matched_overpass_sealed_2025_plus.parquet
+  dropped_gate_file: dropped_overpass_2018_2024.parquet
+  dropped_sealed_file: dropped_overpass_sealed_2025_plus.parquet
+  manifest_file: manifest_overpass.json
+  report_prefix: "06e_"
+  comparison_prefix: "06e_op_"
+excluded_sensitivity_site: "01646500"
+diagnostics:
+  same_pixel_set_min_total_count_ratio: 0.95
+  agreement_quantile: 0.9
+  count_quantiles:
+    - 0.1
+    - 0.5
+    - 0.9
+  tidy_columns:
+    - system_index
+    - time_utc
+    - mgrs_tile
+    - relative_orbit
+    - spacecraft
+    - site_no
+    - roi
+    - erosion_px
+    - cloud_variant
+    - total_count
+    - valid_count
+    - valid_fraction
+verdict_order:
+  GO: 0
+  GO-WITH-CAVEAT: 1
+  EXPLORATORY: 1
+  NO-GO: 2
+config_files:
+  - overpass_unit.yaml
+  - gate_a.yaml
+  - full_run.yaml
+  - matching.yaml
+  - data.yaml
