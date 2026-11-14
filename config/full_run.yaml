@@ -1,0 +1,84 @@
+paths:
+  matched_input_root: data/interim/matched
+  output_root: data/interim/matched_full
+  primary_file: matched_primary_2018_2024.parquet
+  sealed_file: matched_sealed_2025_plus.parquet
+  manifest_file: manifest.json
+  report_prefix: "06_full_"
+reading_time_tolerance_seconds: 1.0
+native_tolerance_epsilon_minutes: 0.001
+count_check_chunk_rows: 200000
+variants:
+  windows:
+    - nearest
+    - median_15
+    - median_30
+    - median_60
+    - daily_mean
+  qc_levels:
+    - standard
+    - lenient
+    - strict
+  cloud:
+    - cs50
+    - cs60
+    - cs70
+    - scl
+  rois:
+    - near_gauge
+    - reach
+    - extended
+  erosion_px:
+    - 0
+    - 1
+reflectance_flag:
+  bands:
+    - B1
+    - B2
+    - B3
+    - B4
+    - B5
+    - B6
+    - B7
+    - B8
+    - B8A
+    - B9
+    - B11
+    - B12
+  reducers:
+    - mean
+    - median
+  threshold_dn: 10000.0
+selection_audit:
+  quantile_levels:
+    - 0.05
+    - 0.25
+    - 0.5
+    - 0.75
+    - 0.95
+  decile_count: 10
+  discharge_class_edges:
+    - 0.2
+    - 0.4
+    - 0.6
+    - 0.8
+  seasons:
+    DJF:
+      - 12
+      - 1
+      - 2
+    MAM:
+      - 3
+      - 4
+      - 5
+    JJA:
+      - 6
+      - 7
+      - 8
+    SON:
+      - 9
+      - 10
+      - 11
+focus_site_year:
+  site_no: "15041200"
+  year: 2018
