@@ -1,0 +1,52 @@
+primary:
+  roi: reach
+  erosion_px: 0
+  cloud_variant: cs60
+  qc_level: standard
+  matching_variant: nearest
+  valid_fraction:
+    kind: at_least
+    value: 0.5
+sensitivity:
+  valid_gt_0:
+    valid_fraction:
+      kind: above
+      value: 0.0
+periods:
+  gate_start: "2018-01-01"
+  gate_end: "2024-12-31"
+  sealed_start: "2025-01-01"
+evaluable_group_min_rows: 30
+turbidity_do:
+  targets:
+    - turbidity
+    - dissolved_oxygen
+  go_pooled_min_rows: 500
+  go_groups_floor: 8
+  go_groups_share_of_core_groups: 0.75
+  max_group_share: 0.25
+  no_go_pooled_below_rows: 200
+  no_go_groups_below: 8
+fchl:
+  pooled_stations:
+    - "06887500"
+    - "06888990"
+    - "06892350"
+    - "06892518"
+  separate_stations:
+    - "01463500"
+  go_pooled_min_rows: 150
+  go_min_stations: 3
+  station_min_rows: 30
+regime:
+  turbidity_threshold_fnu: 200.0
+  min_pooled_rows: 30
+out_of_time:
+  approved_only_co_primary_below_rows: 100
+  scenario_c_excluded_sites:
+    - "01438500"
+    - "03378500"
+    - "01463500"
+    - "01184000"
+informational:
+  valid_pixel_count_distribution: true
