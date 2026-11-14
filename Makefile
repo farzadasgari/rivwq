@@ -139,3 +139,7 @@ overpass-reports:
 .PHONY: gate-table-audit
 gate-table-audit:
 	$(PY) pipeline/gate_table_audit.py
+
+.PHONY: covariates-overpass
+covariates-overpass:
+	$(PY) pipeline/covariates_overpass.py $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(REPORT_DIR),--report-dir $(REPORT_DIR),)
