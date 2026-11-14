@@ -1,0 +1,45 @@
+table_path: data/interim/matched_full/gee_20261109/matched_overpass_2018_2024.parquet
+expected_sha256_prefix: b77916c4
+usgs_catalog_path: data/raw/usgs/iv_20261104/series_catalog.csv
+report_dir: "~/Work/rivwq_CC/03_validation"
+prefix: "01_"
+core_layer: core
+qc_level: standard
+fchl_target: fchl
+turbidity_target: turbidity
+separate_fchl_stations:
+  - "01463500"
+turbidity_thresholds_fnu:
+  - 0.1
+  - 0.5
+  - 1.0
+  - 2.0
+missing_text: not documented
+expected_overpass_rows: 18410
+primary_table_path: data/interim/matched_full/gee_20261109/matched_primary_2018_2024.parquet
+primary_sha256_prefix: e53842c5
+primary_expected_rows: 23926
+per_site_dir: data/interim/matched/gee_20261109/standard
+per_site_pattern: matched_{site_no}.parquet
+per_site_variant: nearest
+gee_tidy_dir: data/raw/gee/gee_20261109/tidy
+gee_file_pattern: "{site_no}_{year}.parquet"
+first_year: 2018
+last_year: 2024
+last_allowed_date: "2024-12-31"
+covariate_columns:
+  discharge: discharge_value
+  stage: stage_value
+temperature_label: temperature
+temperature_not_computable: not computable, not in any matched table
+catalog_columns:
+  - site_no
+  - parameter_code
+  - unit_of_measure
+  - begin
+  - end
+n_eff_label: sum of station n_eff (Gate A method; upper bound if stations in a group are dependent)
+reference_n_eff:
+  turbidity: 2857
+  dissolved_oxygen: 497
+  fchl: 210
