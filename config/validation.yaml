@@ -1,15 +1,459 @@
+scope:
+  modelling_table: matched_overpass_2018_2024
+  covariates_table: covariates_overpass_2018_2024
+  join: one_to_one
+  join_keys:
+    - site_no
+    - target
+    - utc_date
+    - system_index
+  layer: core
+  qc_level: standard
+  unit: overpass
+  training_first_year: 2018
+  training_last_year: 2024
+  sealed_first_year: 2025
+  sealed_until: out_of_time_test
+targets:
+  turbidity:
+    scale: log10
+    floor_rule_active: false
+    stop_if_value_at_or_below: 0
+    cv_groups: 13
+  dissolved_oxygen:
+    scale: raw
+    unit: mg/L
+    cv_groups: 11
+  fchl:
+    scale: raw
+    unit: RFU
+    parameter_code: "32320"
+    stations: core_kansas
+    station_count: 4
+    excluded_stations:
+      - "01463500"
+future_work:
+  - dissolved_oxygen_percent_saturation
+features:
+  seasonal:
+    harmonics: 2
+    period_days: 365.25
+    day_source: utc_scene_date
+    year_or_trend_feature: false
+  optical:
+    statistic: median
+    sensitivity_statistic: mean
+    primary_bands:
+      - B2
+      - B3
+      - B4
+      - B5
+      - B6
+      - B7
+      - B8
+      - B8A
+      - B11
+      - B12
+    sensitivity_added_bands:
+      - B1
+      - B9
+    indices:
+      NDCI:
+        - B5
+        - B4
+      NDTI:
+        - B4
+        - B3
+      NDWI:
+        - B3
+        - B8
+      MNDWI:
+        - B3
+        - B11
+      NDVI:
+        - B8
+        - B4
+    denominator_valid_above: 0
+    invalid_denominator: missing
+    count_invalid_denominators: true
+    dropped_duplicate_indices:
+      - NDPI
+      - GNDVI
+      - 2BDA
+      - RR
+    reflectance_divisor: 10000
+    dn_flag_threshold: 10000
+    dn_flag_bands: primary
+    dn_flag_clipped: false
+    dn_flag_is_feature: false
+    dn_flag_sensitivity_excludes_rows: true
+  excluded:
+    - year
+    - trend
+    - raw_stage
+    - station_id
+    - coordinates
+    - drainage_area
+  excluded_scene_metadata:
+    - valid_pixel_share
+    - pixel_counts
+    - spread
+    - sun_angles
+    - view_angles
+  duplicate_guard:
+    method: spearman
+    absolute_correlation_limit: 0.999
+    uses_targets: false
+  groups:
+    S:
+      - doy_sin_1
+      - doy_cos_1
+      - doy_sin_2
+      - doy_cos_2
+    H:
+      - log_q_spec
+      - dlogq_24h
+    T:
+      - temp_c
+    O:
+      - B2
+      - B3
+      - B4
+      - B5
+      - B6
+      - B7
+      - B8
+      - B8A
+      - B11
+      - B12
+      - NDCI
+      - NDTI
+      - NDWI
+      - MNDWI
+      - NDVI
+  sets:
+    S:
+      - doy_sin_1
+      - doy_cos_1
+      - doy_sin_2
+      - doy_cos_2
+    S_H:
+      - doy_sin_1
+      - doy_cos_1
+      - doy_sin_2
+      - doy_cos_2
+      - log_q_spec
+      - dlogq_24h
+    R:
+      - doy_sin_1
+      - doy_cos_1
+      - doy_sin_2
+      - doy_cos_2
+      - log_q_spec
+      - dlogq_24h
+      - temp_c
+    O:
+      - B2
+      - B3
+      - B4
+      - B5
+      - B6
+      - B7
+      - B8
+      - B8A
+      - B11
+      - B12
+      - NDCI
+      - NDTI
+      - NDWI
+      - MNDWI
+      - NDVI
+    O_S:
+      - B2
+      - B3
+      - B4
+      - B5
+      - B6
+      - B7
+      - B8
+      - B8A
+      - B11
+      - B12
+      - NDCI
+      - NDTI
+      - NDWI
+      - MNDWI
+      - NDVI
+      - doy_sin_1
+      - doy_cos_1
+      - doy_sin_2
+      - doy_cos_2
+    Full:
+      - doy_sin_1
+      - doy_cos_1
+      - doy_sin_2
+      - doy_cos_2
+      - log_q_spec
+      - dlogq_24h
+      - temp_c
+      - B2
+      - B3
+      - B4
+      - B5
+      - B6
+      - B7
+      - B8
+      - B8A
+      - B11
+      - B12
+      - NDCI
+      - NDTI
+      - NDWI
+      - MNDWI
+      - NDVI
+  sensitivity_r0:
+    sets:
+      - R
+      - Full
+    dropped_feature: dlogq_24h
+    common_complete_case: own
+  ablations:
+    base_set: Full
+    drop_one_group:
+      visible:
+        - B2
+        - B3
+        - B4
+      red_edge:
+        - B5
+        - B6
+        - B7
+      nir:
+        - B8
+        - B8A
+      swir:
+        - B11
+        - B12
+      indices:
+        - NDCI
+        - NDTI
+        - NDWI
+        - MNDWI
+        - NDVI
+    adjacency_check_drop:
+      - B7
+      - B8
+      - B8A
 splits:
-  - random
-  - blocked_time
-  - scene_grouped
-  - leave_year_out
-  - out_of_time
-folds:
-  outer: null
-  inner: null
-seeds: null
+  headline:
+    scheme: leave_one_cv_group_out
+    evaluation_weighting: equal_per_group
+    tests: transfer_to_new_river
+    is_forecasting: false
+  inner:
+    scheme: leave_group_out
+    applies_to:
+      - tuning
+      - random_forest_stacking
+    random_folds_allowed: false
+  fchl:
+    schemes:
+      - leave_one_station_out
+      - leave_year_out
+    station_folds: 4
+    label: within_river
+  out_of_time:
+    training_first_year: 2018
+    training_last_year: 2024
+    test_first_year: 2025
+    frozen: true
+    scored_once_per_frozen_configuration: true
+  sensitivities:
+    headline: false
+    training_weights: inverse_group_size
+    without_cv_groups:
+      - kansas
+    with_stations:
+      - "09180500"
+    without_stations:
+      - "01646500"
+    groupings:
+      - river_only
+      - basin_only
+    same_date_exclusion: drop_training_rows_with_same_utc_date_as_any_test_row
+  leakage_ladder:
+    diagnostic_only: true
+    schemes:
+      - random_5_fold
+      - leave_year_out
+    random_folds: 5
+    seeds:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+  artifacts:
+    indices_saved: true
+    indices_hashed: true
+    indices_hash_algorithm: sha256
+    group_in_train_and_test_allowed: false
+    decisions_use_test_folds: false
+    decisions_use_sealed_data: false
+metrics:
+  skill:
+    reference_set: R
+    reference_set_absolute: S
+    always_reported_with_R:
+      - S_H
+    formula: 1 - MSE_model / MSE_R
+    headline: macro_average_over_groups
+    shown_with_headline:
+      - median_group_skill
+      - wins
+      - worst_group
+      - every_group_score
+      - test_rows
+      - n_eff
+    worst_group_dropped: false
+    pooled_score: secondary
+  min_rows_for_macro_average: 30
+  below_min_rows_in_macro_average: false
+  below_min_rows_shown_and_flagged: true
+  n_eff_flag_below: 30
+  low_n_eff: flagged_not_dropped
+  turbidity_scale: log10
+  raw_scale:
+    metrics:
+      - rmse
+      - mae
+      - bias
+      - nse
+    back_transform: ten_to_the_power_of_prediction
+    correction_applied: false
+    table_states_mean_biased_low: true
+  regimes:
+    threshold_fnu: 200
+    sides:
+      - below
+      - above
+    predictions: pooled_over_held_out_groups
+    interval: group_level_bootstrap
+    metrics:
+      - log_error
+      - bias
+    r2_reported: false
+    quantile_bins: 10
+    quantile_edges_from: pooled_observed_held_out_rows
+learners:
+  same_learner_budget_seeds_inner_folds_for_every_feature_set: true
+  common_complete_case_rows_per_target: true
+  floor_references:
+    - training_mean
+    - linear_harmonic_regression_on_S
+  primary: random_forest
+  second: hist_gradient_boosting
+  after_gate_b_core_result:
+    - mlp
+    - stacking
+  seeds:
+    - 0
+    - 1
+    - 2
+    - 3
+    - 4
+  seed_spread_reported_separately: true
+  seed_spread_in_ci: false
+  optimisation:
+    objective: headline_mse
+    turbidity_objective_scale: log10
+    inner_folds: leave_group_out
+    settings_file: config/models.yaml
+    settings_committed_before_first_model_run: true
 bootstrap:
-  method: block
-  resamples: null
-  block_length_days: null
-  confidence_level: null
+  resamples: 2000
+  confidence_level: 0.95
+  interval: percentile
+  seed: 20261109
+  resamples_scores_without_retraining: true
+  main:
+    unit: cv_group
+    statistic: mean_delta
+  blocks:
+    unit:
+      - group
+      - year
+      - month
+    stations_of_group_together: true
+    used_for:
+      - per_group_intervals
+      - fchl
+      - out_of_time
+    sensitivity_block_months: 3
+inference:
+  delta: ln_MSE_Full - ln_MSE_R
+  paired_same_rows: true
+  learner: random_forest
+  gain: 1 - exp(mean_delta)
+  macro_skill_used_for_label: false
+  sign_flip_permutation:
+    exact: true
+    part_of_rule: false
+  n_eff_versions:
+    - raw_target_station_sum
+    - out_of_group_residuals_of_R
+  most_do_groups_expected_flagged: true
+  n_eff_aggregation: sum_of_station_ar1_values
+  n_eff_is_upper_bound_if_stations_dependent: true
+  comparisons:
+    primary: Full_vs_R
+    secondary_no_label:
+      - R_vs_S_H
+      - S_H_vs_S
+label:
+  gain_threshold: 0.05
+  clear_gain:
+    upper_bound_below: 0
+    gain_at_least_threshold: true
+    wins_more_than_share_of_groups: 0.5
+    mean_delta_below_after_dropping_any_one_group: 0
+  no_gain:
+    interval_includes: 0
+    gain_below_threshold: true
+    or_full_worse: true
+  unclear: everything_else
+  robustness_learner: hist_gradient_boosting
+  robustness_rule: same_rule
+  label_if_robustness_differs: learner-dependent
+  sensitivity_gain_threshold: 0.10
+  fchl_label_assigned: false
+  fchl_reported_as: within_river_exploratory
+  out_of_time_confirmation:
+    reported_beside_label: true
+    disagreements: reported_not_resolved
+out_of_time_scenarios:
+  - all_data_with_provisional_labels
+  - approved_only
+  - without_high_provisional_stations
+high_provisional:
+  share_above: 0.6
+  stations:
+    - "01438500"
+    - "03378500"
+    - "01463500"
+    - "01184000"
+reporting:
+  claim_wording: "beyond in-situ hydraulics, seasonality and water temperature"
+discipline:
+  plots_of_sealed_reflectance_against_targets_before_freeze: false
+  fits_on_sealed_reflectance_before_freeze: false
+  outlier_deletion: false
+  imputation: false
+  smoothing: false
+  covariate_matching: same_as_target_matching_rule
+  frozen_number_changes_by: logged_decision_only
+not_yet_registered:
+  - gate_c_rules
+  - config_models_yaml
+  - mlp
+  - stacking
