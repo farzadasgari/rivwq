@@ -119,3 +119,11 @@ gate-a:
 .PHONY: verify-gee
 verify-gee:
 	$(PY) pipeline/verify_gee.py --run-id $(GEE_READ_RUN) $(if $(COMPARE_RUN_ID),--compare-run-id $(COMPARE_RUN_ID),)
+
+.PHONY: match-full
+match-full:
+	$(PY) pipeline/build_primary_tables.py --gee-run-id $(MATCH_GEE_RUN) $(if $(OUT_DIR),--out-dir $(OUT_DIR),)
+
+.PHONY: full-reports
+full-reports:
+	$(PY) pipeline/full_run_reports.py --gee-run-id $(MATCH_GEE_RUN) $(if $(REPORT_DIR),--report-dir $(REPORT_DIR),)
