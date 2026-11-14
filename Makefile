@@ -1,5 +1,8 @@
 PY := $(if $(wildcard .venv/bin/python),.venv/bin/python,python3)
 YEARS_OPTION := $(if $(YEARS),--years $(YEARS),)
+CURRENT_GEE_RUN = $(shell $(PY) pipeline/current_run.py gee)
+GEE_READ_RUN = $(or $(RUN_ID),$(CURRENT_GEE_RUN))
+MATCH_GEE_RUN = $(or $(GEE_RUN_ID),$(CURRENT_GEE_RUN))
 
 .PHONY: scout width-cloud gate-c sites download-iv qc-iv qc-rules harden-manifest site-rules-iv gee-pilot gee-full gee-start gee-stop gee-status gee-checks roi-connectivity roi-flags roi-plan check test lint nocomments all step-01 step-02 step-03 step-04 step-05 step-06 step-07 step-08 step-09
 
@@ -79,7 +82,7 @@ gee-full:
 	$(PY) pipeline/02_extract_gee.py --mode full --run-id $(RUN_ID) $(YEARS_OPTION)
 
 gee-checks:
-	$(PY) pipeline/gee_checks.py --run-id $(RUN_ID) --out $(OUT)
+	$(PY) pipeline/gee_checks.py --run-id $(GEE_READ_RUN) --out $(OUT)
 
 gee-start:
 	mkdir -p data/interim/gee_logs
@@ -89,7 +92,7 @@ gee-stop:
 	kill -TERM $$(cat data/interim/gee_logs/$(RUN_ID).pid)
 
 gee-status:
-	$(PY) pipeline/gee_status.py --run-id $(RUN_ID) $(YEARS_OPTION)
+	$(PY) pipeline/gee_status.py --run-id $(GEE_READ_RUN) $(YEARS_OPTION)
 
 roi-connectivity:
 	$(PY) pipeline/roi_connectivity_survey.py --report-dir $(OUT)
@@ -103,7 +106,7 @@ roi-plan:
 
 .PHONY: match
 match:
-	$(PY) pipeline/build_matched_table.py --gee-run-id $(GEE_RUN_ID)
+	$(PY) pipeline/build_matched_table.py --gee-run-id $(MATCH_GEE_RUN)
 
 .PHONY: match-audits
 match-audits:
@@ -111,8 +114,8 @@ match-audits:
 
 .PHONY: gate-a
 gate-a:
-	$(PY) pipeline/gate_a_report.py --gee-run-id $(GEE_RUN_ID) $(if $(PREFIX),--prefix $(PREFIX),)
+	$(PY) pipeline/gate_a_report.py --gee-run-id $(MATCH_GEE_RUN) $(if $(PREFIX),--prefix $(PREFIX),)
 
 .PHONY: verify-gee
 verify-gee:
-	$(PY) pipeline/verify_gee.py --run-id $(RUN_ID) $(if $(COMPARE_RUN_ID),--compare-run-id $(COMPARE_RUN_ID),)
+	$(PY) pipeline/verify_gee.py --run-id $(GEE_READ_RUN) $(if $(COMPARE_RUN_ID),--compare-run-id $(COMPARE_RUN_ID),)
