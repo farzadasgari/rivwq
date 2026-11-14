@@ -143,3 +143,7 @@ gate-table-audit:
 .PHONY: covariates-overpass
 covariates-overpass:
 	$(PY) pipeline/covariates_overpass.py $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(REPORT_DIR),--report-dir $(REPORT_DIR),)
+
+.PHONY: validation-splits
+validation-splits:
+	$(PY) pipeline/validation_splits.py --out-dir $(OUT_DIR)
