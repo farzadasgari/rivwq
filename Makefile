@@ -127,3 +127,11 @@ match-full:
 .PHONY: full-reports
 full-reports:
 	$(PY) pipeline/full_run_reports.py --gee-run-id $(MATCH_GEE_RUN) $(if $(REPORT_DIR),--report-dir $(REPORT_DIR),)
+
+.PHONY: overpass-tables
+overpass-tables:
+	$(PY) pipeline/build_overpass_tables.py --gee-run-id $(MATCH_GEE_RUN) $(if $(OUT_DIR),--out-dir $(OUT_DIR),)
+
+.PHONY: overpass-reports
+overpass-reports:
+	$(PY) pipeline/overpass_reports.py --gee-run-id $(MATCH_GEE_RUN) $(if $(OVERPASS_DIR),--overpass-dir $(OVERPASS_DIR),) $(if $(REPORT_DIR),--report-dir $(REPORT_DIR),)
