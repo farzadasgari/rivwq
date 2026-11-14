@@ -135,3 +135,7 @@ overpass-tables:
 .PHONY: overpass-reports
 overpass-reports:
 	$(PY) pipeline/overpass_reports.py --gee-run-id $(MATCH_GEE_RUN) $(if $(OVERPASS_DIR),--overpass-dir $(OVERPASS_DIR),) $(if $(REPORT_DIR),--report-dir $(REPORT_DIR),)
+
+.PHONY: gate-table-audit
+gate-table-audit:
+	$(PY) pipeline/gate_table_audit.py
