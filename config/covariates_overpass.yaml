@@ -1,0 +1,70 @@
+output_file: covariates_overpass_2018_2024.parquet
+manifest_file: manifest_covariates_overpass.json
+report_dir: "~/Work/rivwq_CC/03_validation"
+prefix: "02_"
+tidy_file_pattern: "{site_no}_{year}.parquet"
+series:
+  temperature: "00010"
+  discharge: "00060"
+  stage: "00065"
+matched_features:
+  - series: temperature
+    value: temp_c
+    dt: temp_dt_min
+    lag_hours: 0
+  - series: discharge
+    value: q_cfs
+    dt: q_dt_min
+    lag_hours: 0
+  - series: discharge
+    value: q_24h_cfs
+    dt: q_24h_dt_min
+    lag_hours: 24
+  - series: stage
+    value: stage_ft
+    dt: stage_dt_min
+    lag_hours: 0
+reasons:
+  no_valid_reading: no_valid_reading_within_tolerance
+  before_series_start: before_series_start
+  q_not_positive: q_not_positive
+  no_drainage_area: no_drainage_area
+derived:
+  log_q_spec: log_q_spec
+  dlogq: dlogq_24h
+  drainage_area: drainage_area_sqmi
+  discharge: q_cfs
+  discharge_lagged: q_24h_cfs
+reason_suffix: "_reason"
+key:
+  - site_no
+  - target
+  - utc_date
+  - system_index
+count_features:
+  - temp_c
+  - q_cfs
+  - q_24h_cfs
+  - stage_ft
+  - log_q_spec
+  - dlogq_24h
+headline_features:
+  - temp_c
+  - log_q_spec
+  - dlogq_24h
+variable_sets:
+  full:
+    - log_q_spec
+    - dlogq_24h
+    - temp_c
+  r0:
+    - log_q_spec
+    - temp_c
+expected_band_count: 12
+config_files:
+  - covariates_overpass.yaml
+  - gate_table_audit.yaml
+  - matching.yaml
+  - qc.yaml
+  - gate_a.yaml
+  - full_run.yaml
