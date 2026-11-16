@@ -1,0 +1,36 @@
+amends: config/validation.yaml
+decision: D13
+min_rows_rule:
+  row_count: held_out_test_rows_per_comparison
+  included_when_rows_at_least: metrics.min_rows_for_macro_average
+  applies_to:
+    - macro_skill
+    - median_group_skill
+    - mean_delta
+    - gain
+    - wins
+    - jackknife
+    - sign_flip
+    - group_bootstrap
+    - month_block_bootstrap
+  excluded_groups_shown_and_flagged: true
+  wins_denominator: included_groups
+  jackknife_drops: one_included_group_at_a_time
+  worst_group_over: all_groups
+  worst_group_dropped: false
+  worst_group_flagged_if_below_min_rows: true
+  label_states_excluded_groups: true
+no_gain:
+  full_worse_when: mean_delta_above_zero
+sign_flip:
+  alternative: two_sided
+  ties_count_as_extreme: true
+  enumeration: exact_over_included_groups
+block_bootstrap:
+  sensitivity_blocks: calendar_quarters
+  sensitivity_block_month_lists:
+    - [1, 2, 3]
+    - [4, 5, 6]
+    - [7, 8, 9]
+    - [10, 11, 12]
+  stations_of_group_together: true
