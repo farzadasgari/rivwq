@@ -147,3 +147,7 @@ covariates-overpass:
 .PHONY: validation-splits
 validation-splits:
 	$(PY) pipeline/validation_splits.py --out-dir $(OUT_DIR)
+
+.PHONY: validation-features
+validation-features:
+	$(PY) pipeline/validation_features.py --splits-dir $(SPLITS_DIR) --out-dir $(OUT_DIR)
