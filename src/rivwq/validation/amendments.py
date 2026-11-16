@@ -36,6 +36,62 @@ SCHEMA = {
         "sensitivity_block_month_lists": LEAF,
         "stations_of_group_together": LEAF,
     },
+    "d14_decision": LEAF,
+    "raw_scale_bias": {
+        "definition": LEAF,
+        "negative_means": LEAF,
+        "caption_states_definition": LEAF,
+        "never_called": LEAF,
+    },
+    "fchl_block_bootstrap": {
+        "schemes": LEAF,
+        "statistic": LEAF,
+        "block_unit": LEAF,
+        "stations_of_group_together": LEAF,
+        "settings_section": LEAF,
+        "per_station_deltas": LEAF,
+        "label_assigned": LEAF,
+        "min_rows_rule": LEAF,
+        "equals_two_level_bootstrap_with_one_group": LEAF,
+        "reported_as": LEAF,
+    },
+    "out_of_time": {
+        "statistic": LEAF,
+        "bootstrap": LEAF,
+        "block_unit": LEAF,
+        "blocks_resampled_within_each_included_group": LEAF,
+        "groups_resampled": LEAF,
+        "settings_section": LEAF,
+        "gain": LEAF,
+        "reported_per_scenario": LEAF,
+        "fchl_statistic": LEAF,
+        "pooled_delta": {
+            "role": LEAF,
+            "rows": LEAF,
+            "includes_groups_below_min_rows": LEAF,
+            "interval": LEAF,
+            "used_for_tag_or_label": LEAF,
+        },
+    },
+    "agreement_tag": {
+        "reporting_only": LEAF,
+        "changes_label": LEAF,
+        "replaces_disagreements_rule": LEAF,
+        "numbers_shown_with_tag": LEAF,
+        "confirmed": LEAF,
+        "not_confirmed": LEAF,
+        "not_applicable": LEAF,
+        "clear_gain_confirmed_when": LEAF,
+        "clear_gain_threshold": LEAF,
+        "no_gain_confirmed_when": LEAF,
+        "no_gain_not_confirmed_when": LEAF,
+        "unclear": LEAF,
+        "without_label": LEAF,
+    },
+    "n_eff_settings": {
+        "file": LEAF,
+        "keys": LEAF,
+    },
 }
 
 
@@ -79,3 +135,20 @@ def load_amendments(path: Path = AMENDMENTS_PATH) -> dict:
 def require(value: object, supported: object, name: str) -> None:
     if value != supported:
         raise UnsupportedSettingError(f"{name} = {value!r}; this code supports {supported!r}")
+
+
+def resolve(mapping: dict, pointer: str) -> object:
+    value = mapping
+    for key in pointer.split("."):
+        value = value[key]
+    return value
+
+
+def pointed_values(pointer_section: dict, root: Path = audit.REPO_ROOT) -> dict:
+    with open(root / pointer_section["file"], encoding="utf-8") as handle:
+        source = yaml.safe_load(handle)
+    return {pointer.split(".")[-1]: resolve(source, pointer) for pointer in pointer_section["keys"]}
+
+
+def n_eff_settings(amendments: dict) -> dict:
+    return pointed_values(amendments["n_eff_settings"])
