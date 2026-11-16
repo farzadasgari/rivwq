@@ -17,6 +17,7 @@ ROW_COUNT_RULE = "held_out_test_rows_per_comparison"
 BACK_TRANSFORM = "ten_to_the_power_of_prediction"
 EDGES_SOURCE = "pooled_observed_held_out_rows"
 BIAS_DEFINITION = "mean(predicted - observed)"
+BIAS_NEGATIVE_MEANS = "under_prediction"
 
 
 class NonPositiveTargetError(ValueError):
@@ -209,9 +210,26 @@ def skill_versus_references(
     }
 
 
-def raw_scale_metrics(observed_raw: object, predicted_log10: object, settings: dict) -> dict:
+def check_bias_registration(raw: dict, amendments: dict) -> dict:
+    bias = amendments["raw_scale_bias"]
+    am.require(bias["definition"], BIAS_DEFINITION, "raw_scale_bias.definition")
+    am.require(bias["negative_means"], BIAS_NEGATIVE_MEANS, "raw_scale_bias.negative_means")
+    am.require(bias["caption_states_definition"], True, "raw_scale_bias.caption_states")
+    forbidden = bias["never_called"].lower()
+    if any(forbidden in name.lower() for name in raw["metrics"]):
+        raise am.UnsupportedSettingError(f"no metric may be called {bias['never_called']}")
+    return bias
+
+
+def raw_scale_metrics(
+    observed_raw: object,
+    predicted_log10: object,
+    settings: dict,
+    amendments: dict | None = None,
+) -> dict:
     metrics = settings["metrics"]
     raw = metrics["raw_scale"]
+    bias = check_bias_registration(raw, amendments or am.load_amendments())
     am.require(metrics["turbidity_scale"], LOG10, "metrics.turbidity_scale")
     am.require(raw["back_transform"], BACK_TRANSFORM, "metrics.raw_scale.back_transform")
     am.require(raw["correction_applied"], False, "metrics.raw_scale.correction_applied")
@@ -227,7 +245,9 @@ def raw_scale_metrics(observed_raw: object, predicted_log10: object, settings: d
     }
     return {
         **{name: values[name] for name in raw["metrics"]},
-        "bias_definition": BIAS_DEFINITION,
+        "bias_definition": bias["definition"],
+        "bias_negative_means": bias["negative_means"],
+        "caption_states_bias_definition": bias["caption_states_definition"],
         "back_transform": raw["back_transform"],
         "correction_applied": raw["correction_applied"],
         "mean_biased_low": raw["table_states_mean_biased_low"],

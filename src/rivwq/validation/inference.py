@@ -4,7 +4,6 @@ import itertools
 
 import numpy as np
 import pandas as pd
-import yaml
 
 from rivwq.matching import gate_a
 from rivwq.validation import amendments as am
@@ -29,8 +28,6 @@ EXACT_OVER_INCLUDED = "exact_over_included_groups"
 FULL_WORSE_RULE = "mean_delta_above_zero"
 N_EFF_VERSIONS = ["raw_target_station_sum", "out_of_group_residuals_of_R"]
 N_EFF_AGGREGATION = "sum_of_station_ar1_values"
-GATE_A_SECTION = "gate_a"
-MATCHING_PATH = audit.MATCHING_PATH
 
 
 class NoIncludedGroupsError(ValueError):
@@ -162,9 +159,12 @@ def block_delta(rows: np.ndarray, sse_model: np.ndarray, sse_reference: np.ndarr
     return metrics.log_mse_difference(sse_model / rows, sse_reference / rows)
 
 
-def block_bootstrap_replicates(blocks: pd.DataFrame, settings: dict) -> np.ndarray:
+def block_bootstrap_replicates(
+    blocks: pd.DataFrame, settings: dict, rng: np.random.Generator | None = None
+) -> np.ndarray:
     boot = bootstrap_settings(settings)
-    rng = np.random.default_rng(boot["seed"])
+    if rng is None:
+        rng = np.random.default_rng(boot["seed"])
     draws = rng.integers(0, len(blocks), size=(boot["resamples"], len(blocks)))
     rows = blocks["rows"].to_numpy()[draws].sum(axis=1)
     sse_model = blocks["sse_model"].to_numpy()[draws].sum(axis=1)
@@ -319,9 +319,8 @@ def secondary_comparisons(
     }
 
 
-def gate_a_settings(path=MATCHING_PATH) -> dict:
-    with open(path, encoding="utf-8") as handle:
-        return yaml.safe_load(handle)[GATE_A_SECTION]
+def gate_a_settings(amendments: dict | None = None) -> dict:
+    return am.n_eff_settings(amendments or am.load_amendments())
 
 
 def station_n_eff(
