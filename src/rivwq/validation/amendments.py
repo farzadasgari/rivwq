@@ -92,6 +92,50 @@ SCHEMA = {
         "file": LEAF,
         "keys": LEAF,
     },
+    "d15_decision": LEAF,
+    "band_source": {
+        "files": {"file": LEAF, "names": {"tidy_dir": LEAF, "file_pattern": LEAF}},
+        "variant": {
+            "file": LEAF,
+            "names": {"roi": LEAF, "erosion_px": LEAF, "cloud_variant": LEAF},
+        },
+        "years": {"file": LEAF, "names": {"first_year": LEAF, "last_year": LEAF}},
+        "year_taken_from": LEAF,
+        "column_patterns": {"median": LEAF, "mean": LEAF},
+        "join_keys": LEAF,
+        "offset_check_column": LEAF,
+        "target_value_read": LEAF,
+    },
+    "reflectance_offset": {
+        "applied_in_stored_dn": LEAF,
+        "offset_subtracted": LEAF,
+        "evidence": LEAF,
+        "stated_in_repo_file": LEAF,
+        "check": {
+            "split_baseline": LEAF,
+            "bands": LEAF,
+            "statistic": LEAF,
+            "quantiles": LEAF,
+            "stop_quantiles": LEAF,
+            "stop_if_newer_higher_by_dn_at_least": LEAF,
+            "scenes": LEAF,
+        },
+    },
+    "dn_flag": {
+        "statistic": LEAF,
+        "same_rows_in_every_sensitivity": LEAF,
+        "comparison_rule": {
+            "file": LEAF,
+            "names": {"bands": LEAF, "reducers": LEAF, "threshold_dn": LEAF},
+        },
+    },
+    "added_feature_sensitivities": {
+        "base_set": LEAF,
+        "mean_variant_indices_from": LEAF,
+        "rows": LEAF,
+        "missing_value_on_rows": LEAF,
+        "rows_shrunk": LEAF,
+    },
 }
 
 
@@ -152,3 +196,25 @@ def pointed_values(pointer_section: dict, root: Path = audit.REPO_ROOT) -> dict:
 
 def n_eff_settings(amendments: dict) -> dict:
     return pointed_values(amendments["n_eff_settings"])
+
+
+def named_values(pointer_section: dict, root: Path = audit.REPO_ROOT) -> dict:
+    with open(root / pointer_section["file"], encoding="utf-8") as handle:
+        source = yaml.safe_load(handle)
+    return {name: resolve(source, pointer) for name, pointer in pointer_section["names"].items()}
+
+
+def band_source_settings(amendments: dict, root: Path = audit.REPO_ROOT) -> dict:
+    section = amendments["band_source"]
+    return {
+        **named_values(section["files"], root),
+        **named_values(section["years"], root),
+        "variant": named_values(section["variant"], root),
+        "column_patterns": dict(section["column_patterns"]),
+        "join_keys": list(section["join_keys"]),
+        "offset_check_column": section["offset_check_column"],
+    }
+
+
+def dn_comparison_rule(amendments: dict, root: Path = audit.REPO_ROOT) -> dict:
+    return named_values(amendments["dn_flag"]["comparison_rule"], root)

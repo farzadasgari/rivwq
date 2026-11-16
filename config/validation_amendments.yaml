@@ -93,3 +93,65 @@ n_eff_settings:
   keys:
     - gate_a.autocorrelation_max_gap_days
     - gate_a.autocorrelation_clip
+d15_decision: D15
+band_source:
+  files:
+    file: config/gate_table_audit.yaml
+    names:
+      tidy_dir: gee_tidy_dir
+      file_pattern: gee_file_pattern
+  variant:
+    file: config/matching.yaml
+    names:
+      roi: gate_a.roi_headline
+      erosion_px: gate_a.erosion_headline
+      cloud_variant: gate_a.cloud_headline
+  years:
+    file: config/validation.yaml
+    names:
+      first_year: scope.training_first_year
+      last_year: scope.training_last_year
+  year_taken_from: file_name
+  column_patterns:
+    median: "{band}_median"
+    mean: "{band}_mean"
+  join_keys:
+    - site_no
+    - system_index
+  offset_check_column: processing_baseline
+  target_value_read: false
+reflectance_offset:
+  applied_in_stored_dn: true
+  offset_subtracted: false
+  evidence: google_catalog_s2_sr_harmonized_and_collection_name
+  stated_in_repo_file: false
+  check:
+    split_baseline: "04.00"
+    bands:
+      - B11
+      - B12
+    statistic: median
+    quantiles:
+      - 0.01
+      - 0.05
+      - 0.5
+    stop_quantiles:
+      - 0.01
+      - 0.05
+    stop_if_newer_higher_by_dn_at_least: 500
+    scenes: unique_matched_scenes_in_scope
+dn_flag:
+  statistic: median
+  same_rows_in_every_sensitivity: true
+  comparison_rule:
+    file: config/full_run.yaml
+    names:
+      bands: reflectance_flag.bands
+      reducers: reflectance_flag.reducers
+      threshold_dn: reflectance_flag.threshold_dn
+added_feature_sensitivities:
+  base_set: Full
+  mean_variant_indices_from: mean
+  rows: Full
+  missing_value_on_rows: stop_and_report_counts_per_target
+  rows_shrunk: false
