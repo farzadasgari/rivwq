@@ -353,6 +353,13 @@ def test_gate_a_settings_are_the_frozen_matching_values():
     assert GATE["autocorrelation_clip"] == 0.99
 
 
+def test_gate_a_settings_come_through_the_amendments_pointer():
+    assert inference.gate_a_settings(AMENDMENTS) == {
+        "autocorrelation_max_gap_days": 6.0,
+        "autocorrelation_clip": 0.99,
+    }
+
+
 def test_n_eff_known_answer_for_both_versions():
     frame = n_eff_frame()
     versions = inference.n_eff_versions(frame, "value", SETTINGS, GATE)

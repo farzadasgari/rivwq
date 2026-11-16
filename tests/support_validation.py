@@ -54,3 +54,29 @@ def frame_with_deltas(deltas: dict, rows: dict | None = None) -> pd.DataFrame:
 
 def named_deltas(values: list[float]) -> dict:
     return {f"g{index:02d}": value for index, value in enumerate(values)}
+
+
+def block_frame(
+    group: str,
+    months: list[tuple[int, int]],
+    seed: int,
+    stations: tuple[str, ...] = ("s1", "s2"),
+    rows: int = 6,
+) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    parts = []
+    for station in stations:
+        for year, month in months:
+            parts.append(
+                pd.DataFrame(
+                    {
+                        GROUP: group,
+                        SITE: f"{group}_{station}",
+                        DATE: pd.date_range(f"{year}-{month:02d}-01", periods=rows, freq="D"),
+                        OBSERVED: 0.0,
+                        FULL: rng.uniform(0.2, 2.0, rows),
+                        REFERENCE: rng.uniform(0.2, 2.0, rows),
+                    }
+                )
+            )
+    return pd.concat(parts, ignore_index=True)

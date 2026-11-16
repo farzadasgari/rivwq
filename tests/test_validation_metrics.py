@@ -1,3 +1,4 @@
+import copy
 import math
 
 import numpy as np
@@ -235,3 +236,31 @@ def test_bins_assign_edges_upward_and_keep_extremes_inside():
     edges = metrics.decile_edges(np.arange(0.0, 101.0), SETTINGS)
     assert metrics.assign_bins([0.0, 9.99, 10.0, 95.0, 100.0], edges).tolist() == [0, 0, 1, 9, 9]
     assert set(metrics.assign_bins(np.arange(0.0, 101.0), edges)) == set(range(10))
+
+
+def test_bias_is_negative_when_prediction_is_below_observation():
+    result = metrics.raw_scale_metrics([10.0, 100.0], [0.0, 1.0], SETTINGS, AMENDMENTS)
+    assert result["bias"] == pytest.approx(((1.0 - 10.0) + (10.0 - 100.0)) / 2.0)
+    assert result["bias"] < 0
+    assert result["bias_negative_means"] == "under_prediction"
+
+
+def test_bias_definition_comes_from_the_amendments_and_is_stated_for_the_caption():
+    result = metrics.raw_scale_metrics([1.0, 10.0], [0.0, 1.0], SETTINGS, AMENDMENTS)
+    assert result["bias_definition"] == AMENDMENTS["raw_scale_bias"]["definition"]
+    assert result["caption_states_bias_definition"] is True
+    assert not any("pbias" in key.lower() for key in result)
+
+
+def test_a_metric_called_pbias_stops_the_run():
+    changed = copy.deepcopy(SETTINGS)
+    changed["metrics"]["raw_scale"]["metrics"] = ["rmse", "pbias"]
+    with pytest.raises(metrics.am.UnsupportedSettingError):
+        metrics.raw_scale_metrics([1.0, 10.0], [0.0, 1.0], changed, AMENDMENTS)
+
+
+def test_changed_bias_definition_stops_the_run():
+    changed = copy.deepcopy(AMENDMENTS)
+    changed["raw_scale_bias"]["definition"] = "mean(observed - predicted)"
+    with pytest.raises(metrics.am.UnsupportedSettingError):
+        metrics.raw_scale_metrics([1.0, 10.0], [0.0, 1.0], SETTINGS, changed)
