@@ -151,3 +151,11 @@ validation-splits:
 .PHONY: validation-features
 validation-features:
 	$(PY) pipeline/validation_features.py --splits-dir $(SPLITS_DIR) --out-dir $(OUT_DIR)
+
+.PHONY: validation-budget-bench
+validation-budget-bench:
+	$(PY) pipeline/validation_budget.py --out-dir $(OUT_DIR) $(if $(QUICK),--quick,) $(if $(DRY_RUN),--dry-run,)
+
+.PHONY: validation-budget-price
+validation-budget-price:
+	$(PY) pipeline/validation_budget_price.py --bench-dir $(BENCH_DIR) --splits-dir $(SPLITS_DIR) --features-dir $(FEATURES_DIR) --out-dir $(OUT_DIR)
