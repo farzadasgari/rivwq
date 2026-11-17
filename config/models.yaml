@@ -1,15 +1,246 @@
+decision: D17
+registered_with:
+  - config/validation.yaml
+  - config/validation_amendments.yaml
+analyses_added_later: not pre-registered
+validation_pointers:
+  file: config/validation.yaml
+  names:
+    primary_learner: learners.primary
+    second_learner: learners.second
+    learner_seeds: learners.seeds
+    objective: learners.optimisation.objective
+    objective_inner_folds: learners.optimisation.inner_folds
+    turbidity_objective_scale: learners.optimisation.turbidity_objective_scale
+    targets: targets
+    feature_sets: features.sets
+    common_complete_case_rows: learners.common_complete_case_rows_per_target
+    same_budget_every_set: learners.same_learner_budget_seeds_inner_folds_for_every_feature_set
+    floor_references: learners.floor_references
+    training_first_year: scope.training_first_year
+    training_last_year: scope.training_last_year
+    headline_split: splits.headline.scheme
+    fchl_schemes: splits.fchl.schemes
+    out_of_time_scenarios: out_of_time_scenarios
+    leakage_ladder: splits.leakage_ladder
+    same_date_exclusion: splits.sensitivities.same_date_exclusion
+    training_weights: splits.sensitivities.training_weights
+    without_cv_groups: splits.sensitivities.without_cv_groups
+    without_stations: splits.sensitivities.without_stations
+    with_stations: splits.sensitivities.with_stations
+    groupings: splits.sensitivities.groupings
+    dn_flag_exclusion: features.optical.dn_flag_sensitivity_excludes_rows
+    sensitivity_r0: features.sensitivity_r0
+    ablations: features.ablations
+amendment_pointers:
+  file: config/validation_amendments.yaml
+  names:
+    added_feature_sensitivities: added_feature_sensitivities
 families:
   - linear
   - harmonic_seasonal
   - random_forest
   - mlp
-  - gradient_boosting
+  - hist_gradient_boosting
   - stack
 search_spaces:
-  random_forest: null
+  random_forest:
+    n_estimators:
+      type: integer
+      distribution: uniform
+      low: 100
+      high: 500
+    max_features:
+      type: float
+      distribution: uniform
+      low: 0.33
+      high: 1.0
+    min_samples_leaf:
+      type: integer
+      distribution: log_uniform
+      low: 1
+      high: 20
+  hist_gradient_boosting:
+    max_iter:
+      type: integer
+      distribution: log_uniform
+      low: 100
+      high: 500
+    learning_rate:
+      type: float
+      distribution: log_uniform
+      low: 0.02
+      high: 0.3
+    max_leaf_nodes:
+      type: integer
+      distribution: uniform
+      low: 15
+      high: 63
+    min_samples_leaf:
+      type: integer
+      distribution: log_uniform
+      low: 5
+      high: 50
   mlp: null
-  gradient_boosting: null
   stack: null
+  tabpfn: null
+fixed_parameters:
+  random_forest:
+    max_depth: null
+    bootstrap: true
+    criterion: squared_error
+    n_jobs: 1
+    random_state: learner_seed
+  hist_gradient_boosting:
+    max_depth: null
+    loss: squared_error
+    early_stopping: false
+    l2_regularization: 0.0
+    random_state: learner_seed
+    thread_limit: 1
 optimization:
-  trials: null
-  seed: null
+  scheme: tune_once
+  library: optuna
+  library_version_from: uv.lock
+  sampler: TPESampler
+  sampler_settings:
+    multivariate: true
+  sampler_settings_not_listed: library_defaults
+  pruner: none
+  trials: 50
+  startup_trials: 10
+  startup_trials_counted_in_trials: true
+  seed: 0
+  tuning_learner_seed: 0
+  direction: minimize
+  objective:
+    pointer: objective
+    fold_score: mse_on_held_out_rows
+    aggregation: mean_over_inner_folds
+    fold_weight: equal
+    scale_pointer: targets
+    scale_field: scale
+  refit:
+    rows: whole_outer_training_set
+    configuration: best_trial
+    ties: first_trial
+    learner_seeds_pointer: learner_seeds
+    tuning_learner_seed_refit_repeats_tuning_randomness: true
+bo_runs:
+  learners:
+    - primary_learner
+    - second_learner
+  feature_sets_pointer: feature_sets
+  rows_pointer: common_complete_case_rows
+  headline:
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    outer_folds_pointer: headline_split
+    inner_folds: leave_one_cv_group_out_within_outer_training_set
+    inner_rule: D11
+  fchl:
+    targets:
+      - fchl
+    outer_folds_pointer: fchl_schemes
+    inner_folds:
+      leave_one_station_out: leave_one_station_out_over_remaining_stations
+      leave_year_out: leave_one_year_out_over_remaining_years
+    adopted_from: D16 item 3
+  frozen:
+    targets:
+      - turbidity
+      - dissolved_oxygen
+      - fchl
+    rows: all_training_years
+    first_year_pointer: training_first_year
+    last_year_pointer: training_last_year
+    inner_folds:
+      turbidity: leave_one_cv_group_out_over_all_groups
+      dissolved_oxygen: leave_one_cv_group_out_over_all_groups
+      fchl: leave_one_year_out_over_all_years
+    serves:
+      - out_of_time_scenarios
+      - leakage_ladder
+refit_only:
+  own_bo: false
+  learner_seeds_pointer: learner_seeds
+  learners:
+    - primary_learner
+    - second_learner
+  reason: a unit's hyperparameters are never tuned on that unit's own data
+  rules:
+    same_date_exclusion:
+      source: same_date_exclusion
+      feature_sets_pointer: feature_sets
+      hyperparameters_run: headline
+      outer_fold: identical
+      hyperparameters_set: same
+    training_weights:
+      source: training_weights
+      feature_sets_pointer: feature_sets
+      hyperparameters_run: headline
+      outer_fold: identical
+      hyperparameters_set: same
+    without_cv_groups:
+      source: without_cv_groups
+      feature_sets_pointer: feature_sets
+      hyperparameters_run: headline
+      outer_fold: headline_fold_holding_out_the_unit_cv_group
+      hyperparameters_set: same
+    without_stations:
+      source: without_stations
+      feature_sets_pointer: feature_sets
+      hyperparameters_run: headline
+      outer_fold: headline_fold_holding_out_the_unit_cv_group
+      hyperparameters_set: same
+    with_stations:
+      source: with_stations
+      feature_sets_pointer: feature_sets
+      targets:
+        - dissolved_oxygen
+      hyperparameters_run: headline
+      outer_fold: headline_fold_holding_out_the_unit_cv_group
+      unit_outside_headline_uses: frozen
+      hyperparameters_set: same
+    groupings:
+      source: groupings
+      feature_sets_pointer: feature_sets
+      hyperparameters_run: headline
+      outer_fold: headline_fold_holding_out_the_unit_cv_group
+      hyperparameters_set: same
+    dn_flag_exclusion:
+      source: dn_flag_exclusion
+      feature_sets_pointer: feature_sets
+      hyperparameters_run: headline
+      outer_fold: identical
+      hyperparameters_set: same
+      may_equal_headline: true
+    leakage_ladder:
+      source: leakage_ladder
+      feature_sets_pointer: feature_sets
+      hyperparameters_run: frozen
+      outer_fold: not_applicable
+      hyperparameters_set: same
+    sensitivity_r0:
+      source: sensitivity_r0
+      feature_sets: variants_of_the_source_base_sets
+      hyperparameters_run: headline
+      outer_fold: identical
+      hyperparameters_set: set_before_dropped_feature
+    ablations:
+      source: ablations
+      feature_sets: variants_of_the_source_base_sets
+      hyperparameters_run: headline
+      outer_fold: identical
+      hyperparameters_set: base_set
+    added_feature_sensitivities:
+      source: added_feature_sensitivities
+      feature_sets: variants_of_the_source_base_sets
+      hyperparameters_run: headline
+      outer_fold: identical
+      hyperparameters_set: base_set
+floors:
+  references_pointer: floor_references
+  tuning: false
+  refit: per_outer_fold
