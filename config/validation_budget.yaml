@@ -1,0 +1,198 @@
+synthetic:
+  seed: 20261109
+  model_seed: 0
+  signal_features: 4
+  noise_sd: 0.5
+  predict_rows: 2000
+learners:
+  random_forest:
+    fixed:
+      bootstrap: true
+    levels:
+      n_estimators: [100, 300, 1000]
+      max_features: [0.33, 0.6, 1.0]
+      min_samples_leaf: [1, 5, 20]
+      max_depth: [8, 16, null]
+    corners:
+      cheapest:
+        n_estimators: low
+        max_features: low
+        min_samples_leaf: high
+        max_depth: low
+      costliest:
+        n_estimators: high
+        max_features: high
+        min_samples_leaf: low
+        max_depth: high
+  hist_gradient_boosting:
+    fixed:
+      early_stopping: false
+    levels:
+      max_iter: [100, 300, 1000]
+      learning_rate: [0.01, 0.1, 0.3]
+      max_leaf_nodes: [15, 31, 127]
+      min_samples_leaf: [5, 20, 50]
+      max_depth: [4, 8, null]
+    corners:
+      cheapest:
+        max_iter: low
+        learning_rate: middle
+        max_leaf_nodes: low
+        min_samples_leaf: high
+        max_depth: low
+      costliest:
+        max_iter: high
+        learning_rate: middle
+        max_leaf_nodes: high
+        min_samples_leaf: low
+        max_depth: high
+runs:
+  full:
+    sizes: [500, 900, 2500, 4000, 5500, 7000]
+    feature_counts: [4, 6, 7, 15, 19, 22]
+    small_size_max: 2500
+    repeats_small: 3
+    repeats_large: 2
+    parameter_sizes: [2500, 7000]
+    parameter_feature_count: 22
+    check_sizes: [4000]
+    check_feature_counts: [4, 7]
+    check_repeats: 1
+    throughput_size: 5500
+    throughput_feature_count: 22
+    throughput_workers: [1, 2, 4, 8, 12, 16, 24]
+    throughput_fits_per_worker: 2
+    rf_n_jobs: [4, 8, 24]
+    rf_n_jobs_fits: 3
+    level_overrides: {}
+  quick:
+    sizes: [200, 300, 400]
+    feature_counts: [4, 22]
+    small_size_max: 200
+    repeats_small: 2
+    repeats_large: 1
+    parameter_sizes: [200, 400]
+    parameter_feature_count: 22
+    check_sizes: [400]
+    check_feature_counts: [4]
+    check_repeats: 1
+    throughput_size: 300
+    throughput_feature_count: 22
+    throughput_workers: [1]
+    throughput_fits_per_worker: 2
+    rf_n_jobs: []
+    rf_n_jobs_fits: 1
+    level_overrides:
+      random_forest:
+        n_estimators: [5, 10, 20]
+      hist_gradient_boosting:
+        max_iter: [5, 10, 20]
+monitor:
+  memory_poll_seconds: 0.5
+  memory_limit_gib: 11
+  memory_flag_fraction: 0.8
+  swap_increase_flag_mb: 0
+  warmup_rows: 50
+estimate:
+  random_forest_seconds_per_tree: 7.3e-4
+  random_forest_seconds_per_tree_unit: 2.67e-2
+  hist_gradient_boosting_seconds_per_iteration: 1.13e-3
+  hist_gradient_boosting_seconds_per_iteration_unit: 1.86e-1
+  process_start_seconds: 1.0
+price:
+  trials: [20, 30, 50, 100]
+  seeds: [1, 3, 5]
+  parameter_levels: [cheapest, middle, costliest]
+  feature_set_options:
+    primary_comparison:
+      - R
+      - Full
+    primary_six:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+    all_sixteen_registered:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+      - R_without_dlogq_24h
+      - Full_without_dlogq_24h
+      - Full_without_visible
+      - Full_without_red_edge
+      - Full_without_nir
+      - Full_without_swir
+      - Full_without_indices
+      - Full_adjacency_check
+      - Full_band_means
+      - Full_with_B1_B9
+  learner_options:
+    rf_only:
+      - random_forest
+    rf_and_hgb:
+      - random_forest
+      - hist_gradient_boosting
+  seed_labels:
+    registered: registered plan
+    reference: not the registered plan
+  target_options:
+    turbidity_only:
+      - turbidity
+    turbidity_and_do:
+      - turbidity
+      - dissolved_oxygen
+    fchl_proposal:
+      - fchl
+  target_labels:
+    turbidity: headline
+    dissolved_oxygen: headline
+    fchl: proposal, to be fixed in config/models.yaml (CC-10b)
+  inner_designs:
+    d11_leave_one_group_out:
+      kind: all_inner_folds
+      needs_preregistration_decision: false
+      label: current design (D11); for fChl the CC-10b proposal
+    alternative_disjoint_pairs:
+      kind: groups_per_fold
+      groups_per_fold: 2
+      needs_preregistration_decision: true
+      label: needs a pre-registration decision; D11 fixes the current design; not adopted
+    alternative_fixed_random_half:
+      kind: random_subset
+      fraction_of_inner_folds: 0.5
+      needs_preregistration_decision: true
+      label: needs a pre-registration decision; D11 fixes the current design; not adopted
+  alternative_design_targets:
+    - turbidity
+    - dissolved_oxygen
+  fchl_inner_proposal:
+    fchl_leave_one_station_out: site
+    fchl_leave_year_out: year
+  same_date_refits:
+    label: proposal for models.yaml
+    reuses_headline_hyperparameters: true
+    target_option: turbidity_and_do
+  machines:
+    laptop:
+      threads: 24
+      memory_gib: 11
+      reference_only: false
+    pc_reference:
+      threads: 4
+      memory_gib: 11
+      reference_only: true
+  floors:
+    - training_mean
+    - linear_harmonic_regression_on_S
+  markdown:
+    parameter_level: middle
+    inner_design: d11_leave_one_group_out
+    machine: laptop
+    alternative_target_option: turbidity_and_do
+    alternative_learner_option: rf_and_hgb
+    alternative_feature_option: primary_six
