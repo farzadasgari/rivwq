@@ -1,0 +1,111 @@
+stage: 1
+run_id_prefix: runner
+workers:
+  random_forest: 24
+  hist_gradient_boosting: 16
+phases:
+  - bo_headline
+  - bo_frozen
+  - refit_only
+  - ladder_and_rest
+  - floors
+target_order:
+  - turbidity
+  - dissolved_oxygen
+  - fchl
+frozen_files:
+  - path: config/validation.yaml
+    tag: prereg-validation-v1
+  - path: config/validation_amendments.yaml
+    tag: prereg-validation-amend-v2
+  - path: config/models.yaml
+    tag: prereg-models-v1
+forbidden_inputs:
+  name_markers:
+    - sealed
+    - dropped_
+    - old_backup
+    - gee_pilot
+    - .zip
+  years:
+    - 2025
+    - 2026
+target_value_columns:
+  - value
+frozen_bo_fold: all
+floors:
+  feature_sets:
+    training_mean: none
+    linear_harmonic_regression_on_S: S
+  planned_cost_seconds: 0.01
+  planned_cost_origin: assumed tiny
+cost_proxy:
+  source_report: 03_validation/08_budget_study.md
+  estimate_file: config/validation_budget.yaml
+  estimate_section: estimate
+  parameter_point: search_space_midpoint
+  fallback_size: outer
+  fallback_origin: assumed
+  sizes:
+    turbidity:
+      outer:
+        rows: 6433
+        origin: report_08
+      inner:
+        rows: 5977.5
+        origin: report_08
+      same_date_outer:
+        rows: 5181
+        origin: report_08
+      frozen_inner:
+        rows: 6433
+        origin: report_08_by_construction
+    dissolved_oxygen:
+      outer:
+        rows: 5805
+        origin: report_08
+      inner:
+        rows: 5278
+        origin: report_08
+      same_date_outer:
+        rows: 4697
+        origin: report_08
+      frozen_inner:
+        rows: 5805
+        origin: report_08_by_construction
+    fchl:
+      leave_one_station_out_outer:
+        rows: 1135.5
+        origin: report_08_derived
+      leave_one_station_out_inner:
+        rows: 750
+        origin: report_08
+      leave_year_out_outer:
+        rows: 1273
+        origin: report_08_derived
+      leave_year_out_inner:
+        rows: 1069
+        origin: report_08
+      frozen_inner:
+        rows: 1273
+        origin: report_08_derived
+dummy_job:
+  seconds_per_planned_second: 1.0e-6
+  max_seconds_per_unit: 0.2
+progress:
+  poll_seconds: 0.05
+files:
+  plan: plan.csv
+  plan_counts: plan_counts.csv
+  plan_records: plan_records.json
+  check_data: check_data.json
+  manifest: run_manifest.json
+  progress: progress.json
+  lock: run.lock
+  units_dir: units
+  done_marker: _done.json
+  summary: summary.json
+  bo_best_hyperparameters: best_hyperparameters.json
+  bo_trial_log: trials.jsonl
+  failures: failures.jsonl
+bo_best_key: best_params
