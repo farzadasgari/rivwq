@@ -159,3 +159,7 @@ validation-budget-bench:
 .PHONY: validation-budget-price
 validation-budget-price:
 	$(PY) pipeline/validation_budget_price.py --bench-dir $(BENCH_DIR) --splits-dir $(SPLITS_DIR) --features-dir $(FEATURES_DIR) --out-dir $(OUT_DIR)
+
+.PHONY: validation-runner
+validation-runner:
+	$(PY) pipeline/validation_runner.py --$(MODE) --out-dir $(OUT_DIR) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(JOB),--job $(JOB),) $(if $(RUN_ID),--run-id $(RUN_ID),) $(if $(RESUME),--resume,) $(if $(LEARNER),--learner $(LEARNER),) $(if $(TARGET),--target $(TARGET),) $(if $(WORKERS),--workers $(WORKERS),)
