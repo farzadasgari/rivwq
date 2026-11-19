@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 from rivwq.validation import amendments as am
@@ -73,7 +74,7 @@ def frame_bytes(frame: pd.DataFrame) -> int:
     return int(frame.memory_usage(deep=True).sum())
 
 
-def load_tables(sources: Sources, inputs: dict) -> dict:
+def load_tables(sources: Sources, inputs: dict, extra_rows: np.ndarray | None = None) -> dict:
     settings = inputs["settings"]
     for path in (sources.modelling_table, sources.covariates_table, sources.tidy_dir):
         guards.assert_input_allowed(path, inputs["runner"]["forbidden_inputs"])
@@ -84,11 +85,13 @@ def load_tables(sources: Sources, inputs: dict) -> dict:
         raise CheckDataError(f"modelling table has {len(metadata)} rows")
     universes = ft.universe_rows(metadata, settings, inputs["sites"])
     covariates, _ = ft.read_covariates(sources.covariates_table, settings)
-    sites = sorted({site for universe in universes.values() for site in universe[sp.SITE]})
+    scope_index = pd.concat(universes.values())[sp.ROW_INDEX].unique()
+    if extra_rows is not None:
+        scope_index = np.union1d(scope_index, extra_rows)
+    scoped = metadata[metadata[sp.ROW_INDEX].isin(scope_index)]
+    sites = sorted(scoped[sp.SITE].unique())
     paths = ft.tidy_paths(sources.tidy_dir, sites, sources.band, settings)
     scenes, _ = ft.read_scene_bands(paths, sources.band, settings)
-    scope_index = pd.concat(universes.values())[sp.ROW_INDEX].unique()
-    scoped = metadata[metadata[sp.ROW_INDEX].isin(scope_index)]
     joined = ft.join_inputs(scoped, covariates, scenes, settings)
     return {
         "metadata": metadata,
