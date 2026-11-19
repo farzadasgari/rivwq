@@ -1,8 +1,10 @@
-stage: 1
+stage: 2
 run_id_prefix: runner
 workers:
   random_forest: 24
   hist_gradient_boosting: 16
+  training_mean: 2
+  linear_harmonic_regression_on_S: 2
 phases:
   - bo_headline
   - bo_frozen
@@ -37,6 +39,9 @@ floors:
   feature_sets:
     training_mean: none
     linear_harmonic_regression_on_S: S
+  rows_rule: Full
+  harmonic_fit: ordinary_least_squares_with_intercept
+  harmonic_fit_origin: stage 2 prompt decision 1
   planned_cost_seconds: 0.01
   planned_cost_origin: assumed tiny
 cost_proxy:
@@ -109,3 +114,45 @@ files:
   bo_trial_log: trials.jsonl
   failures: failures.jsonl
 bo_best_key: best_params
+models_job:
+  name: models
+  predictions_file: predictions.parquet
+  max_failed_trials: 10
+  max_failed_trials_origin: stage 2 prompt requirement 5
+  training_weights:
+    rule: training_weights
+    registered_as: inverse_group_size
+    weight: one_over_training_rows_of_cv_group
+    rescaled_to_mean: 1.0
+    origin: stage 2 prompt decision 4
+  prediction_scale: model_target_scale
+  back_transform_in_runner: false
+  preload_modules:
+    - rivwq.validation.runner_models
+memory_guard:
+  min_available_gib: 1.5
+  origin: Farzad, answer to report 13 question 2
+stop_rule:
+  default_factor: 1.5
+  first_check_bo_units: 20
+  recheck_every_bo_units: 10
+  reference_per_learner_hours:
+    random_forest: 29.7132
+    hist_gradient_boosting: 9.5745
+  reference_per_learner_origin:
+    random_forest: D21, report 09 plan A worst corner RF 26.04 h x planned cost of all 228 RF BO units / planned cost of the 144 RF headline BO units (1.14106)
+    hist_gradient_boosting: D21, report 09 plan A worst corner HGB 8.3 h (3.03 h x measured corner factor, upper end) x planned cost of all 228 HGB BO units / planned cost of the 144 HGB headline BO units (1.153549)
+  reference_all_plans_hours: 36.79
+  reference_source: 03_validation/09_models_config.md, cost check table, Sum A to G, worst corner
+  reference_share: planned_bo_cost
+convergence:
+  bound_tolerance_share: 0.01
+  best_so_far_after_trials:
+    - 10
+    - 25
+    - 50
+  timing_quantile: 0.95
+  files:
+    units: convergence_units.csv
+    groups: convergence_groups.csv
+    report: convergence_report.md
