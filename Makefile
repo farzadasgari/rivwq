@@ -162,4 +162,8 @@ validation-budget-price:
 
 .PHONY: validation-runner
 validation-runner:
-	$(PY) pipeline/validation_runner.py --$(MODE) --out-dir $(OUT_DIR) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(JOB),--job $(JOB),) $(if $(RUN_ID),--run-id $(RUN_ID),) $(if $(RESUME),--resume,) $(if $(LEARNER),--learner $(LEARNER),) $(if $(TARGET),--target $(TARGET),) $(if $(WORKERS),--workers $(WORKERS),)
+	$(PY) pipeline/validation_runner.py --$(MODE) --out-dir $(OUT_DIR) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(JOB),--job $(JOB),) $(if $(RUN_ID),--run-id $(RUN_ID),) $(if $(RESUME),--resume,) $(if $(LEARNER),--learner $(LEARNER),) $(if $(TARGET),--target $(TARGET),) $(if $(WORKERS),--workers $(WORKERS),) $(if $(STOP_FACTOR),--stop-factor $(STOP_FACTOR),)
+
+.PHONY: validation-runner-convergence
+validation-runner-convergence:
+	$(PY) pipeline/validation_runner.py --convergence-report $(RUN_DIR) --out-dir $(OUT_DIR)
