@@ -23,6 +23,10 @@ class UnitOutputError(RuntimeError):
     pass
 
 
+class StopRunError(RuntimeError):
+    pass
+
+
 @dataclass(frozen=True)
 class JobRequest:
     unit: Unit
@@ -88,7 +92,7 @@ class DummyJob:
         return JobResult({"dummy_predictions.csv": ("\n".join(rows) + "\n").encode()}, summary)
 
 
-def job_registry(settings: dict) -> dict[str, Job]:
+def job_registry(settings: dict, extra_jobs: tuple = ()) -> dict[str, Job]:
     dummy = settings["dummy_job"]
     job = DummyJob(
         dummy["seconds_per_planned_second"],
@@ -97,7 +101,12 @@ def job_registry(settings: dict) -> dict[str, Job]:
         settings["files"]["bo_trial_log"],
         settings["bo_best_key"],
     )
-    return {DUMMY: job}
+    registry = {DUMMY: job}
+    for extra in extra_jobs:
+        if extra.name in registry:
+            raise ValueError(f"job {extra.name} is registered twice")
+        registry[extra.name] = extra
+    return registry
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -140,6 +149,10 @@ def execute_unit(job: Job, request: JobRequest, unit_dir: str, summary_name: str
             write_atomic(directory / name, data)
         write_atomic(directory / summary_name, json_bytes(result.summary))
     except Exception as error:
-        failure = {"error": repr(error), "traceback": traceback.format_exc()}
+        failure = {
+            "error": repr(error),
+            "traceback": traceback.format_exc(),
+            "stop_run": isinstance(error, StopRunError),
+        }
         write_atomic(directory / FAILURE_FILE, json_bytes(failure))
         os._exit(1)
