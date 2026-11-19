@@ -703,7 +703,7 @@ def build_plan(inputs: dict) -> Plan:
         "dn_flag_exclusion": dn_flag_record(inputs),
         "not_pre_registered": not_pre_registered(inputs),
         "assumed_sizes": assumed_sizes(units),
-        "floors": "listed only; stage 1 runs no floor unit",
+        "floors": "run by the models job as floor units, last phase, no seeds",
         "frozen_bo": "hyperparameters only; no refit unit",
         "cost_proxy": {
             "source_report": runner["cost_proxy"]["source_report"],
