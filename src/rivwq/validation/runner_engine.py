@@ -17,7 +17,9 @@ import tqdm
 from rivwq.matching import primary as primary_module
 from rivwq.validation import budget
 from rivwq.validation import runner_guards as guards
+from rivwq.validation import runner_memory as rmem
 from rivwq.validation import runner_plan as rp
+from rivwq.validation import runner_stop as rs
 from rivwq.validation import splits as sp
 from rivwq.validation.runner_jobs import (
     FAILURE_FILE,
@@ -164,6 +166,9 @@ class Outcome:
     discarded: list[str]
     not_run_by_job: list[str]
     seconds: dict[str, float] = field(default_factory=dict)
+    stop_reason: dict | None = None
+    stop_checks: list[dict] = field(default_factory=list)
+    memory_guard: dict | None = None
 
 
 class StopSignals:
@@ -213,8 +218,39 @@ def progress_payload(state: dict, units: list[Unit], done: dict, running: dict) 
     }
 
 
+def with_optional_fields(payload: dict, state: dict) -> dict:
+    result = dict(payload)
+    if state.get("stop_rule") is not None or state.get("stop_reason") is not None:
+        result["stop_reason"] = state.get("stop_reason")
+        result["stop_rule"] = state.get("stop_rule")
+        result["stop_rule_last_checks"] = state.get("stop_rule_last_checks", {})
+    if state.get("memory_guard") is not None:
+        result["memory_guard"] = state["memory_guard"]
+    return result
+
+
 def write_progress(path: Path, payload: dict) -> None:
     write_atomic(path, json_bytes(payload))
+
+
+def marker_seconds(run_dir: Path, settings: dict, unit_id: str) -> float:
+    path = unit_directory(run_dir, settings, unit_id) / settings["files"]["done_marker"]
+    return float(json.loads(path.read_text(encoding="utf-8"))["seconds"])
+
+
+def preload_modules(job: Job) -> list[str]:
+    return [JOBS_MODULE, *getattr(job, "preload_modules", ())]
+
+
+def memory_record(guard: rmem.MemoryGuard) -> dict:
+    return {
+        **guard.describe(),
+        "waiting": False,
+        "waiting_since": None,
+        "available_gib": None,
+        "waits": 0,
+        "wait_seconds_total": 0.0,
+    }
 
 
 def worker_caps(units: list[Unit], workers: dict[str, int]) -> tuple[dict[str, int], int]:
@@ -236,6 +272,8 @@ def run_units(
     state: dict,
     stop_after: int | None = None,
     show_progress: bool = True,
+    stop_rule: rs.StopRule | None = None,
+    memory_guard: rmem.MemoryGuard | None = None,
 ) -> Outcome:
     files = settings["files"]
     runnable = [unit for unit in units if unit.kind in job.kinds]
@@ -248,10 +286,28 @@ def run_units(
     pending = [unit for unit in runnable if unit.unit_id not in done]
     caps, total_cap = worker_caps(pending, workers)
     context = mp.get_context("forkserver")
-    context.set_forkserver_preload([JOBS_MODULE])
+    context.set_forkserver_preload(preload_modules(job))
     running: dict[str, Running] = {}
     completed, failed, discarded, seconds = [], [], [], {}
-    state.update({"failed": failed, "blocked": [], "cost_done_in_session": 0.0})
+    stop_checks: list[dict] = []
+    bo_finished: dict[str, list[tuple[float, float]]] = {}
+    for unit_id in done_before:
+        unit = by_id[unit_id]
+        if unit.kind == BO:
+            entry = (unit.planned_cost, marker_seconds(run_dir, settings, unit_id))
+            bo_finished.setdefault(unit.learner, []).append(entry)
+    state.update(
+        {
+            "failed": failed,
+            "blocked": [],
+            "cost_done_in_session": 0.0,
+            "stop_reason": None,
+            "stop_rule": None if stop_rule is None else stop_rule.describe(),
+            "stop_rule_last_checks": {},
+            "memory_guard": None if memory_guard is None else memory_record(memory_guard),
+        }
+    )
+    memory_wait_started: list[float] = []
     progress_path = run_dir / files["progress"]
     bar = tqdm.tqdm(
         total=sum(unit.planned_cost for unit in runnable),
@@ -262,7 +318,8 @@ def run_units(
 
     def refresh() -> None:
         bar.set_postfix_str(f"units {len(done)}/{len(runnable)} running {len(running)}")
-        write_progress(progress_path, progress_payload(state, runnable, done, running))
+        payload = progress_payload(state, runnable, done, running)
+        write_progress(progress_path, with_optional_fields(payload, state))
 
     def blocked_ids() -> list[str]:
         dead = set(failed)
@@ -298,12 +355,28 @@ def run_units(
         process.start()
         running[unit.unit_id] = Running(unit, process, time.monotonic(), now_text())
 
+    def check_stop_rule(learner: str) -> None:
+        if stop_rule is None or learner not in stop_rule.planned_bo_cost:
+            return
+        result = rs.check(stop_rule, learner, bo_finished.get(learner, []))
+        result["checked_at"] = now_text()
+        stop_checks.append(result)
+        state["stop_rule_last_checks"][learner] = result
+        if result["exceeded"] and state["stop_reason"] is None:
+            state["stop_reason"] = rs.stop_reason(result)
+
     def record_failure(unit: Unit, details: dict) -> None:
         unit_dir = unit_directory(run_dir, settings, unit.unit_id)
         failure = {"unit_id": unit.unit_id, "at": now_text(), **details}
         failure_path = unit_dir / FAILURE_FILE
         if failure_path.exists():
             failure.update(json.loads(failure_path.read_text(encoding="utf-8")))
+        if failure.get("stop_run") and state["stop_reason"] is None:
+            state["stop_reason"] = {
+                "kind": rs.UNIT_FAILED,
+                "unit_id": unit.unit_id,
+                "message": failure.get("error"),
+            }
         with open(run_dir / files["failures"], "a", encoding="utf-8") as handle:
             handle.write(json.dumps(failure) + "\n")
             handle.flush()
@@ -335,6 +408,34 @@ def run_units(
         state["cost_done_in_session"] += unit.planned_cost
         bar.update(unit.planned_cost)
         pending.remove(unit)
+        if unit.kind == BO:
+            finished = bo_finished.setdefault(unit.learner, [])
+            finished.append((unit.planned_cost, elapsed))
+            if stop_rule is not None and rs.due(stop_rule, len(finished)):
+                check_stop_rule(unit.learner)
+
+    def memory_allows_start() -> bool:
+        if memory_guard is None:
+            return True
+        record = state["memory_guard"]
+        available = memory_guard.reader()
+        record["available_gib"] = rmem.gib(available)
+        if available < memory_guard.min_available_bytes:
+            if not record["waiting"]:
+                record.update({"waiting": True, "waiting_since": now_text()})
+                record["waits"] += 1
+                memory_wait_started.append(time.monotonic())
+                refresh()
+            return False
+        if record["waiting"]:
+            waited = time.monotonic() - memory_wait_started[-1]
+            record["wait_seconds_total"] = round(record["wait_seconds_total"] + waited, 3)
+            record.update({"waiting": False, "waiting_since": None})
+        return True
+
+    def waiting_for_memory() -> bool:
+        record = state["memory_guard"]
+        return record is not None and record["waiting"] and bool(ready())
 
     def start_ready() -> bool:
         started = False
@@ -343,6 +444,8 @@ def run_units(
                 break
             busy = sum(1 for item in running.values() if item.unit.learner == unit.learner)
             if busy < caps[unit.learner]:
+                if not memory_allows_start():
+                    break
                 start(unit)
                 started = True
         return started
@@ -357,11 +460,17 @@ def run_units(
 
     poll = settings["progress"]["poll_seconds"]
     status = FINISHED
+    if stop_rule is not None:
+        for learner, finished in sorted(bo_finished.items()):
+            if len(finished) >= stop_rule.first_check:
+                check_stop_rule(learner)
     refresh()
     with StopSignals() as signals:
         try:
             while True:
                 if stop_after is not None and len(completed) >= stop_after:
+                    signals.level = max(signals.level, DRAIN)
+                if state["stop_reason"] is not None:
                     signals.level = max(signals.level, DRAIN)
                 if signals.level >= DISCARD:
                     discard_running()
@@ -373,7 +482,9 @@ def run_units(
                 if not running:
                     if signals.level >= DRAIN:
                         status = STOPPED
-                    break
+                        break
+                    if not waiting_for_memory():
+                        break
                 time.sleep(poll)
                 for unit_id, item in list(running.items()):
                     if not item.process.is_alive():
@@ -388,6 +499,8 @@ def run_units(
             state["blocked"] = blocked_ids()
             if status == FINISHED and (failed or state["blocked"] or pending):
                 status = FINISHED_WITH_FAILURES if failed else STOPPED
+            if status == FINISHED_WITH_FAILURES and state["stop_reason"] is not None:
+                status = STOPPED
             state["status"] = status
             refresh()
             bar.close()
@@ -401,6 +514,9 @@ def run_units(
         discarded,
         not_run,
         seconds,
+        state["stop_reason"],
+        stop_checks,
+        state["memory_guard"],
     )
 
 
@@ -464,6 +580,9 @@ def end_manifest(run_dir: Path, settings: dict, manifest: dict, outcome: Outcome
             "units_blocked": len(outcome.blocked),
             "units_discarded": outcome.discarded,
             "units_reset_bad_hash": outcome.reset,
+            "stop_reason": outcome.stop_reason,
+            "stop_rule_checks": outcome.stop_checks,
+            "memory_guard": outcome.memory_guard,
         }
     )
     manifest["status"] = outcome.status
@@ -512,6 +631,8 @@ def execute_run(
     filters: dict,
     stop_after: int | None = None,
     show_progress: bool = True,
+    stop_factor: float | None = None,
+    memory_reader=None,
 ) -> dict:
     sp.assert_out_dir_allowed(out_dir)
     frozen = guards.check_frozen_files(repo_root, settings["frozen_files"])
@@ -521,7 +642,11 @@ def execute_run(
     run_dir = out_dir / run_id
     budget.limit_threads()
     with guards.RunLock(run_dir / settings["files"]["lock"]):
+        stop_rule = rs.build_stop_rule(plan.units, units, settings, workers, stop_factor)
+        memory_guard = rmem.memory_guard(settings, memory_reader)
         session = session_record(repo_root, settings, job, workers, filters, frozen, git_state)
+        session["stop_rule"] = stop_rule.describe()
+        session["memory_guard"] = memory_guard.describe()
         manifest = start_manifest(run_dir, settings, run_id, rp.plan_hash(units), session, resume)
         rp.plan_frame(units).to_csv(run_dir / settings["files"]["plan"], index=False)
         previous = read_json(run_dir / settings["files"]["progress"])
@@ -533,7 +658,17 @@ def execute_run(
             "elapsed_before": previous.get("elapsed_seconds_all_sessions", 0.0),
         }
         outcome = run_units(
-            units, job, run_dir, settings, workers, plan.seeds, state, stop_after, show_progress
+            units,
+            job,
+            run_dir,
+            settings,
+            workers,
+            plan.seeds,
+            state,
+            stop_after,
+            show_progress,
+            stop_rule,
+            memory_guard,
         )
         end_manifest(run_dir, settings, manifest, outcome)
     return {"run_dir": run_dir, "outcome": asdict(outcome), "manifest": manifest}
