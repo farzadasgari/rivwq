@@ -1,0 +1,296 @@
+ladder_scoring: leakage ladder and middle rung scoring
+decisions:
+  - D27
+  - D28
+status_label: descriptive, not a test
+consistency_status_label: diagnostic, not a gate
+targets:
+  - turbidity
+  - dissolved_oxygen
+learners:
+  - random_forest
+  - hist_gradient_boosting
+learner_seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+learner_seed_rule: per_row_mean_of_squared_errors_over_learner_seeds
+feature_sets:
+  main:
+    - Full
+    - R
+    - S_H
+    - S
+  supplement:
+    - S
+    - S_H
+    - R
+    - O
+    - O_S
+    - Full
+references:
+  relative: R
+  absolute: S
+floors: none
+schemes:
+  headline:
+    run: models
+    kind: refit
+    scenario: headline
+    split_seeds: null
+    group_column: cv_group
+  rung:
+    run: rung
+    kind: refit_only
+    scenario: rung_frozen_logo
+    split_seeds: null
+    group_column: cv_group
+  random_5_fold:
+    run: models
+    kind: refit_only
+    scenario: "leakage_ladder_random_5_fold_seed{split_seed}"
+    split_seeds:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+    group_column: cv_group
+  leave_year_out:
+    run: models
+    kind: refit_only
+    scenario: leakage_ladder_leave_year_out
+    split_seeds: null
+    group_column: cv_group
+ladder_schemes:
+  - random_5_fold
+  - leave_year_out
+aggregation:
+  unit: cv_group
+  predictions: pooled_out_of_fold_per_split_seed
+  headline_statistic: macro_average_over_included_groups
+  split_seed_rule: each_split_seed_scored_alone
+  split_seed_summary:
+    - mean
+    - min
+    - max
+  min_rows_rule: same_as_headline
+  floors_scored: false
+year_supplement:
+  scheme: leave_year_out
+  group_column: held_out_year
+  references:
+    - R
+    - S
+  statistic: macro_average_over_included_years
+  paired_with_headline: false
+  interval: none
+n_eff:
+  versions:
+    - raw_target_station_sum
+  source: observed_raw_values_of_the_held_out_rows
+inflation:
+  sign: positive_means_leakier_scheme_looks_better
+  groups: intersection_of_included_groups_of_every_scheme_in_the_decomposition
+  pairs:
+    tuning:
+      leaky: rung
+      less_leaky: headline
+    split_random_5_fold:
+      leaky: random_5_fold
+      less_leaky: rung
+    split_leave_year_out:
+      leaky: leave_year_out
+      less_leaky: rung
+    total_random_5_fold:
+      leaky: random_5_fold
+      less_leaky: headline
+    total_leave_year_out:
+      leaky: leave_year_out
+      less_leaky: headline
+  decompositions:
+    random_5_fold:
+      tuning: tuning
+      split: split_random_5_fold
+      total: total_random_5_fold
+    leave_year_out:
+      tuning: tuning
+      split: split_leave_year_out
+      total: total_leave_year_out
+  statistics:
+    skill_inflation:
+      formula: macro_skill_leaky - macro_skill_less_leaky
+      reference: R
+      sets: every_set_except_the_reference
+      additivity_claimed: true
+      role: main
+    gain_inflation:
+      formula: gain_leaky - gain_less_leaky
+      gain: 1 - exp(mean_delta)
+      comparison: Full_vs_R
+      additivity_claimed: false
+      role: main
+    mean_delta_inflation:
+      formula: mean_delta_less_leaky - mean_delta_leaky
+      comparison: Full_vs_R
+      additivity_claimed: true
+      role: main
+    same_set_log_mse_ratio:
+      formula: mean_over_groups(ln MSE_less_leaky(set) - ln MSE_leaky(set))
+      sets: every_set
+      additivity_claimed: true
+      role: supplement
+interval:
+  method: group_bootstrap
+  unit: cv_group
+  resamples: 2000
+  confidence_level: 0.95
+  kind: percentile
+  seed: 20261109
+  split_seed_rule: per_group_values_averaged_over_split_seeds
+  label: descriptive, not a test
+  clear_gain_label: false
+  statistics:
+    - skill_inflation
+    - gain_inflation
+    - mean_delta_inflation
+    - same_set_log_mse_ratio
+consistency:
+  scheme: rung
+  learner_seed: 0
+  objective: mean_over_folds_of_fold_mse_on_the_model_scale
+  folds_weighted: equal
+  min_rows_rule: none
+  source_key: best_objective
+  tolerance:
+    kind: relative
+    value: 1.0e-9
+  role: diagnostic_not_a_gate
+conventional:
+  schemes:
+    - headline
+    - rung
+    - random_5_fold
+    - leave_year_out
+  sets:
+    - Full
+    - R
+    - S_H
+    - S
+  levels:
+    - pooled
+    - cv_group
+  metrics:
+    - rmse
+    - mae
+    - r_squared
+  per_row_rule: mean_over_learner_seeds_of_squared_and_absolute_errors
+  r_squared: 1 - MSE / variance_of_observed_same_rows
+  variance_ddof: 0
+  scales:
+    turbidity:
+      - log10
+      - raw
+    dissolved_oxygen:
+      - raw
+  scale_names:
+    log10: log10_fnu
+    raw:
+      turbidity: fnu
+      dissolved_oxygen: mg_per_l
+  raw_back_transform: ten_to_the_power_of_prediction_per_seed
+  raw_scale_note: raw-scale mean is biased low (10^prediction of a log10 model, no correction; D24)
+  min_rows_rule: shown_and_flagged_nothing_excluded
+inputs:
+  models_run:
+    run_id: models_v1
+    dir: data/interim/validation_runner/runs/models_v1
+    plan_hash: 616439e000399304c5776c3af7dfc3266364483e20e01789159345fd6d5b5b04
+  rung_run:
+    run_id: ladder_rung_v1
+    dir: data/interim/validation_runner/runs/ladder_rung_v1
+    plan_hash: f4f7204eb1486130b2c44a0fbd7a8e0d3ceabe06038c348d965c8640323c2737
+    release_tag: prereg-rung-v1
+    config_path: config/ladder_rung.yaml
+  headline_scoring:
+    dir: data/interim/gate_b_scoring/models_v1
+    labels_file: labels.csv
+    labels_sha256: a68dd5f02bd34a0a3f14763d98c4ec78cdea3a843b3c097bac7fa9e59edad486
+frozen_bo:
+  scenario: frozen
+  fold: all
+  targets:
+    - turbidity
+    - dissolved_oxygen
+    - fchl
+  rows_used:
+    turbidity: 6915
+    dissolved_oxygen: 6317
+    fchl: 1500
+expected_units:
+  ladder:
+    total: 768
+    per_target:
+      turbidity: 384
+      dissolved_oxygen: 384
+  rung:
+    total: 288
+    per_target:
+      turbidity: 156
+      dissolved_oxygen: 132
+  frozen_bo:
+    total: 36
+    per_target:
+      turbidity: 12
+      dissolved_oxygen: 12
+      fchl: 12
+  headline_refit:
+    total: 288
+    per_target:
+      turbidity: 156
+      dissolved_oxygen: 132
+  headline_floor:
+    total: 48
+    per_target:
+      turbidity: 26
+      dissolved_oxygen: 22
+expected_test_rows:
+  turbidity: 6915
+  dissolved_oxygen: 6317
+real_data_dir: data
+out_dir: data/interim/ladder_scoring/ladder_v1
+outputs:
+  group_scores: group_scores.csv
+  skill_summary: skill_summary.csv
+  split_seed_spread: split_seed_spread.csv
+  inflation: inflation.csv
+  year_supplement: year_supplement.csv
+  n_eff: n_eff.csv
+  objective_consistency: objective_consistency.csv
+  conventional_metrics: conventional_metrics.csv
+  provenance: provenance.json
+release:
+  tag: prereg-ladder-v1
+  config_path: config/ladder_scoring.yaml
+  message_line: "config/ladder_scoring.yaml sha256 {sha256}"
+  files:
+    - config/ladder_scoring.yaml
+    - src/rivwq/validation/ladder_scoring.py
+    - src/rivwq/validation/ladder_conventional.py
+    - src/rivwq/validation/ladder_consistency.py
+    - src/rivwq/validation/ladder_scoring_inputs.py
+    - src/rivwq/validation/ladder_scoring_guards.py
+    - src/rivwq/validation/ladder_scoring_run.py
+    - pipeline/ladder_scoring.py
+    - src/rivwq/validation/scoring.py
+    - src/rivwq/validation/scoring_inputs.py
+    - src/rivwq/validation/scoring_run.py
+    - src/rivwq/validation/metrics.py
+    - src/rivwq/validation/inference.py
+    - src/rivwq/validation/amendments.py
+    - src/rivwq/matching/gate_a.py
+    - src/rivwq/validation/runner_learners.py
+    - src/rivwq/validation/ladder_rung_guards.py
+    - src/rivwq/validation/ladder_rung_plan.py
