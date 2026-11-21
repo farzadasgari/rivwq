@@ -167,3 +167,7 @@ validation-runner:
 .PHONY: validation-runner-convergence
 validation-runner-convergence:
 	$(PY) pipeline/validation_runner.py --convergence-report $(RUN_DIR) --out-dir $(OUT_DIR)
+
+.PHONY: gate-b-scoring
+gate-b-scoring:
+	$(PY) pipeline/gate_b_scoring.py --run-dir $(RUN_DIR) --splits-dir $(SPLITS_DIR) --out-dir $(OUT_DIR) $(if $(CONFIG_DIR),--config-dir $(CONFIG_DIR),) $(if $(RUN_REAL),--run-real,)
