@@ -175,3 +175,7 @@ gate-b-scoring:
 .PHONY: ladder-rung
 ladder-rung:
 	$(PY) pipeline/ladder_rung.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(MODELS_RUN_DIR),--models-run-dir $(MODELS_RUN_DIR),) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(RUN_REAL),--run-real,) $(if $(RESUME),--resume,) $(foreach w,$(WORKERS),--workers $(w))
+
+.PHONY: ladder-scoring
+ladder-scoring:
+	$(PY) pipeline/ladder_scoring.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(MODELS_RUN_DIR),--models-run-dir $(MODELS_RUN_DIR),) $(if $(RUNG_RUN_DIR),--rung-run-dir $(RUNG_RUN_DIR),) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(RUN_REAL),--run-real,)
