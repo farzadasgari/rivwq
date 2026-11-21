@@ -1,0 +1,30 @@
+real_data_dir: data
+config_files:
+  - config/scoring.yaml
+  - config/gate_table_audit.yaml
+  - config/matching.yaml
+outputs:
+  fold_scores: fold_scores.csv
+  skill_summary: skill_summary.csv
+  comparisons: comparisons.csv
+  jackknife: jackknife.csv
+  month_block_intervals: month_block_intervals.csv
+  labels: labels.csv
+  seed_spread: seed_spread.csv
+  n_eff: n_eff.csv
+  raw_scale_turbidity: raw_scale_turbidity.csv
+  provenance: provenance.json
+release:
+  tag: prereg-scoring-v1
+  files:
+    - config/scoring.yaml
+    - src/rivwq/validation/scoring.py
+    - src/rivwq/validation/scoring_inputs.py
+    - src/rivwq/validation/scoring_run.py
+    - pipeline/gate_b_scoring.py
+    - src/rivwq/validation/metrics.py
+    - src/rivwq/validation/inference.py
+    - src/rivwq/validation/label.py
+    - src/rivwq/validation/amendments.py
+    - src/rivwq/validation/gate_table_audit.py
+    - src/rivwq/matching/gate_a.py
