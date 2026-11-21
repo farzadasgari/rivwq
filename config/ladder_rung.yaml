@@ -1,0 +1,56 @@
+rung: middle rung of the leakage ladder
+decision: D27 L13 B
+scenario: rung_frozen_logo
+kind: refit_only
+phase: rung
+headline_unit: false
+floor_units: false
+tuning: none
+targets:
+  - turbidity
+  - dissolved_oxygen
+learners:
+  - random_forest
+  - hist_gradient_boosting
+feature_sets:
+  - S
+  - S_H
+  - R
+  - O
+  - O_S
+  - Full
+fold_source:
+  scenario: headline
+  scheme: leave_one_cv_group_out
+  split_file_pattern: headline_{scheme}__{target}.parquet
+  folds:
+    turbidity: 13
+    dissolved_oxygen: 11
+hyperparameter_source:
+  run_id: models_v1
+  unit_pattern: bo__{target}__{learner}__{feature_set}__frozen__all
+  best_key: best_params
+headline_rows_source:
+  unit_pattern: refit__{target}__{learner}__{feature_set}__headline__{fold}
+seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+size_role: outer
+expected_units: 288
+expected_units_per_target:
+  turbidity: 156
+  dissolved_oxygen: 132
+expected_test_rows:
+  turbidity: 6915
+  dissolved_oxygen: 6317
+run_id: ladder_rung_v1
+runs_dir: data/interim/validation_runner/runs
+run_dir_pattern: "{runs_dir}/{run_id}"
+real_data_dir: data
+release:
+  tag: prereg-rung-v1
+  config_path: config/ladder_rung.yaml
+  message_line: "config/ladder_rung.yaml sha256 {sha256}"
