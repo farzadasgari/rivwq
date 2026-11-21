@@ -171,3 +171,7 @@ validation-runner-convergence:
 .PHONY: gate-b-scoring
 gate-b-scoring:
 	$(PY) pipeline/gate_b_scoring.py --run-dir $(RUN_DIR) --splits-dir $(SPLITS_DIR) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(CONFIG_DIR),--config-dir $(CONFIG_DIR),) $(if $(RUN_REAL),--run-real,) $(if $(CHECK_ONLY),--check-only,)
+
+.PHONY: ladder-rung
+ladder-rung:
+	$(PY) pipeline/ladder_rung.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(MODELS_RUN_DIR),--models-run-dir $(MODELS_RUN_DIR),) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(RUN_REAL),--run-real,) $(if $(RESUME),--resume,) $(foreach w,$(WORKERS),--workers $(w))
