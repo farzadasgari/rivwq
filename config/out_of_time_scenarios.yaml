@@ -1,0 +1,35 @@
+out_of_time_scenarios:
+  title: out-of-time scenario filters on test rows
+  decisions:
+    - D30
+    - D31
+  acts_on: test_rows_only
+  training_rows_changed: false
+scenario_names_source: config/validation.yaml out_of_time_scenarios
+code_names_source: src/rivwq/matching/full_counts.py approval_scenarios
+scenarios:
+  all_data_with_provisional_labels:
+    code_name: a_all_labelled
+    rule: every_row
+  approved_only:
+    code_name: b_approved_only
+    rule: approval_equals_approved
+  without_high_provisional_stations:
+    code_name: c_without_four_sites
+    rule: station_not_in_list
+approval:
+  column: approval
+  approved: approved
+  provisional: provisional
+  values_source: src/rivwq/matching/table.py APPROVAL_APPROVED and APPROVAL_PROVISIONAL
+  other_or_missing_value: error_with_row_count
+  checked_for_target_only: true
+station_column: site_no
+excluded_stations:
+  - "01438500"
+  - "03378500"
+  - "01463500"
+  - "01184000"
+excluded_stations_sources:
+  - config/validation.yaml high_provisional.stations
+  - config/gate_a.yaml out_of_time.scenario_c_excluded_sites
