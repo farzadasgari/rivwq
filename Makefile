@@ -183,3 +183,7 @@ ladder-scoring:
 .PHONY: sensitivity-scoring
 sensitivity-scoring:
 	$(PY) pipeline/sensitivity_scoring.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(MODELS_RUN_DIR),--models-run-dir $(MODELS_RUN_DIR),) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(RUN_REAL),--run-real,)
+
+.PHONY: rating-baseline
+rating-baseline:
+	$(PY) pipeline/rating_baseline.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(RATING_MODE),--mode $(RATING_MODE),) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(RUN_REAL),--run-real,)
