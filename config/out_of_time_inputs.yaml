@@ -1,0 +1,58 @@
+out_of_time_inputs:
+  title: allow-list of the out-of-time inputs opened by the single out-of-time job
+  decisions:
+    - D30
+    - D31
+  permit: procedural guard; any code can build one; the protection is the ledger, the tag and the hashes
+  exact_paths_only: true
+  hash_before_parse: true
+  same_bytes_parsed: true
+  refused_paths:
+    - relative
+    - parent_reference
+    - symlink_component
+    - not_listed
+    - listed_without_sha256
+allowed:
+  - name: overpass_table
+    path: data/interim/matched_full/gee_20261109/matched_overpass_sealed_2025_plus.parquet
+    sha256: 7bc84db05048f29b5aa0a88089ba82828698221dd8f8575cc9d61a34dcdb75d8
+    rows: 6081
+    sha256_source: report 06e line 141
+    path_sources:
+      - config/overpass_unit.yaml paths.input_root and paths.sealed_file
+      - config/data.yaml current_runs.gee
+patterns:
+  gee_tidy:
+    path: data/raw/gee/gee_20261109/tidy/{site_no}/{site_no}_{year}.parquet
+    years:
+      - 2025
+      - 2026
+    sources:
+      - config/gate_table_audit.yaml gee_tidy_dir and gee_file_pattern
+      - src/rivwq/validation/features.py tidy_paths
+  usgs_tidy:
+    path: data/raw/usgs/iv_20261104/tidy/{site_no}/{site_no}_{year}.parquet
+    years:
+      - 2025
+      - 2026
+    plain_years:
+      - 2018
+      - 2019
+      - 2020
+      - 2021
+      - 2022
+      - 2023
+      - 2024
+    sources:
+      - config/matching.yaml usgs_run_dir
+      - config/covariates_overpass.yaml tidy_file_pattern
+      - src/rivwq/validation/covariates_overpass.py read_site_series
+  patterns_are_opened: false
+  exact_entries_added_by: CC-14b, with the sha256 values Farzad computes by hand
+first_year: 2025
+first_year_source: config/validation.yaml scope.sealed_first_year
+offset_check:
+  stop_decision: none
+  empty_group_flag: not computable
+  decided_by: CC-14b
