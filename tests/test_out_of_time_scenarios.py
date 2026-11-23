@@ -98,14 +98,47 @@ def test_scenario_a_keeps_every_row():
     assert scen.filter_rows(rows, "all_data_with_provisional_labels", CONFIG) is rows
 
 
-@pytest.mark.parametrize(
-    ("value", "message"), [(np.nan, "1 test rows have no approval"), ("estimated", "estimated")]
-)
-def test_other_or_missing_approval_raises_with_the_row_count(value, message):
+def with_missing_approval(positions: list[int]) -> pd.DataFrame:
     rows = synthetic_test_rows()
     rows["approval"] = rows["approval"].astype(object)
-    rows.loc[5, "approval"] = value
-    with pytest.raises(scen.ApprovalValueError, match=message):
+    rows.loc[positions, "approval"] = np.nan
+    return rows
+
+
+def test_missing_approval_is_kept_in_a_and_c_and_left_out_of_b():
+    rows = with_missing_approval([5, 30])
+    frames = scen.scenario_rows(rows, CONFIG)
+    assert len(frames["all_data_with_provisional_labels"]) == 36
+    assert len(frames["approved_only"]) == 24 - 1
+    assert len(frames["without_high_provisional_stations"]) == 12
+    assert frames["approved_only"]["approval"].notna().all()
+    assert 30 in frames["without_high_provisional_stations"].index
+    assert 5 not in frames["without_high_provisional_stations"].index
+
+
+def test_missing_approval_is_counted_per_scenario():
+    rows = with_missing_approval([5, 30])
+    assert scen.missing_approval_counts(rows, CONFIG) == {
+        "all_data_with_provisional_labels": 2,
+        "approved_only": 0,
+        "without_high_provisional_stations": 1,
+    }
+
+
+def test_missing_approval_matches_the_full_counts_scenarios():
+    rows = with_missing_approval([5, 30])
+    counted = full_counts.approval_scenarios(rows, read("config/gate_a.yaml"))
+    totals = counted.groupby("scenario")["rows"].sum().to_dict()
+    ours = scen.scenario_counts(rows, CONFIG)
+    for name, code in scen.code_names(CONFIG).items():
+        assert ours[name] == totals[code]
+
+
+def test_other_approval_value_raises_with_the_row_count():
+    rows = synthetic_test_rows()
+    rows["approval"] = rows["approval"].astype(object)
+    rows.loc[5, "approval"] = "estimated"
+    with pytest.raises(scen.ApprovalValueError, match="1 test rows have another approval"):
         scen.filter_rows(rows, "approved_only", CONFIG)
     with pytest.raises(scen.ApprovalValueError, match="no row is dropped silently"):
         scen.scenario_rows(rows, CONFIG)

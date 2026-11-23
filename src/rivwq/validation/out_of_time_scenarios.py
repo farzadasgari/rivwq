@@ -72,17 +72,20 @@ def code_names(config: dict) -> dict[str, str]:
     return {name: entry["code_name"] for name, entry in config["scenarios"].items()}
 
 
+def missing_approval(rows: pd.DataFrame, config: dict) -> pd.Series:
+    return rows[config["approval"]["column"]].isna()
+
+
 def assert_approval_values(rows: pd.DataFrame, config: dict) -> None:
     approval = config["approval"]
     column = approval["column"]
     allowed = {approval["approved"], approval["provisional"]}
-    missing = int(rows[column].isna().sum())
     other = rows[column].notna() & ~rows[column].isin(allowed)
-    if missing or other.any():
+    if other.any():
         values = sorted(str(value) for value in rows.loc[other, column].unique())
         raise ApprovalValueError(
-            f"{missing} test rows have no {column} value and {int(other.sum())} have another "
-            f"value {values}; allowed {sorted(allowed)}; no row is dropped silently"
+            f"{int(other.sum())} test rows have another {column} value {values}; allowed "
+            f"{sorted(allowed)} or missing (no reading in the window); no row is dropped silently"
         )
 
 
@@ -108,3 +111,10 @@ def scenario_rows(rows: pd.DataFrame, config: dict) -> dict[str, pd.DataFrame]:
 
 def scenario_counts(rows: pd.DataFrame, config: dict) -> dict[str, int]:
     return {name: int(len(part)) for name, part in scenario_rows(rows, config).items()}
+
+
+def missing_approval_counts(rows: pd.DataFrame, config: dict) -> dict[str, int]:
+    return {
+        name: int(missing_approval(part, config).sum())
+        for name, part in scenario_rows(rows, config).items()
+    }
