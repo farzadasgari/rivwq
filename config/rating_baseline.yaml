@@ -1,0 +1,162 @@
+rating_baseline:
+  title: per-station rating baseline for the out-of-time test
+  decisions:
+    - D30
+    - D31
+  wording: "rating baseline, added after the headline and ladder results were known, before the out-of-time run"
+  rehearsal_wording: "plumbing test, never reported"
+  uses_reflectance: false
+  computes_error_skill_or_comparison: false
+  bias_correction: false
+targets:
+  - turbidity
+  - dissolved_oxygen
+  - fchl
+targets_source: config/models.yaml bo_runs.frozen.targets
+model_scale:
+  source: config/validation.yaml targets.<target>.scale
+  helper: metrics.to_model_scale
+training_rows:
+  loader: runner_model_data.load_unit_data
+  unit_kind: bo
+  unit_scenario: frozen
+  unit_feature_set: Full
+  unit_learner_pointer: learners.primary
+  rows_rule: Full
+  rows_used_final:
+    turbidity: 6915
+    dissolved_oxygen: 6317
+    fchl: 1500
+  rows_used_source: config/sensitivity_scoring.yaml frozen_bo.rows_used and summary.json rows_used of the frozen BO units of models_v1
+  splits_dir: data/interim/validation_splits/gee_20261109
+  station_column: site_no
+  date_column: utc_date
+  year_from: utc_date
+  stations:
+    headline_targets: core stations with the target in config/sites.yaml
+    station_targets: splits.target_stations
+x_feature: log_q_spec
+x_feature_group: H
+harmonics:
+  - doy_sin_1
+  - doy_cos_1
+  - doy_sin_2
+  - doy_cos_2
+harmonics_group: S
+options:
+  A:
+    role: main
+    features:
+      - log_q_spec
+  B:
+    role: supplement
+    features:
+      - log_q_spec
+      - doy_sin_1
+      - doy_cos_1
+      - doy_sin_2
+      - doy_cos_2
+unused_options:
+  - C
+fit:
+  method: ordinary_least_squares
+  solver: numpy.linalg.lstsq
+  rcond: null
+  intercept: true
+  dtype: float64
+  row_order: row_index
+min_train_rows: 30
+min_train_rows_source: config/validation.yaml metrics.min_rows_for_macro_average
+degenerate:
+  rule: matrix_rank_below_column_count
+  rank_function: numpy.linalg.matrix_rank
+  tolerance: numpy_default
+  order: after_min_train_rows
+descriptive_columns:
+  x_range: x_max minus x_min of the training rows
+  condition_number: numpy.linalg.cond of the design matrix, 2-norm
+  decides_anything: false
+statuses:
+  fitted: fitted
+  too_few_rows: too_few_rows
+  degenerate: degenerate
+discharge_only_name_targets:
+  - dissolved_oxygen
+  - fchl
+display_names:
+  turbidity:
+    A: per-station log-log rating curve on specific discharge
+    B: per-station log-log rating curve on specific discharge and seasonal harmonics
+  dissolved_oxygen:
+    A: discharge-only per-station regression
+    B: per-station discharge and seasonal regression
+  fchl:
+    A: discharge-only per-station regression
+    B: per-station discharge and seasonal regression
+prediction:
+  extrapolated_when: x_below_x_min_or_above_x_max
+  extrapolation: linear
+  clamp: false
+  harmonics_range_checked: false
+  without_fitted_row: no rating
+  non_finite_input: error
+modes:
+  final:
+    first_year: 2018
+    last_year: 2024
+    out_dir: data/interim/rating_baseline/rating_v1
+    wording_key: wording
+    check_rows_used: true
+  rehearsal:
+    first_year: 2018
+    last_year: 2023
+    pseudo_test_year: 2024
+    out_dir: data/interim/rating_baseline/rating_rehearsal_v1
+    wording_key: rehearsal_wording
+    check_rows_used: false
+real_data_dir: data
+outputs:
+  coefficients:
+    A: coefficients_A.csv
+    B: coefficients_B.csv
+  station_status: station_status.csv
+  provenance: provenance.json
+  checksums: sha256sums.txt
+columns:
+  coefficients:
+    - mode
+    - target
+    - option
+    - site_no
+    - n_train
+    - status
+    - intercept
+    - slope_log_q_spec
+    - coef_doy_sin_1
+    - coef_doy_cos_1
+    - coef_doy_sin_2
+    - coef_doy_cos_2
+    - x_min
+    - x_max
+    - display_name
+    - wording
+  station_status:
+    - mode
+    - target
+    - option
+    - site_no
+    - n_train
+    - status
+    - x_min
+    - x_max
+    - x_range
+    - condition_number
+    - display_name
+    - wording
+number_format: repr_of_python_float
+missing_text: ""
+line_terminator: "\n"
+row_sort:
+  - target_in_config_order
+  - option
+  - site_no
