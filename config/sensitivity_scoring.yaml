@@ -1,0 +1,544 @@
+sensitivity_scoring: split sensitivities, feature variants, quarter blocks, turbidity regimes and fChl within-river scoring
+decisions:
+  - D30
+status_label: sensitivity, scoring rule written after the headline and ladder results were read
+targets:
+  - turbidity
+  - dissolved_oxygen
+learners:
+  - random_forest
+  - hist_gradient_boosting
+learner_seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+learner_seed_rule: per_row_mean_of_squared_errors_over_learner_seeds
+feature_sets:
+  - S
+  - S_H
+  - R
+  - O
+  - O_S
+  - Full
+references:
+  relative: R
+  absolute: S
+comparisons:
+  primary: Full_vs_R
+  secondary:
+    - R_vs_S_H
+    - S_H_vs_S
+delta_definition: ln MSE(model) - ln MSE(reference); positive means the model is worse than the reference
+min_rows:
+  rule: same_as_headline
+  rows: 30
+bootstrap:
+  method: group_bootstrap
+  unit: cv_group
+  resamples: 2000
+  confidence_level: 0.95
+  kind: percentile
+  seed: 20261109
+n_eff:
+  versions:
+    - raw_target_station_sum
+  source: observed_raw_values_of_the_held_out_rows
+rule_outcome:
+  name: rule outcome under this sensitivity
+  function: label.gate_b_label
+  changes_headline_label: false
+  file_named_labels_csv_written: false
+  kinds:
+    - split
+    - r0
+headline_comparison:
+  statistics:
+    primary:
+      - mean_delta
+      - gain
+    every_pair:
+      - macro_skill
+  groups: common_included_groups
+  difference: sensitivity_minus_headline
+  interval: none
+  headline_source: recomputed_from_headline_predictions_with_the_same_functions
+  headline_scoring_folder_read: false
+scenarios:
+  same_date_exclusion:
+    kind: split
+    plan_scenario: same_date_exclusion
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+    group_column: cv_group
+    headline_match: cv_group_name
+    rows_rule: Full
+    test_rows_equal_headline: true
+    folds:
+      turbidity: 13
+      dissolved_oxygen: 11
+    test_rows_per_set:
+      turbidity: 6915
+      dissolved_oxygen: 6317
+    units:
+      turbidity:
+        random_forest: 78
+        hist_gradient_boosting: 78
+      dissolved_oxygen:
+        random_forest: 66
+        hist_gradient_boosting: 66
+  training_weights:
+    kind: split
+    plan_scenario: training_weights
+    scoring_weights: equal_per_group
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+    group_column: cv_group
+    headline_match: cv_group_name
+    rows_rule: Full
+    test_rows_equal_headline: true
+    folds:
+      turbidity: 13
+      dissolved_oxygen: 11
+    test_rows_per_set:
+      turbidity: 6915
+      dissolved_oxygen: 6317
+    units:
+      turbidity:
+        random_forest: 78
+        hist_gradient_boosting: 78
+      dissolved_oxygen:
+        random_forest: 66
+        hist_gradient_boosting: 66
+  without_cv_groups_kansas:
+    kind: split
+    plan_scenario: without_cv_groups_kansas
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+    group_column: cv_group
+    headline_match: cv_group_name
+    rows_rule: Full
+    test_rows_equal_headline: false
+    folds:
+      turbidity: 12
+      dissolved_oxygen: 10
+    test_rows_per_set:
+      turbidity: 5311
+      dissolved_oxygen: 4690
+    units:
+      turbidity:
+        random_forest: 72
+        hist_gradient_boosting: 72
+      dissolved_oxygen:
+        random_forest: 60
+        hist_gradient_boosting: 60
+  with_stations_09180500:
+    kind: split
+    plan_scenario: with_stations_09180500
+    targets:
+      - dissolved_oxygen
+    sets:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+    group_column: cv_group
+    headline_match: cv_group_name
+    rows_rule: Full
+    test_rows_equal_headline: false
+    frozen_hyperparameter_groups:
+      - colorado
+    frozen_hyperparameter_flag: frozen hyperparameters
+    folds:
+      dissolved_oxygen: 12
+    test_rows_per_set:
+      dissolved_oxygen: 6466
+    units:
+      dissolved_oxygen:
+        random_forest: 72
+        hist_gradient_boosting: 72
+  without_stations_01646500:
+    kind: split
+    plan_scenario: without_stations_01646500
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+    group_column: cv_group
+    headline_match: cv_group_name
+    rows_rule: Full
+    test_rows_equal_headline: false
+    folds:
+      turbidity: 13
+      dissolved_oxygen: 11
+    test_rows_per_set:
+      turbidity: 6464
+      dissolved_oxygen: 5862
+    units:
+      turbidity:
+        random_forest: 78
+        hist_gradient_boosting: 78
+      dissolved_oxygen:
+        random_forest: 66
+        hist_gradient_boosting: 66
+  grouping_river_only:
+    kind: split
+    plan_scenario: grouping_river_only
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+    group_column: river_group
+    headline_match: identical_held_out_station_set
+    rows_rule: Full
+    test_rows_equal_headline: false
+    folds:
+      turbidity: 15
+      dissolved_oxygen: 13
+    test_rows_per_set:
+      turbidity: 6915
+      dissolved_oxygen: 6317
+    units:
+      turbidity:
+        random_forest: 90
+        hist_gradient_boosting: 90
+      dissolved_oxygen:
+        random_forest: 78
+        hist_gradient_boosting: 78
+  grouping_basin_only:
+    kind: split
+    plan_scenario: grouping_basin_only
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - S
+      - S_H
+      - R
+      - O
+      - O_S
+      - Full
+    group_column: basin_group
+    headline_match: identical_held_out_station_set
+    rows_rule: Full
+    test_rows_equal_headline: false
+    folds:
+      turbidity: 14
+      dissolved_oxygen: 12
+    test_rows_per_set:
+      turbidity: 6915
+      dissolved_oxygen: 6317
+    units:
+      turbidity:
+        random_forest: 84
+        hist_gradient_boosting: 84
+      dissolved_oxygen:
+        random_forest: 72
+        hist_gradient_boosting: 72
+  sensitivity_r0:
+    kind: r0
+    plan_scenario: sensitivity_r0
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - R_without_dlogq_24h
+      - Full_without_dlogq_24h
+    label_names:
+      Full_without_dlogq_24h: Full
+      R_without_dlogq_24h: R
+    headline_flag: different rows
+    group_column: cv_group
+    headline_match: cv_group_name
+    rows_rule: R0
+    test_rows_equal_headline: false
+    folds:
+      turbidity: 13
+      dissolved_oxygen: 11
+    test_rows_per_set:
+      turbidity: 7098
+      dissolved_oxygen: 6496
+    units:
+      turbidity:
+        random_forest: 26
+        hist_gradient_boosting: 26
+      dissolved_oxygen:
+        random_forest: 22
+        hist_gradient_boosting: 22
+  ablations:
+    kind: variant
+    plan_scenario: ablations
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - Full_without_visible
+      - Full_without_red_edge
+      - Full_without_nir
+      - Full_without_swir
+      - Full_without_indices
+      - Full_adjacency_check
+    compared_with:
+      - Full
+      - R
+    paired_with: headline_refit
+    group_column: cv_group
+    rows_rule: Full
+    test_rows_equal_headline: true
+    folds:
+      turbidity: 13
+      dissolved_oxygen: 11
+    test_rows_per_set:
+      turbidity: 6915
+      dissolved_oxygen: 6317
+    units:
+      turbidity:
+        random_forest: 78
+        hist_gradient_boosting: 78
+      dissolved_oxygen:
+        random_forest: 66
+        hist_gradient_boosting: 66
+  added_feature_sensitivities:
+    kind: variant
+    plan_scenario: added_feature_sensitivities
+    targets:
+      - turbidity
+      - dissolved_oxygen
+    sets:
+      - Full_band_means
+      - Full_with_B1_B9
+    compared_with:
+      - Full
+      - R
+    paired_with: headline_refit
+    group_column: cv_group
+    rows_rule: Full
+    test_rows_equal_headline: true
+    folds:
+      turbidity: 13
+      dissolved_oxygen: 11
+    test_rows_per_set:
+      turbidity: 6915
+      dissolved_oxygen: 6317
+    units:
+      turbidity:
+        random_forest: 26
+        hist_gradient_boosting: 26
+      dissolved_oxygen:
+        random_forest: 22
+        hist_gradient_boosting: 22
+dn_flag_exclusion:
+  units: 0
+  equals_headline_when_flagged_full_rows_are: 0
+  rows: Full
+  counted_from: primary_band_feature_columns_only
+  target_values_read: false
+  refuse_when_flagged_full_rows_above: 0
+headline:
+  plan_scenario: headline
+  group_column: cv_group
+  rows_rule: Full
+  folds:
+    turbidity: 13
+    dissolved_oxygen: 11
+  test_rows_per_set:
+    turbidity: 6915
+    dissolved_oxygen: 6317
+quarter_blocks:
+  source: headline_predictions
+  comparison: Full_vs_R
+  block_months:
+    - [1, 2, 3]
+    - [4, 5, 6]
+    - [7, 8, 9]
+    - [10, 11, 12]
+  function: inference.month_block_intervals with sensitivity true
+regimes:
+  target: turbidity
+  source: headline_predictions
+  sets:
+    - Full
+    - R
+  threshold_fnu: 200
+  sides:
+    - below
+    - above
+  at_threshold: above
+  side_rule: metrics.assign_bins with edges minus infinity, threshold, infinity
+  observed_scale: raw_fnu
+  log_error: mean_over_rows_of_per_row_mean_over_learner_seeds_of_squared_log10_error
+  bias: mean_over_learner_seeds_of_mean_over_rows_of_predicted_minus_observed_log10
+  delta: ln log_error_Full - ln log_error_R
+  min_rows_per_side: 30
+  below_min_rows: no_numbers
+  bootstrap:
+    unit: cv_group
+    groups: every_cv_group_of_the_target
+    rows: pooled_rows_of_the_drawn_groups_in_the_side
+    statistics:
+      - log_error_Full
+      - log_error_R
+      - delta
+      - bias_Full
+      - bias_R
+    empty_replicates: dropped_and_counted
+    replicate_rows_reported:
+      - dropped_replicates
+      - minimum_rows
+      - rows_5th_percentile
+  deciles:
+    bins: 10
+    edges_from: pooled_observed_held_out_rows
+    interval: none
+    min_rows_per_bin: 30
+  r2_reported: false
+fchl:
+  target: fchl
+  schemes:
+    leave_one_station_out:
+      plan_scenario: fchl_leave_one_station_out
+      folds: 4
+    leave_year_out:
+      plan_scenario: fchl_leave_year_out
+      folds: 7
+  group_column: cv_group
+  test_rows_per_set: 1500
+  statistic: out_of_time.fchl_scheme_result
+  floors_shown: pooled_skill_and_mse_against_R_and_S
+  floors_interval: none
+  label: none
+  units:
+    refit:
+      leave_one_station_out: 48
+      leave_year_out: 84
+    floor:
+      leave_one_station_out: 8
+      leave_year_out: 14
+inputs:
+  models_run:
+    run_id: models_v1
+    dir: data/interim/validation_runner/runs/models_v1
+    plan_hash: 616439e000399304c5776c3af7dfc3266364483e20e01789159345fd6d5b5b04
+    units_total: 4114
+  headline_scoring:
+    dir: data/interim/gate_b_scoring/models_v1
+    labels_file: labels.csv
+    labels_sha256: a68dd5f02bd34a0a3f14763d98c4ec78cdea3a843b3c097bac7fa9e59edad486
+  ladder_scoring:
+    dir: data/interim/ladder_scoring
+frozen_bo:
+  scenario: frozen
+  fold: all
+  rows_used:
+    turbidity: 6915
+    dissolved_oxygen: 6317
+    fchl: 1500
+expected_units:
+  sensitivity:
+    total: 2400
+    per_target:
+      turbidity: 1220
+      dissolved_oxygen: 1180
+  headline_refit:
+    total: 288
+    per_target:
+      turbidity: 156
+      dissolved_oxygen: 132
+  frozen_bo:
+    total: 12
+    per_target:
+      dissolved_oxygen: 12
+  fchl_refit:
+    total: 132
+    per_target:
+      fchl: 132
+  fchl_floor:
+    total: 22
+    per_target:
+      fchl: 22
+real_data_dir: data
+out_dir: data/interim/sensitivity_scoring/sensitivity_v1
+outputs:
+  group_scores: group_scores.csv
+  skill_summary: skill_summary.csv
+  comparisons: comparisons.csv
+  jackknife: jackknife.csv
+  rule_outcomes: rule_outcomes.csv
+  headline_comparison: headline_comparison.csv
+  n_eff: n_eff.csv
+  quarter_block_intervals: quarter_block_intervals.csv
+  regimes: regimes.csv
+  regime_deciles: regime_deciles.csv
+  fchl_results: fchl_results.csv
+  fchl_per_station: fchl_per_station.csv
+  fchl_skill: fchl_skill.csv
+  provenance: provenance.json
+release:
+  tag: prereg-sensitivity-v1
+  config_path: config/sensitivity_scoring.yaml
+  message_line: "config/sensitivity_scoring.yaml sha256 {sha256}"
+  files:
+    - config/sensitivity_scoring.yaml
+    - src/rivwq/validation/sensitivity_scoring.py
+    - src/rivwq/validation/sensitivity_regimes.py
+    - src/rivwq/validation/sensitivity_fchl.py
+    - src/rivwq/validation/sensitivity_scoring_inputs.py
+    - src/rivwq/validation/sensitivity_scoring_guards.py
+    - src/rivwq/validation/sensitivity_scoring_run.py
+    - pipeline/sensitivity_scoring.py
+    - src/rivwq/validation/scoring.py
+    - src/rivwq/validation/scoring_inputs.py
+    - src/rivwq/validation/scoring_run.py
+    - src/rivwq/validation/metrics.py
+    - src/rivwq/validation/inference.py
+    - src/rivwq/validation/label.py
+    - src/rivwq/validation/out_of_time.py
+    - src/rivwq/validation/amendments.py
+    - src/rivwq/validation/gate_table_audit.py
+    - src/rivwq/matching/gate_a.py
+    - src/rivwq/validation/features.py
+    - src/rivwq/validation/runner_data.py
+    - src/rivwq/validation/runner_model_data.py
+    - src/rivwq/validation/runner_engine.py
+    - src/rivwq/validation/ladder_scoring_inputs.py
+    - src/rivwq/validation/ladder_scoring_guards.py
+    - src/rivwq/validation/ladder_rung_guards.py
