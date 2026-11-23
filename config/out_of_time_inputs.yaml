@@ -3,6 +3,7 @@ out_of_time_inputs:
   decisions:
     - D30
     - D31
+    - D32
   permit: procedural guard; any code can build one; the protection is the ledger, the tag and the hashes
   exact_paths_only: true
   hash_before_parse: true
@@ -22,6 +23,342 @@ allowed:
     path_sources:
       - config/overpass_unit.yaml paths.input_root and paths.sealed_file
       - config/data.yaml current_runs.gee
+  - name: gee_01184000_2025
+    path: data/raw/gee/gee_20261109/tidy/01184000/01184000_2025.parquet
+    sha256: 5d440a588d43010151e9f4e4d37f8de3a306b95da1425ce51e93e5f269a79d3e
+    sha256_source: step 5 hash file
+  - name: usgs_01184000_2025
+    path: data/raw/usgs/iv_20261104/tidy/01184000/01184000_2025.parquet
+    sha256: cf305ce95c3dcc008ff5a6d3e34c013077750a136766f8eb4e29ab2af9c20b39
+    sha256_source: step 5 hash file
+  - name: gee_01184000_2026
+    path: data/raw/gee/gee_20261109/tidy/01184000/01184000_2026.parquet
+    sha256: 4810f0a424b1c103315cc18098c960b4d7aca66a59c9a8252e58bfbf27ae4cb8
+    sha256_source: step 5 hash file
+  - name: usgs_01184000_2026
+    path: data/raw/usgs/iv_20261104/tidy/01184000/01184000_2026.parquet
+    sha256: 2ad3f6419a8f6a774c3fbc24d4320a62ab6eaacd5435eda2b7040c77a6742e5b
+    sha256_source: step 5 hash file
+  - name: gee_01438500_2025
+    path: data/raw/gee/gee_20261109/tidy/01438500/01438500_2025.parquet
+    sha256: aa1b3d2a444256b0d530a44e743e7739a10f310c6569a7f8bf7325ec39a3bc9b
+    sha256_source: step 5 hash file
+  - name: usgs_01438500_2025
+    path: data/raw/usgs/iv_20261104/tidy/01438500/01438500_2025.parquet
+    sha256: d33fb22e0beef22e05c0411eed06b409d5037f219997cbb50b60f4c50166175c
+    sha256_source: step 5 hash file
+  - name: gee_01438500_2026
+    path: data/raw/gee/gee_20261109/tidy/01438500/01438500_2026.parquet
+    sha256: 1a4f9359bb6a4c0cad3a94b50db36bcd3150b0a63e3e394c9b2640697e83da47
+    sha256_source: step 5 hash file
+  - name: usgs_01438500_2026
+    path: data/raw/usgs/iv_20261104/tidy/01438500/01438500_2026.parquet
+    sha256: a04af13c3e5a86a4dae4e3a42319fd3ee87638f4caa06685b58fbc7c30b7ff2d
+    sha256_source: step 5 hash file
+  - name: gee_01473500_2025
+    path: data/raw/gee/gee_20261109/tidy/01473500/01473500_2025.parquet
+    sha256: ef56f3bbbfb9f85583cb3529f5e4bdc7e1b17d708e4cf45c6bef353e1273c675
+    sha256_source: step 5 hash file
+  - name: usgs_01473500_2025
+    path: data/raw/usgs/iv_20261104/tidy/01473500/01473500_2025.parquet
+    sha256: 332ab29dd0499c7ab18400edf84d45ab7ea4951d40d57c927113a3028b2ca319
+    sha256_source: step 5 hash file
+  - name: gee_01473500_2026
+    path: data/raw/gee/gee_20261109/tidy/01473500/01473500_2026.parquet
+    sha256: a632b5f55b90167bcf4fb0ea1ee206385f6a78383e7992abf471900b25477abc
+    sha256_source: step 5 hash file
+  - name: usgs_01473500_2026
+    path: data/raw/usgs/iv_20261104/tidy/01473500/01473500_2026.parquet
+    sha256: b0718b6824202f5b931541e702349d86d8ace6f542eb122b22a5b1f50abadf15
+    sha256_source: step 5 hash file
+  - name: gee_01638500_2025
+    path: data/raw/gee/gee_20261109/tidy/01638500/01638500_2025.parquet
+    sha256: dd029ed5ccf9f7123d2979370db9f903a5e1ea1ce9a1cd3d5fcf909a84ce00ef
+    sha256_source: step 5 hash file
+  - name: usgs_01638500_2025
+    path: data/raw/usgs/iv_20261104/tidy/01638500/01638500_2025.parquet
+    sha256: 5ba8dd265616239bb773fb94bb4a269b52c660c0084e1ff43da7b0d9c9d9fb37
+    sha256_source: step 5 hash file
+  - name: gee_01638500_2026
+    path: data/raw/gee/gee_20261109/tidy/01638500/01638500_2026.parquet
+    sha256: bbcb6f63dfb2c7b6da2c5578601517246946fbba3cd1102591d4d43dca9f11dd
+    sha256_source: step 5 hash file
+  - name: usgs_01638500_2026
+    path: data/raw/usgs/iv_20261104/tidy/01638500/01638500_2026.parquet
+    sha256: 2380c0c69f281a405478b962bb167914e2bd3ba63a63df60234a42be3cb763a5
+    sha256_source: step 5 hash file
+  - name: gee_01646500_2025
+    path: data/raw/gee/gee_20261109/tidy/01646500/01646500_2025.parquet
+    sha256: e1e6a088b2e4169babc91340827f7f23e42a0dc896606f1023223e271e73f8fc
+    sha256_source: step 5 hash file
+  - name: usgs_01646500_2025
+    path: data/raw/usgs/iv_20261104/tidy/01646500/01646500_2025.parquet
+    sha256: 874f8db2c83b743cc65ccecbabf7b597a12ec34e430bcbb797a9d17e3f9f3b28
+    sha256_source: step 5 hash file
+  - name: gee_01646500_2026
+    path: data/raw/gee/gee_20261109/tidy/01646500/01646500_2026.parquet
+    sha256: 39f14de55e3af35b972e3d177e3d4a6f365204c076e16d05c8b4baaa1b8aab77
+    sha256_source: step 5 hash file
+  - name: usgs_01646500_2026
+    path: data/raw/usgs/iv_20261104/tidy/01646500/01646500_2026.parquet
+    sha256: ae13bccbbaf7b40014f9c55116a2270df6e8910583fde44e5b2d30b075d43567
+    sha256_source: step 5 hash file
+  - name: gee_02035000_2025
+    path: data/raw/gee/gee_20261109/tidy/02035000/02035000_2025.parquet
+    sha256: 80f064844b3354bdb12fc947d11e10f12731efc64d4b6ecee823942db149f340
+    sha256_source: step 5 hash file
+  - name: usgs_02035000_2025
+    path: data/raw/usgs/iv_20261104/tidy/02035000/02035000_2025.parquet
+    sha256: af1cb7b1b1d42f3e2f472f911f6a9c06e8f3cc8f5e826195fce944f89a86f289
+    sha256_source: step 5 hash file
+  - name: gee_02035000_2026
+    path: data/raw/gee/gee_20261109/tidy/02035000/02035000_2026.parquet
+    sha256: 267ab25e2ad0f4a9f097dbcb2876817db8d7a58f8f7b5cb3b2fe5a62812a4aeb
+    sha256_source: step 5 hash file
+  - name: usgs_02035000_2026
+    path: data/raw/usgs/iv_20261104/tidy/02035000/02035000_2026.parquet
+    sha256: 49392fb2b4f3991c80d30ad82ecf63cdf76f0074c6f63e9496034a1b117103db
+    sha256_source: step 5 hash file
+  - name: gee_02162035_2025
+    path: data/raw/gee/gee_20261109/tidy/02162035/02162035_2025.parquet
+    sha256: 1642e4e36063896d37ec375e6a876faadd47623a171043fbebbeda9c0d4e0acd
+    sha256_source: step 5 hash file
+  - name: usgs_02162035_2025
+    path: data/raw/usgs/iv_20261104/tidy/02162035/02162035_2025.parquet
+    sha256: 9d85da6724f207d2d5aeabe31c4dd8c9ca1439753694b203af102d1a87f8305b
+    sha256_source: step 5 hash file
+  - name: gee_02162035_2026
+    path: data/raw/gee/gee_20261109/tidy/02162035/02162035_2026.parquet
+    sha256: d698d35994b567a82899855ab849d09039c2245ff57b11392e3f7fe4e68f54ed
+    sha256_source: step 5 hash file
+  - name: usgs_02162035_2026
+    path: data/raw/usgs/iv_20261104/tidy/02162035/02162035_2026.parquet
+    sha256: 3943cc14a5f68d9f618e39585884003910702e22e714909c7eeca17ce34f7454
+    sha256_source: step 5 hash file
+  - name: gee_03216070_2025
+    path: data/raw/gee/gee_20261109/tidy/03216070/03216070_2025.parquet
+    sha256: 0127065f7e2c5928b4ba88d213e1d34ec38447ad1a4a7d11f5168d107a0f6743
+    sha256_source: step 5 hash file
+  - name: usgs_03216070_2025
+    path: data/raw/usgs/iv_20261104/tidy/03216070/03216070_2025.parquet
+    sha256: 3a5c938f843e82cccd850736b9e96ef68203efbe47e6987ff50f2582a3f16d3c
+    sha256_source: step 5 hash file
+  - name: gee_03216070_2026
+    path: data/raw/gee/gee_20261109/tidy/03216070/03216070_2026.parquet
+    sha256: 21b35d293f93d2074e1778b353439a220aed03ab6c91c7d60b556a7c217bfd5d
+    sha256_source: step 5 hash file
+  - name: usgs_03216070_2026
+    path: data/raw/usgs/iv_20261104/tidy/03216070/03216070_2026.parquet
+    sha256: c4de3ab6b1859ba2aff107506b054102636796115433ab9012d46ffd12815a5d
+    sha256_source: step 5 hash file
+  - name: gee_03374100_2025
+    path: data/raw/gee/gee_20261109/tidy/03374100/03374100_2025.parquet
+    sha256: 28325670d18f9682c6d57a6e44827dd51df89148e1a35429ac43f17ad6ef1102
+    sha256_source: step 5 hash file
+  - name: usgs_03374100_2025
+    path: data/raw/usgs/iv_20261104/tidy/03374100/03374100_2025.parquet
+    sha256: 461449a53afd13f42c7ba0c5868ff06fe800c6a3053c32880c6d7e331b191bca
+    sha256_source: step 5 hash file
+  - name: gee_03374100_2026
+    path: data/raw/gee/gee_20261109/tidy/03374100/03374100_2026.parquet
+    sha256: 40abfada22d87e024a055a8b8426464f637a0dded162ca16ce327d8852a96e7b
+    sha256_source: step 5 hash file
+  - name: usgs_03374100_2026
+    path: data/raw/usgs/iv_20261104/tidy/03374100/03374100_2026.parquet
+    sha256: 4dd187079654dc2fe920bbf679dcc51ade1fd196574d5a83fc6022d3678d3512
+    sha256_source: step 5 hash file
+  - name: gee_03378500_2025
+    path: data/raw/gee/gee_20261109/tidy/03378500/03378500_2025.parquet
+    sha256: 362d4bf012e84b6af5ed43d8abc691063149214c01f0ddf2e86253e75072c320
+    sha256_source: step 5 hash file
+  - name: usgs_03378500_2025
+    path: data/raw/usgs/iv_20261104/tidy/03378500/03378500_2025.parquet
+    sha256: 8c1a2495175f9606ebb6cbb07de234318e3bdc808416a1da0916d2aa0a2b7b17
+    sha256_source: step 5 hash file
+  - name: gee_03378500_2026
+    path: data/raw/gee/gee_20261109/tidy/03378500/03378500_2026.parquet
+    sha256: b75303831f82921d4f542ffe5663b93e0a136a46ee13cfee66e46618a42b0ec6
+    sha256_source: step 5 hash file
+  - name: usgs_03378500_2026
+    path: data/raw/usgs/iv_20261104/tidy/03378500/03378500_2026.parquet
+    sha256: 34684695ca2f06be858885d6ff96512936c2a8a5cd17e420478a26059c6c952d
+    sha256_source: step 5 hash file
+  - name: gee_03612600_2025
+    path: data/raw/gee/gee_20261109/tidy/03612600/03612600_2025.parquet
+    sha256: efb398ee68d18b79d883a9347eb8f1a62640683d0968c6e69d363e3708d3130e
+    sha256_source: step 5 hash file
+  - name: usgs_03612600_2025
+    path: data/raw/usgs/iv_20261104/tidy/03612600/03612600_2025.parquet
+    sha256: e3be442d1d696c0809e33bf0a8455159d41faf2486392b357004a4d13108cd71
+    sha256_source: step 5 hash file
+  - name: gee_03612600_2026
+    path: data/raw/gee/gee_20261109/tidy/03612600/03612600_2026.parquet
+    sha256: 2101464f6ad253024f341e591c518c8ee2cf93e11ac242b43c0eef47efebaaed
+    sha256_source: step 5 hash file
+  - name: usgs_03612600_2026
+    path: data/raw/usgs/iv_20261104/tidy/03612600/03612600_2026.parquet
+    sha256: c05fac52da7d2f2c340d1bc395aa166655dabea21924212ee6e242d2d7b9db2d
+    sha256_source: step 5 hash file
+  - name: gee_04157005_2025
+    path: data/raw/gee/gee_20261109/tidy/04157005/04157005_2025.parquet
+    sha256: 75f2e0d241c730725ea23cb18884fd4755345d3f2a1dfff6da6c694a0e5400b2
+    sha256_source: step 5 hash file
+  - name: usgs_04157005_2025
+    path: data/raw/usgs/iv_20261104/tidy/04157005/04157005_2025.parquet
+    sha256: 7a8f9a808bbcb0c50a4d00fbd481d822439e7cfd727889bafe617a90605f8c9c
+    sha256_source: step 5 hash file
+  - name: gee_04157005_2026
+    path: data/raw/gee/gee_20261109/tidy/04157005/04157005_2026.parquet
+    sha256: e1544c89fc9e371334a9722478e31f677992718acd83e7792138d2e3c1123288
+    sha256_source: step 5 hash file
+  - name: usgs_04157005_2026
+    path: data/raw/usgs/iv_20261104/tidy/04157005/04157005_2026.parquet
+    sha256: 7b9838c80ce9a20bfffdab7e41275df466f9b64b024a94a234997518291662f3
+    sha256_source: step 5 hash file
+  - name: gee_06818000_2025
+    path: data/raw/gee/gee_20261109/tidy/06818000/06818000_2025.parquet
+    sha256: d308f591fa92708d3c30081e7091c4b5eed81ef840881605e38068777df1543a
+    sha256_source: step 5 hash file
+  - name: usgs_06818000_2025
+    path: data/raw/usgs/iv_20261104/tidy/06818000/06818000_2025.parquet
+    sha256: 729382561a64692023bea5ecbbc46ab85d2f6da4c51f5a3f8ae93db13a2b7eaf
+    sha256_source: step 5 hash file
+  - name: gee_06818000_2026
+    path: data/raw/gee/gee_20261109/tidy/06818000/06818000_2026.parquet
+    sha256: 9cecf0f3f6136331eacc1c985b16eeff0fe199b31c2d0143a2a062c1f762ebbf
+    sha256_source: step 5 hash file
+  - name: usgs_06818000_2026
+    path: data/raw/usgs/iv_20261104/tidy/06818000/06818000_2026.parquet
+    sha256: 899e12b19537137916100370c625c35dc04607937b9125202ac0b0b59d501814
+    sha256_source: step 5 hash file
+  - name: gee_06887000_2025
+    path: data/raw/gee/gee_20261109/tidy/06887000/06887000_2025.parquet
+    sha256: 97a6436ea7368e7c64a8caaa1276d6ea10e72340bcc335339292f31bfc658893
+    sha256_source: step 5 hash file
+  - name: usgs_06887000_2025
+    path: data/raw/usgs/iv_20261104/tidy/06887000/06887000_2025.parquet
+    sha256: 591328ae20e8a38e866d9c6acd6036bf24f4b5c26ddf13993c14621b6ecad4bd
+    sha256_source: step 5 hash file
+  - name: gee_06887000_2026
+    path: data/raw/gee/gee_20261109/tidy/06887000/06887000_2026.parquet
+    sha256: 3078e03a0e86180e94ff97e09887ab201398260c72ed7813cad9ef533d2cf50d
+    sha256_source: step 5 hash file
+  - name: usgs_06887000_2026
+    path: data/raw/usgs/iv_20261104/tidy/06887000/06887000_2026.parquet
+    sha256: 97f9ac86dee8c29a1a59efe615366adaf7753228e8506e549ec2cf81fa27cda3
+    sha256_source: step 5 hash file
+  - name: gee_06887500_2025
+    path: data/raw/gee/gee_20261109/tidy/06887500/06887500_2025.parquet
+    sha256: 854e2874fb4f71a7ac2b347c2b941991cf561d78e713b67854d36f3d0614faf1
+    sha256_source: step 5 hash file
+  - name: usgs_06887500_2025
+    path: data/raw/usgs/iv_20261104/tidy/06887500/06887500_2025.parquet
+    sha256: 01095789682901767d968e31b2d2d8250e134e86f2d3f0d4db6174b806424999
+    sha256_source: step 5 hash file
+  - name: gee_06887500_2026
+    path: data/raw/gee/gee_20261109/tidy/06887500/06887500_2026.parquet
+    sha256: 195cdf5c5e555b87ad1a3fa8730c5c8a63ee713fc47ddb4e5de03b43400cab08
+    sha256_source: step 5 hash file
+  - name: usgs_06887500_2026
+    path: data/raw/usgs/iv_20261104/tidy/06887500/06887500_2026.parquet
+    sha256: 22f198cef3864df42e540b3c0cc0f55ccf1636f3e5ecfe5d95ca4e1ea51506df
+    sha256_source: step 5 hash file
+  - name: gee_06888990_2025
+    path: data/raw/gee/gee_20261109/tidy/06888990/06888990_2025.parquet
+    sha256: 8d98e7b79c957283d2dda6b3798b9673c4c9c43a5e53611d75d597a143bb2dae
+    sha256_source: step 5 hash file
+  - name: usgs_06888990_2025
+    path: data/raw/usgs/iv_20261104/tidy/06888990/06888990_2025.parquet
+    sha256: 0a35f42fb3e5e7bd6f9e3188930786720b053e8a4ea25b5ccf2dd3f5d1e19a10
+    sha256_source: step 5 hash file
+  - name: gee_06888990_2026
+    path: data/raw/gee/gee_20261109/tidy/06888990/06888990_2026.parquet
+    sha256: d4758bab5df490d71deff8e3329c5dc5d0fc253af4488b0ea906c4b4c50c388c
+    sha256_source: step 5 hash file
+  - name: usgs_06888990_2026
+    path: data/raw/usgs/iv_20261104/tidy/06888990/06888990_2026.parquet
+    sha256: b6aa8d0d80fe0b90e8e6c3c7ab93d2f5a07233279592349ce5a7c876b7a6a81a
+    sha256_source: step 5 hash file
+  - name: gee_06892350_2025
+    path: data/raw/gee/gee_20261109/tidy/06892350/06892350_2025.parquet
+    sha256: 3fb2cd31986a720c37e0fa2b529d53a31ad34a119c3334f5e2659e17355bee0b
+    sha256_source: step 5 hash file
+  - name: usgs_06892350_2025
+    path: data/raw/usgs/iv_20261104/tidy/06892350/06892350_2025.parquet
+    sha256: dee8a4fea8fac6290d5838a80aa02eef6332c9fe42f2779a860b7f697a5ca356
+    sha256_source: step 5 hash file
+  - name: gee_06892350_2026
+    path: data/raw/gee/gee_20261109/tidy/06892350/06892350_2026.parquet
+    sha256: d5e0a414f3e6536a76be54379d14dfbf0f74be21b57f036ac2166fb2db1fb8d4
+    sha256_source: step 5 hash file
+  - name: usgs_06892350_2026
+    path: data/raw/usgs/iv_20261104/tidy/06892350/06892350_2026.parquet
+    sha256: baaeedb5e03e703976c7bdbc49912f3331e661542a6c91ee96873504b090c43f
+    sha256_source: step 5 hash file
+  - name: gee_06892518_2025
+    path: data/raw/gee/gee_20261109/tidy/06892518/06892518_2025.parquet
+    sha256: 416c5984f00a3f2498f01e43d9f956ac5968848f2e949b3e1069ff645979be71
+    sha256_source: step 5 hash file
+  - name: usgs_06892518_2025
+    path: data/raw/usgs/iv_20261104/tidy/06892518/06892518_2025.parquet
+    sha256: c0cf860a682c00c108975067094cf198bfd9eb344fd21efe5cce2e56d7694166
+    sha256_source: step 5 hash file
+  - name: gee_06892518_2026
+    path: data/raw/gee/gee_20261109/tidy/06892518/06892518_2026.parquet
+    sha256: 6bd676b37d71e68c37aeb62dd4945d46dc5bba2e231cd952696ee867af82896e
+    sha256_source: step 5 hash file
+  - name: usgs_06892518_2026
+    path: data/raw/usgs/iv_20261104/tidy/06892518/06892518_2026.parquet
+    sha256: bc728a901e262b6344aef1f3fa45b84d60b4e66df67b6b0ad74d7518ddcacc26
+    sha256_source: step 5 hash file
+  - name: gee_08069500_2025
+    path: data/raw/gee/gee_20261109/tidy/08069500/08069500_2025.parquet
+    sha256: aa727b3c61b32da123259480525f8503188220c0e4c0b190bddf8d8d6ead201f
+    sha256_source: step 5 hash file
+  - name: usgs_08069500_2025
+    path: data/raw/usgs/iv_20261104/tidy/08069500/08069500_2025.parquet
+    sha256: 18afce0baeacab24f1aca64b3381f0b91c4bd37d576fff01edfb7af1d7694629
+    sha256_source: step 5 hash file
+  - name: gee_08069500_2026
+    path: data/raw/gee/gee_20261109/tidy/08069500/08069500_2026.parquet
+    sha256: 61ae86a143b5ecd71fcbf538314e195f10d07c52ea4082e2d4d52ee9844b41a3
+    sha256_source: step 5 hash file
+  - name: usgs_08069500_2026
+    path: data/raw/usgs/iv_20261104/tidy/08069500/08069500_2026.parquet
+    sha256: 9165d6ba8c7900ba44be41603129cbaee02c849727fec9bd48dc035ffd58f511
+    sha256_source: step 5 hash file
+  - name: gee_11530500_2025
+    path: data/raw/gee/gee_20261109/tidy/11530500/11530500_2025.parquet
+    sha256: adf790160eeee9afa2586a10ec29f662ba094973e7de969886274ca9f19011fa
+    sha256_source: step 5 hash file
+  - name: usgs_11530500_2025
+    path: data/raw/usgs/iv_20261104/tidy/11530500/11530500_2025.parquet
+    sha256: fbdcc93c5fb1298199f188e3293ce85727739404987316d1a3656bdac67c7fe9
+    sha256_source: step 5 hash file
+  - name: gee_11530500_2026
+    path: data/raw/gee/gee_20261109/tidy/11530500/11530500_2026.parquet
+    sha256: 160b88011798c9c4c0b6c2f4c0388a38edc85335fc884d633527cbe7de30e1a3
+    sha256_source: step 5 hash file
+  - name: usgs_11530500_2026
+    path: data/raw/usgs/iv_20261104/tidy/11530500/11530500_2026.parquet
+    sha256: 9ad16aae9c61791305b46cefe2d3dcb48bf095021ad1a170da85fa110a3f8158
+    sha256_source: step 5 hash file
+  - name: gee_15041200_2025
+    path: data/raw/gee/gee_20261109/tidy/15041200/15041200_2025.parquet
+    sha256: 9f42ef69fbe8d64d976ce0680fa8bbd78ef546665c4d63eb414cc4de0bb7066e
+    sha256_source: step 5 hash file
+  - name: usgs_15041200_2025
+    path: data/raw/usgs/iv_20261104/tidy/15041200/15041200_2025.parquet
+    sha256: 28c7047b5c48a7b85c779b21a1e4b0908c4200af3050e2473fb57bb7dcb5b74f
+    sha256_source: step 5 hash file
+  - name: gee_15041200_2026
+    path: data/raw/gee/gee_20261109/tidy/15041200/15041200_2026.parquet
+    sha256: 41f8fd3915736aa98d10d41bd3c53b68cd740270d49bdef899c92bc4cd055994
+    sha256_source: step 5 hash file
+  - name: usgs_15041200_2026
+    path: data/raw/usgs/iv_20261104/tidy/15041200/15041200_2026.parquet
+    sha256: d9d663c7d98ba93a5f3d8e18f3a97177ec3605d603e78a721d081267fb35e2f2
+    sha256_source: step 5 hash file
 patterns:
   gee_tidy:
     path: data/raw/gee/gee_20261109/tidy/{site_no}/{site_no}_{year}.parquet
@@ -49,10 +386,16 @@ patterns:
       - config/covariates_overpass.yaml tidy_file_pattern
       - src/rivwq/validation/covariates_overpass.py read_site_series
   patterns_are_opened: false
-  exact_entries_added_by: CC-14b, with the sha256 values Farzad computes by hand
+  exact_entries_added_by: CC-14b, with the sha256 values Farzad computed by hand
+hash_file:
+  path: /mnt/Workspace/Work/rivwq_CC/oot_inputs/oot_inputs_sha256_20261123.txt
+  format: sha256sum
+  lines: 85
+  made_by: Farzad, step 5
 first_year: 2025
 first_year_source: config/validation.yaml scope.sealed_first_year
 offset_check:
   stop_decision: none
   empty_group_flag: not computable
-  decided_by: CC-14b
+  compared_with_2018_2024_scenes: false
+  decided_by: D32

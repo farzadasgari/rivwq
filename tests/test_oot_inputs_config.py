@@ -21,6 +21,12 @@ NEW_FILES = [
     "pipeline/rating_baseline.py",
 ]
 NEW_MODULES = {"rivwq.validation.oot_allow_list", "rivwq.validation.oot_sealed_build"}
+OUT_OF_TIME_JOB = {
+    "rivwq.validation.oot_ledger",
+    "rivwq.validation.oot_test_rows",
+    "rivwq.validation.oot_run",
+}
+OUT_OF_TIME_ENTRY_POINTS = {"out_of_time.py", "out_of_time_scoring.py"}
 WORDS = re.compile(r"\b(pre-?)?" + "regis" + r"tered\b", re.IGNORECASE)
 
 
@@ -31,7 +37,8 @@ def read(name: str) -> dict:
 def test_overpass_entry_is_the_configured_out_of_time_table_with_the_06e_hash():
     unit = read("config/overpass_unit.yaml")["paths"]
     gee_run = read("config/data.yaml")["current_runs"]["gee"]
-    (entry,) = CONFIG["allowed"]
+    entry = CONFIG["allowed"][0]
+    assert entry["name"] == "overpass_table"
     assert entry["path"] == f"{unit['input_root']}/{gee_run}/{unit['sealed_file']}"
     assert entry["sha256"] == SEALED_SHA256
     assert entry["rows"] == 6081
@@ -61,7 +68,7 @@ def test_years_come_from_the_validation_scope():
 
 def test_patterns_are_never_entries_of_the_allow_list():
     allow = oal.AllowList.from_config(CONFIG, REPO, oal.CONFIG_PATH)
-    assert len(allow.entries) == 1
+    assert len(allow.entries) == 1 + 84
     assert CONFIG["patterns"]["patterns_are_opened"] is False
     assert all("{" not in str(path) for path in allow.entries)
 
@@ -106,6 +113,8 @@ def reachable(start: set[str], graph: dict[str, set[str]]) -> set[str]:
 def test_no_existing_entry_point_reaches_the_out_of_time_wrappers():
     graph = package_modules()
     for path in sorted((REPO / "pipeline").glob("*.py")):
+        if path.name in OUT_OF_TIME_ENTRY_POINTS:
+            continue
         start = {name for name in imports_of(path) if name in graph}
         assert not (reachable(start, graph) & NEW_MODULES), path.name
 
@@ -113,6 +122,8 @@ def test_no_existing_entry_point_reaches_the_out_of_time_wrappers():
 def test_no_other_package_module_imports_the_wrappers():
     graph = package_modules()
     importers = sorted(
-        name for name, imports in graph.items() if imports & NEW_MODULES and name not in NEW_MODULES
+        name
+        for name, imports in graph.items()
+        if imports & NEW_MODULES and name not in NEW_MODULES | OUT_OF_TIME_JOB
     )
     assert importers == []
