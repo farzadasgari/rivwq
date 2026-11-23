@@ -191,3 +191,7 @@ rating-baseline:
 .PHONY: out-of-time
 out-of-time:
 	$(PY) pipeline/out_of_time.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RESUME),--resume,) $(if $(WORKERS),--workers $(WORKERS),) $(if $(RUN_REAL),--run-real,)
+
+.PHONY: out-of-time-scoring
+out-of-time-scoring:
+	$(PY) pipeline/out_of_time_scoring.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(REHEARSAL),--rehearsal,) $(if $(RUN_DIR),--run-dir $(RUN_DIR),) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RUN_REAL),--run-real,)
