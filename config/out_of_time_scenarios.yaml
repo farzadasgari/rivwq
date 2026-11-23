@@ -3,6 +3,7 @@ out_of_time_scenarios:
   decisions:
     - D30
     - D31
+    - D32
   acts_on: test_rows_only
   training_rows_changed: false
 scenario_names_source: config/validation.yaml out_of_time_scenarios
@@ -22,7 +23,9 @@ approval:
   approved: approved
   provisional: provisional
   values_source: src/rivwq/matching/table.py APPROVAL_APPROVED and APPROVAL_PROVISIONAL
-  other_or_missing_value: error_with_row_count
+  missing_value: no_reading_in_the_matching_window
+  missing_value_rule: kept_in_every_row_and_station_scenarios_excluded_from_approved_only_counted_per_scenario
+  other_value: error_with_row_count
   checked_for_target_only: true
 station_column: site_no
 excluded_stations:
