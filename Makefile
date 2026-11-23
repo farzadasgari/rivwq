@@ -187,3 +187,7 @@ sensitivity-scoring:
 .PHONY: rating-baseline
 rating-baseline:
 	$(PY) pipeline/rating_baseline.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(RATING_MODE),--mode $(RATING_MODE),) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(SPLITS_DIR),--splits-dir $(SPLITS_DIR),) $(if $(RUN_REAL),--run-real,)
+
+.PHONY: out-of-time
+out-of-time:
+	$(PY) pipeline/out_of_time.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RESUME),--resume,) $(if $(WORKERS),--workers $(WORKERS),) $(if $(RUN_REAL),--run-real,)
