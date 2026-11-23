@@ -1,0 +1,640 @@
+out_of_time:
+  title: single out-of-time test of the frozen configuration, its scoring and its rehearsal
+  decisions:
+    - D29
+    - D30
+    - D31
+    - D32
+  settings_wording: frozen settings
+  single_use: procedural; kept by the ledger, the annotated tag and the hashes; a ledger can be deleted and files can be copied
+  status_line: scoring rule written after the headline and ladder results were read
+release:
+  tag: prereg-oot-v1
+  config_path: config/out_of_time.yaml
+  message_lines:
+    config: "config/out_of_time.yaml sha256 {sha256}"
+    inputs_config: "config/out_of_time_inputs.yaml sha256 {sha256}"
+    scenarios_config: "config/out_of_time_scenarios.yaml sha256 {sha256}"
+    rating_config: "config/rating_baseline.yaml sha256 {sha256}"
+    sealed_table: "out-of-time overpass table sha256 {sha256}"
+    frozen_bo_digest: "frozen BO digest {sha256}"
+    rating_A: "rating coefficients_A.csv sha256 {sha256}"
+    rating_B: "rating coefficients_B.csv sha256 {sha256}"
+    rating_status: "rating station_status.csv sha256 {sha256}"
+  files:
+    - config/out_of_time.yaml
+    - config/out_of_time_inputs.yaml
+    - config/out_of_time_scenarios.yaml
+    - config/rating_baseline.yaml
+    - config/validation.yaml
+    - config/validation_amendments.yaml
+    - config/models.yaml
+    - config/validation_runner.yaml
+    - config/validation_budget.yaml
+    - config/sites.yaml
+    - config/study.yaml
+    - config/sensitivity_scoring.yaml
+    - config/ladder_scoring.yaml
+    - config/gate_table_audit.yaml
+    - config/gate_a.yaml
+    - config/covariates_overpass.yaml
+    - config/matching.yaml
+    - config/qc.yaml
+    - config/data.yaml
+    - config/overpass_unit.yaml
+    - pipeline/out_of_time.py
+    - pipeline/out_of_time_scoring.py
+    - src/rivwq/analysis/gate_c.py
+    - src/rivwq/analysis/overlap.py
+    - src/rivwq/analysis/site_rules_iv.py
+    - src/rivwq/analysis/sites.py
+    - src/rivwq/gee/screening.py
+    - src/rivwq/gee/session.py
+    - src/rivwq/gee/width_cloud.py
+    - src/rivwq/matching/audits.py
+    - src/rivwq/matching/gate_a.py
+    - src/rivwq/matching/overpass.py
+    - src/rivwq/matching/overpass_diagnostics.py
+    - src/rivwq/matching/primary.py
+    - src/rivwq/matching/readings.py
+    - src/rivwq/matching/table.py
+    - src/rivwq/matching/windows.py
+    - src/rivwq/usgs/coverage.py
+    - src/rivwq/usgs/flags.py
+    - src/rivwq/usgs/pool.py
+    - src/rivwq/usgs/qc_rules.py
+    - src/rivwq/usgs/scout.py
+    - src/rivwq/validation/amendments.py
+    - src/rivwq/validation/budget.py
+    - src/rivwq/validation/covariates_overpass.py
+    - src/rivwq/validation/features.py
+    - src/rivwq/validation/gate_table_audit.py
+    - src/rivwq/validation/inference.py
+    - src/rivwq/validation/label.py
+    - src/rivwq/validation/ladder_rung_guards.py
+    - src/rivwq/validation/ladder_rung_job.py
+    - src/rivwq/validation/ladder_rung_plan.py
+    - src/rivwq/validation/ladder_scoring.py
+    - src/rivwq/validation/ladder_scoring_guards.py
+    - src/rivwq/validation/metrics.py
+    - src/rivwq/validation/oot_allow_list.py
+    - src/rivwq/validation/oot_config.py
+    - src/rivwq/validation/oot_job.py
+    - src/rivwq/validation/oot_ledger.py
+    - src/rivwq/validation/oot_run.py
+    - src/rivwq/validation/oot_sealed_build.py
+    - src/rivwq/validation/oot_test_rows.py
+    - src/rivwq/validation/out_of_time.py
+    - src/rivwq/validation/out_of_time_scenarios.py
+    - src/rivwq/validation/out_of_time_scoring.py
+    - src/rivwq/validation/out_of_time_scoring_run.py
+    - src/rivwq/validation/rating_baseline.py
+    - src/rivwq/validation/rating_baseline_run.py
+    - src/rivwq/validation/runner_data.py
+    - src/rivwq/validation/runner_engine.py
+    - src/rivwq/validation/runner_guards.py
+    - src/rivwq/validation/runner_jobs.py
+    - src/rivwq/validation/runner_learners.py
+    - src/rivwq/validation/runner_memory.py
+    - src/rivwq/validation/runner_model_data.py
+    - src/rivwq/validation/runner_models.py
+    - src/rivwq/validation/runner_plan.py
+    - src/rivwq/validation/runner_stop.py
+    - src/rivwq/validation/runner_unit.py
+    - src/rivwq/validation/scoring.py
+    - src/rivwq/validation/scoring_inputs.py
+    - src/rivwq/validation/scoring_run.py
+    - src/rivwq/validation/splits.py
+targets:
+  - turbidity
+  - dissolved_oxygen
+  - fchl
+targets_source: config/models.yaml bo_runs.frozen.targets
+learners:
+  - random_forest
+  - hist_gradient_boosting
+tag_learner: random_forest
+learner_seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+learner_seed_rule: per_row_mean_of_squared_errors_over_learner_seeds
+feature_sets:
+  - S
+  - S_H
+  - R
+  - O
+  - O_S
+  - Full
+feature_sets_source: config/sensitivity_scoring.yaml feature_sets and models_v1 plan.csv frozen BO units
+floors:
+  training_mean: none
+  linear_harmonic_regression_on_S: S
+floors_source: config/validation_runner.yaml floors.feature_sets
+comparisons:
+  primary: Full_vs_R
+  secondary:
+    - R_vs_S_H
+    - S_H_vs_S
+  references:
+    relative: R
+    absolute: S
+  rating:
+    - Full_vs_rating
+    - R_vs_rating
+delta_definition: ln MSE(model) - ln MSE(reference); positive means the model is worse than the reference
+min_rows: 30
+min_rows_source: config/validation.yaml metrics.min_rows_for_macro_average
+interval:
+  method: two_level_month_block
+  resamples: 2000
+  confidence_level: 0.95
+  seed: 20261109
+  blocks:
+    - group
+    - year
+    - month
+  groups_resampled: false
+  source: config/validation.yaml bootstrap and config/validation_amendments.yaml out_of_time
+scenarios:
+  all_data_with_provisional_labels:
+    code_name: a_all_labelled
+    leads_the_text: true
+  approved_only:
+    code_name: b_approved_only
+    leads_the_text: false
+  without_high_provisional_stations:
+    code_name: c_without_four_sites
+    leads_the_text: false
+scenarios_source: config/out_of_time_scenarios.yaml
+scenarios_all_shown: true
+missing_approval: kept in scenarios a and c, left out of b, counted per scenario
+frozen_bo:
+  run_id: models_v1
+  dir: data/interim/validation_runner/runs/models_v1
+  plan_hash: 616439e000399304c5776c3af7dfc3266364483e20e01789159345fd6d5b5b04
+  scenario: frozen
+  fold: all
+  units: 36
+  rows_used:
+    turbidity: 6915
+    dissolved_oxygen: 6317
+    fchl: 1500
+  rows_used_source: config/sensitivity_scoring.yaml frozen_bo.rows_used
+  digest_rule: sha256 of the sorted lines "unit_id file sha256" of the done markers of the 36 frozen BO units (ladder_scoring_guards.digest)
+  hyperparameters_read_by: ladder_rung_job.frozen_hyperparameters at run time, after the marker hash check
+units:
+  refit_seeds: 5
+  model_units: 36
+  fits: 180
+  floor_units: 6
+  scenario: out_of_time
+  fold: oot
+training:
+  first_year: 2018
+  last_year: 2024
+  rows: frozen BO rows of each target, loaded by runner_model_data.load_unit_data
+test:
+  first_date: "2025-01-01"
+  first_date_source: config/study.yaml dates.out_of_time_start
+  last_date: end of the data (download of 2026-11-04), partial 2026 included
+  years:
+    - 2025
+    - 2026
+  rows: Full common complete-case rows per target of the out-of-time overpass table
+rating:
+  config: config/rating_baseline.yaml
+  options:
+    A: main
+    B: supplement
+  wording: "rating baseline, added after the headline and ladder results were known, before the out-of-time run"
+  display_name_do_fchl: discharge-only per-station regression
+  used_for_tag_or_label: false
+  bias_correction: false
+  no_rating_rows: left out of rating comparisons and counted
+  final:
+    dir: data/interim/rating_baseline/rating_v1
+    sha256:
+      coefficients_A.csv: a6dfd77cea3603bc9a3742223f40753c64557c3dd3e9aad27c312e166b45d2c7
+      coefficients_B.csv: 41b6d29d73b77fff36e2f93ffbba9d76e87dbe83130e8be2f0b78ab6aa6d81d4
+      station_status.csv: 3959fb9da5d024d03d4ecafb46422c7148cbbed7f35f17f44602143a6a12a196
+      provenance.json: 7cb6faec066db051143ef3472a2e3bbed1099559c41522c23d0460a7e6dca3b7
+  rehearsal:
+    dir: data/interim/rating_baseline/rating_rehearsal_v1
+    sha256:
+      coefficients_A.csv: 48bd704960e25e496dfb95e5424413d06ab22f763ce7bee9690f54815a8224e0
+      coefficients_B.csv: 75deb2858521873856740cb53498351d7a1e829ac3a98f0eca23d40c114a60e5
+      station_status.csv: 2c4344c38a60d47a95842345e3682c1a2a7b08d8101326cecd82c0e8cfd4c4fd
+      provenance.json: cbcf380b5ba147095c8c7bfe602f53013ee24976abe1ac37a944d65d84165fa7
+  sha256_source: sha256sums.txt of each rating folder
+labels:
+  path: data/interim/gate_b_scoring/models_v1/labels.csv
+  sha256: a68dd5f02bd34a0a3f14763d98c4ec78cdea3a843b3c097bac7fa9e59edad486
+  sha256_source: config/ladder_scoring.yaml inputs.headline_scoring.labels_sha256
+  learner: random_forest
+  target_column: target
+  label_column: label
+  read_by: out-of-time scoring only, after the hash check
+agreement_tag:
+  learner: random_forest
+  words:
+    confirmed: confirmed
+    not_confirmed: not confirmed
+    not_applicable: not applicable
+  fchl: no tag
+  label_changed: false
+  numbers_always_shown: true
+inputs:
+  allow_list_config: config/out_of_time_inputs.yaml
+  hash_file: /mnt/Workspace/Work/rivwq_CC/oot_inputs/oot_inputs_sha256_20261123.txt
+  stations: 21
+  sealed_table:
+    name: overpass_table
+    path: data/interim/matched_full/gee_20261109/matched_overpass_sealed_2025_plus.parquet
+    sha256: 7bc84db05048f29b5aa0a88089ba82828698221dd8f8575cc9d61a34dcdb75d8
+    rows: 6081
+  sibling_table: data/interim/matched_full/gee_20261109/matched_overpass_2018_2024.parquet
+  schema_columns:
+    site_no: string
+    utc_date: timestamp
+    target: string
+    system_index: string
+    site_layer: string
+    cv_group: string
+    qc_level: string
+    time_utc: timestamp
+    approval: string
+    spacecraft: string
+    value: floating
+  schema_checked_on: sibling table footer only; the out-of-time table is never schema-read
+  spacecraft_column: spacecraft
+  spacecraft_values:
+    - S2A
+    - S2B
+    - S2C
+  plain_usgs_years:
+    - 2018
+    - 2019
+    - 2020
+    - 2021
+    - 2022
+    - 2023
+    - 2024
+  tidy_entries:
+    - name: gee_01184000_2025
+      path: data/raw/gee/gee_20261109/tidy/01184000/01184000_2025.parquet
+      sha256: 5d440a588d43010151e9f4e4d37f8de3a306b95da1425ce51e93e5f269a79d3e
+    - name: usgs_01184000_2025
+      path: data/raw/usgs/iv_20261104/tidy/01184000/01184000_2025.parquet
+      sha256: cf305ce95c3dcc008ff5a6d3e34c013077750a136766f8eb4e29ab2af9c20b39
+    - name: gee_01184000_2026
+      path: data/raw/gee/gee_20261109/tidy/01184000/01184000_2026.parquet
+      sha256: 4810f0a424b1c103315cc18098c960b4d7aca66a59c9a8252e58bfbf27ae4cb8
+    - name: usgs_01184000_2026
+      path: data/raw/usgs/iv_20261104/tidy/01184000/01184000_2026.parquet
+      sha256: 2ad3f6419a8f6a774c3fbc24d4320a62ab6eaacd5435eda2b7040c77a6742e5b
+    - name: gee_01438500_2025
+      path: data/raw/gee/gee_20261109/tidy/01438500/01438500_2025.parquet
+      sha256: aa1b3d2a444256b0d530a44e743e7739a10f310c6569a7f8bf7325ec39a3bc9b
+    - name: usgs_01438500_2025
+      path: data/raw/usgs/iv_20261104/tidy/01438500/01438500_2025.parquet
+      sha256: d33fb22e0beef22e05c0411eed06b409d5037f219997cbb50b60f4c50166175c
+    - name: gee_01438500_2026
+      path: data/raw/gee/gee_20261109/tidy/01438500/01438500_2026.parquet
+      sha256: 1a4f9359bb6a4c0cad3a94b50db36bcd3150b0a63e3e394c9b2640697e83da47
+    - name: usgs_01438500_2026
+      path: data/raw/usgs/iv_20261104/tidy/01438500/01438500_2026.parquet
+      sha256: a04af13c3e5a86a4dae4e3a42319fd3ee87638f4caa06685b58fbc7c30b7ff2d
+    - name: gee_01473500_2025
+      path: data/raw/gee/gee_20261109/tidy/01473500/01473500_2025.parquet
+      sha256: ef56f3bbbfb9f85583cb3529f5e4bdc7e1b17d708e4cf45c6bef353e1273c675
+    - name: usgs_01473500_2025
+      path: data/raw/usgs/iv_20261104/tidy/01473500/01473500_2025.parquet
+      sha256: 332ab29dd0499c7ab18400edf84d45ab7ea4951d40d57c927113a3028b2ca319
+    - name: gee_01473500_2026
+      path: data/raw/gee/gee_20261109/tidy/01473500/01473500_2026.parquet
+      sha256: a632b5f55b90167bcf4fb0ea1ee206385f6a78383e7992abf471900b25477abc
+    - name: usgs_01473500_2026
+      path: data/raw/usgs/iv_20261104/tidy/01473500/01473500_2026.parquet
+      sha256: b0718b6824202f5b931541e702349d86d8ace6f542eb122b22a5b1f50abadf15
+    - name: gee_01638500_2025
+      path: data/raw/gee/gee_20261109/tidy/01638500/01638500_2025.parquet
+      sha256: dd029ed5ccf9f7123d2979370db9f903a5e1ea1ce9a1cd3d5fcf909a84ce00ef
+    - name: usgs_01638500_2025
+      path: data/raw/usgs/iv_20261104/tidy/01638500/01638500_2025.parquet
+      sha256: 5ba8dd265616239bb773fb94bb4a269b52c660c0084e1ff43da7b0d9c9d9fb37
+    - name: gee_01638500_2026
+      path: data/raw/gee/gee_20261109/tidy/01638500/01638500_2026.parquet
+      sha256: bbcb6f63dfb2c7b6da2c5578601517246946fbba3cd1102591d4d43dca9f11dd
+    - name: usgs_01638500_2026
+      path: data/raw/usgs/iv_20261104/tidy/01638500/01638500_2026.parquet
+      sha256: 2380c0c69f281a405478b962bb167914e2bd3ba63a63df60234a42be3cb763a5
+    - name: gee_01646500_2025
+      path: data/raw/gee/gee_20261109/tidy/01646500/01646500_2025.parquet
+      sha256: e1e6a088b2e4169babc91340827f7f23e42a0dc896606f1023223e271e73f8fc
+    - name: usgs_01646500_2025
+      path: data/raw/usgs/iv_20261104/tidy/01646500/01646500_2025.parquet
+      sha256: 874f8db2c83b743cc65ccecbabf7b597a12ec34e430bcbb797a9d17e3f9f3b28
+    - name: gee_01646500_2026
+      path: data/raw/gee/gee_20261109/tidy/01646500/01646500_2026.parquet
+      sha256: 39f14de55e3af35b972e3d177e3d4a6f365204c076e16d05c8b4baaa1b8aab77
+    - name: usgs_01646500_2026
+      path: data/raw/usgs/iv_20261104/tidy/01646500/01646500_2026.parquet
+      sha256: ae13bccbbaf7b40014f9c55116a2270df6e8910583fde44e5b2d30b075d43567
+    - name: gee_02035000_2025
+      path: data/raw/gee/gee_20261109/tidy/02035000/02035000_2025.parquet
+      sha256: 80f064844b3354bdb12fc947d11e10f12731efc64d4b6ecee823942db149f340
+    - name: usgs_02035000_2025
+      path: data/raw/usgs/iv_20261104/tidy/02035000/02035000_2025.parquet
+      sha256: af1cb7b1b1d42f3e2f472f911f6a9c06e8f3cc8f5e826195fce944f89a86f289
+    - name: gee_02035000_2026
+      path: data/raw/gee/gee_20261109/tidy/02035000/02035000_2026.parquet
+      sha256: 267ab25e2ad0f4a9f097dbcb2876817db8d7a58f8f7b5cb3b2fe5a62812a4aeb
+    - name: usgs_02035000_2026
+      path: data/raw/usgs/iv_20261104/tidy/02035000/02035000_2026.parquet
+      sha256: 49392fb2b4f3991c80d30ad82ecf63cdf76f0074c6f63e9496034a1b117103db
+    - name: gee_02162035_2025
+      path: data/raw/gee/gee_20261109/tidy/02162035/02162035_2025.parquet
+      sha256: 1642e4e36063896d37ec375e6a876faadd47623a171043fbebbeda9c0d4e0acd
+    - name: usgs_02162035_2025
+      path: data/raw/usgs/iv_20261104/tidy/02162035/02162035_2025.parquet
+      sha256: 9d85da6724f207d2d5aeabe31c4dd8c9ca1439753694b203af102d1a87f8305b
+    - name: gee_02162035_2026
+      path: data/raw/gee/gee_20261109/tidy/02162035/02162035_2026.parquet
+      sha256: d698d35994b567a82899855ab849d09039c2245ff57b11392e3f7fe4e68f54ed
+    - name: usgs_02162035_2026
+      path: data/raw/usgs/iv_20261104/tidy/02162035/02162035_2026.parquet
+      sha256: 3943cc14a5f68d9f618e39585884003910702e22e714909c7eeca17ce34f7454
+    - name: gee_03216070_2025
+      path: data/raw/gee/gee_20261109/tidy/03216070/03216070_2025.parquet
+      sha256: 0127065f7e2c5928b4ba88d213e1d34ec38447ad1a4a7d11f5168d107a0f6743
+    - name: usgs_03216070_2025
+      path: data/raw/usgs/iv_20261104/tidy/03216070/03216070_2025.parquet
+      sha256: 3a5c938f843e82cccd850736b9e96ef68203efbe47e6987ff50f2582a3f16d3c
+    - name: gee_03216070_2026
+      path: data/raw/gee/gee_20261109/tidy/03216070/03216070_2026.parquet
+      sha256: 21b35d293f93d2074e1778b353439a220aed03ab6c91c7d60b556a7c217bfd5d
+    - name: usgs_03216070_2026
+      path: data/raw/usgs/iv_20261104/tidy/03216070/03216070_2026.parquet
+      sha256: c4de3ab6b1859ba2aff107506b054102636796115433ab9012d46ffd12815a5d
+    - name: gee_03374100_2025
+      path: data/raw/gee/gee_20261109/tidy/03374100/03374100_2025.parquet
+      sha256: 28325670d18f9682c6d57a6e44827dd51df89148e1a35429ac43f17ad6ef1102
+    - name: usgs_03374100_2025
+      path: data/raw/usgs/iv_20261104/tidy/03374100/03374100_2025.parquet
+      sha256: 461449a53afd13f42c7ba0c5868ff06fe800c6a3053c32880c6d7e331b191bca
+    - name: gee_03374100_2026
+      path: data/raw/gee/gee_20261109/tidy/03374100/03374100_2026.parquet
+      sha256: 40abfada22d87e024a055a8b8426464f637a0dded162ca16ce327d8852a96e7b
+    - name: usgs_03374100_2026
+      path: data/raw/usgs/iv_20261104/tidy/03374100/03374100_2026.parquet
+      sha256: 4dd187079654dc2fe920bbf679dcc51ade1fd196574d5a83fc6022d3678d3512
+    - name: gee_03378500_2025
+      path: data/raw/gee/gee_20261109/tidy/03378500/03378500_2025.parquet
+      sha256: 362d4bf012e84b6af5ed43d8abc691063149214c01f0ddf2e86253e75072c320
+    - name: usgs_03378500_2025
+      path: data/raw/usgs/iv_20261104/tidy/03378500/03378500_2025.parquet
+      sha256: 8c1a2495175f9606ebb6cbb07de234318e3bdc808416a1da0916d2aa0a2b7b17
+    - name: gee_03378500_2026
+      path: data/raw/gee/gee_20261109/tidy/03378500/03378500_2026.parquet
+      sha256: b75303831f82921d4f542ffe5663b93e0a136a46ee13cfee66e46618a42b0ec6
+    - name: usgs_03378500_2026
+      path: data/raw/usgs/iv_20261104/tidy/03378500/03378500_2026.parquet
+      sha256: 34684695ca2f06be858885d6ff96512936c2a8a5cd17e420478a26059c6c952d
+    - name: gee_03612600_2025
+      path: data/raw/gee/gee_20261109/tidy/03612600/03612600_2025.parquet
+      sha256: efb398ee68d18b79d883a9347eb8f1a62640683d0968c6e69d363e3708d3130e
+    - name: usgs_03612600_2025
+      path: data/raw/usgs/iv_20261104/tidy/03612600/03612600_2025.parquet
+      sha256: e3be442d1d696c0809e33bf0a8455159d41faf2486392b357004a4d13108cd71
+    - name: gee_03612600_2026
+      path: data/raw/gee/gee_20261109/tidy/03612600/03612600_2026.parquet
+      sha256: 2101464f6ad253024f341e591c518c8ee2cf93e11ac242b43c0eef47efebaaed
+    - name: usgs_03612600_2026
+      path: data/raw/usgs/iv_20261104/tidy/03612600/03612600_2026.parquet
+      sha256: c05fac52da7d2f2c340d1bc395aa166655dabea21924212ee6e242d2d7b9db2d
+    - name: gee_04157005_2025
+      path: data/raw/gee/gee_20261109/tidy/04157005/04157005_2025.parquet
+      sha256: 75f2e0d241c730725ea23cb18884fd4755345d3f2a1dfff6da6c694a0e5400b2
+    - name: usgs_04157005_2025
+      path: data/raw/usgs/iv_20261104/tidy/04157005/04157005_2025.parquet
+      sha256: 7a8f9a808bbcb0c50a4d00fbd481d822439e7cfd727889bafe617a90605f8c9c
+    - name: gee_04157005_2026
+      path: data/raw/gee/gee_20261109/tidy/04157005/04157005_2026.parquet
+      sha256: e1544c89fc9e371334a9722478e31f677992718acd83e7792138d2e3c1123288
+    - name: usgs_04157005_2026
+      path: data/raw/usgs/iv_20261104/tidy/04157005/04157005_2026.parquet
+      sha256: 7b9838c80ce9a20bfffdab7e41275df466f9b64b024a94a234997518291662f3
+    - name: gee_06818000_2025
+      path: data/raw/gee/gee_20261109/tidy/06818000/06818000_2025.parquet
+      sha256: d308f591fa92708d3c30081e7091c4b5eed81ef840881605e38068777df1543a
+    - name: usgs_06818000_2025
+      path: data/raw/usgs/iv_20261104/tidy/06818000/06818000_2025.parquet
+      sha256: 729382561a64692023bea5ecbbc46ab85d2f6da4c51f5a3f8ae93db13a2b7eaf
+    - name: gee_06818000_2026
+      path: data/raw/gee/gee_20261109/tidy/06818000/06818000_2026.parquet
+      sha256: 9cecf0f3f6136331eacc1c985b16eeff0fe199b31c2d0143a2a062c1f762ebbf
+    - name: usgs_06818000_2026
+      path: data/raw/usgs/iv_20261104/tidy/06818000/06818000_2026.parquet
+      sha256: 899e12b19537137916100370c625c35dc04607937b9125202ac0b0b59d501814
+    - name: gee_06887000_2025
+      path: data/raw/gee/gee_20261109/tidy/06887000/06887000_2025.parquet
+      sha256: 97a6436ea7368e7c64a8caaa1276d6ea10e72340bcc335339292f31bfc658893
+    - name: usgs_06887000_2025
+      path: data/raw/usgs/iv_20261104/tidy/06887000/06887000_2025.parquet
+      sha256: 591328ae20e8a38e866d9c6acd6036bf24f4b5c26ddf13993c14621b6ecad4bd
+    - name: gee_06887000_2026
+      path: data/raw/gee/gee_20261109/tidy/06887000/06887000_2026.parquet
+      sha256: 3078e03a0e86180e94ff97e09887ab201398260c72ed7813cad9ef533d2cf50d
+    - name: usgs_06887000_2026
+      path: data/raw/usgs/iv_20261104/tidy/06887000/06887000_2026.parquet
+      sha256: 97f9ac86dee8c29a1a59efe615366adaf7753228e8506e549ec2cf81fa27cda3
+    - name: gee_06887500_2025
+      path: data/raw/gee/gee_20261109/tidy/06887500/06887500_2025.parquet
+      sha256: 854e2874fb4f71a7ac2b347c2b941991cf561d78e713b67854d36f3d0614faf1
+    - name: usgs_06887500_2025
+      path: data/raw/usgs/iv_20261104/tidy/06887500/06887500_2025.parquet
+      sha256: 01095789682901767d968e31b2d2d8250e134e86f2d3f0d4db6174b806424999
+    - name: gee_06887500_2026
+      path: data/raw/gee/gee_20261109/tidy/06887500/06887500_2026.parquet
+      sha256: 195cdf5c5e555b87ad1a3fa8730c5c8a63ee713fc47ddb4e5de03b43400cab08
+    - name: usgs_06887500_2026
+      path: data/raw/usgs/iv_20261104/tidy/06887500/06887500_2026.parquet
+      sha256: 22f198cef3864df42e540b3c0cc0f55ccf1636f3e5ecfe5d95ca4e1ea51506df
+    - name: gee_06888990_2025
+      path: data/raw/gee/gee_20261109/tidy/06888990/06888990_2025.parquet
+      sha256: 8d98e7b79c957283d2dda6b3798b9673c4c9c43a5e53611d75d597a143bb2dae
+    - name: usgs_06888990_2025
+      path: data/raw/usgs/iv_20261104/tidy/06888990/06888990_2025.parquet
+      sha256: 0a35f42fb3e5e7bd6f9e3188930786720b053e8a4ea25b5ccf2dd3f5d1e19a10
+    - name: gee_06888990_2026
+      path: data/raw/gee/gee_20261109/tidy/06888990/06888990_2026.parquet
+      sha256: d4758bab5df490d71deff8e3329c5dc5d0fc253af4488b0ea906c4b4c50c388c
+    - name: usgs_06888990_2026
+      path: data/raw/usgs/iv_20261104/tidy/06888990/06888990_2026.parquet
+      sha256: b6aa8d0d80fe0b90e8e6c3c7ab93d2f5a07233279592349ce5a7c876b7a6a81a
+    - name: gee_06892350_2025
+      path: data/raw/gee/gee_20261109/tidy/06892350/06892350_2025.parquet
+      sha256: 3fb2cd31986a720c37e0fa2b529d53a31ad34a119c3334f5e2659e17355bee0b
+    - name: usgs_06892350_2025
+      path: data/raw/usgs/iv_20261104/tidy/06892350/06892350_2025.parquet
+      sha256: dee8a4fea8fac6290d5838a80aa02eef6332c9fe42f2779a860b7f697a5ca356
+    - name: gee_06892350_2026
+      path: data/raw/gee/gee_20261109/tidy/06892350/06892350_2026.parquet
+      sha256: d5e0a414f3e6536a76be54379d14dfbf0f74be21b57f036ac2166fb2db1fb8d4
+    - name: usgs_06892350_2026
+      path: data/raw/usgs/iv_20261104/tidy/06892350/06892350_2026.parquet
+      sha256: baaeedb5e03e703976c7bdbc49912f3331e661542a6c91ee96873504b090c43f
+    - name: gee_06892518_2025
+      path: data/raw/gee/gee_20261109/tidy/06892518/06892518_2025.parquet
+      sha256: 416c5984f00a3f2498f01e43d9f956ac5968848f2e949b3e1069ff645979be71
+    - name: usgs_06892518_2025
+      path: data/raw/usgs/iv_20261104/tidy/06892518/06892518_2025.parquet
+      sha256: c0cf860a682c00c108975067094cf198bfd9eb344fd21efe5cce2e56d7694166
+    - name: gee_06892518_2026
+      path: data/raw/gee/gee_20261109/tidy/06892518/06892518_2026.parquet
+      sha256: 6bd676b37d71e68c37aeb62dd4945d46dc5bba2e231cd952696ee867af82896e
+    - name: usgs_06892518_2026
+      path: data/raw/usgs/iv_20261104/tidy/06892518/06892518_2026.parquet
+      sha256: bc728a901e262b6344aef1f3fa45b84d60b4e66df67b6b0ad74d7518ddcacc26
+    - name: gee_08069500_2025
+      path: data/raw/gee/gee_20261109/tidy/08069500/08069500_2025.parquet
+      sha256: aa727b3c61b32da123259480525f8503188220c0e4c0b190bddf8d8d6ead201f
+    - name: usgs_08069500_2025
+      path: data/raw/usgs/iv_20261104/tidy/08069500/08069500_2025.parquet
+      sha256: 18afce0baeacab24f1aca64b3381f0b91c4bd37d576fff01edfb7af1d7694629
+    - name: gee_08069500_2026
+      path: data/raw/gee/gee_20261109/tidy/08069500/08069500_2026.parquet
+      sha256: 61ae86a143b5ecd71fcbf538314e195f10d07c52ea4082e2d4d52ee9844b41a3
+    - name: usgs_08069500_2026
+      path: data/raw/usgs/iv_20261104/tidy/08069500/08069500_2026.parquet
+      sha256: 9165d6ba8c7900ba44be41603129cbaee02c849727fec9bd48dc035ffd58f511
+    - name: gee_11530500_2025
+      path: data/raw/gee/gee_20261109/tidy/11530500/11530500_2025.parquet
+      sha256: adf790160eeee9afa2586a10ec29f662ba094973e7de969886274ca9f19011fa
+    - name: usgs_11530500_2025
+      path: data/raw/usgs/iv_20261104/tidy/11530500/11530500_2025.parquet
+      sha256: fbdcc93c5fb1298199f188e3293ce85727739404987316d1a3656bdac67c7fe9
+    - name: gee_11530500_2026
+      path: data/raw/gee/gee_20261109/tidy/11530500/11530500_2026.parquet
+      sha256: 160b88011798c9c4c0b6c2f4c0388a38edc85335fc884d633527cbe7de30e1a3
+    - name: usgs_11530500_2026
+      path: data/raw/usgs/iv_20261104/tidy/11530500/11530500_2026.parquet
+      sha256: 9ad16aae9c61791305b46cefe2d3dcb48bf095021ad1a170da85fa110a3f8158
+    - name: gee_15041200_2025
+      path: data/raw/gee/gee_20261109/tidy/15041200/15041200_2025.parquet
+      sha256: 9f42ef69fbe8d64d976ce0680fa8bbd78ef546665c4d63eb414cc4de0bb7066e
+    - name: usgs_15041200_2025
+      path: data/raw/usgs/iv_20261104/tidy/15041200/15041200_2025.parquet
+      sha256: 28c7047b5c48a7b85c779b21a1e4b0908c4200af3050e2473fb57bb7dcb5b74f
+    - name: gee_15041200_2026
+      path: data/raw/gee/gee_20261109/tidy/15041200/15041200_2026.parquet
+      sha256: 41f8fd3915736aa98d10d41bd3c53b68cd740270d49bdef899c92bc4cd055994
+    - name: usgs_15041200_2026
+      path: data/raw/usgs/iv_20261104/tidy/15041200/15041200_2026.parquet
+      sha256: d9d663c7d98ba93a5f3d8e18f3a97177ec3605d603e78a721d081267fb35e2f2
+checks:
+  turbidity_positive: stop when any out-of-time turbidity value is zero or below (D1)
+  dn_flag: counted; flagged rows stay in
+  offset_check: reported; "not computable" when a baseline group is empty; no stop; no comparison with the 2018-2024 scenes
+  approval_values: another value than approved, provisional or missing stops before any prediction
+paths:
+  real_data_dir: data
+  out_dir: data/interim/out_of_time/oot_v1
+  ledger_dir: data/interim/out_of_time/ledgers
+  rehearsal_out_dir: data/interim/out_of_time/rehearsal_v1
+  scoring_out_dir: data/interim/out_of_time_scoring/oot_v1
+  rehearsal_scoring_out_dir: data/interim/out_of_time_scoring/rehearsal_v1
+  protected:
+    - data/interim/validation_runner/runs/models_v1
+    - data/interim/validation_runner/runs/ladder_rung_v1
+    - data/interim/rating_baseline
+    - data/interim/matched_full
+    - data/interim/validation_splits
+    - data/interim/gate_b_scoring
+    - data/interim/ladder_scoring
+    - data/interim/sensitivity_scoring
+    - data/raw
+outputs:
+  test_rows: test_rows.parquet
+  rating_predictions: rating_predictions.parquet
+  counts: counts.json
+  checksums: sha256sums.txt
+  build_checksums: build_sha256.txt
+  unit_predictions: predictions.parquet
+ledger:
+  name: "{tag}.json"
+  written: atomically, before the first out-of-time byte is parsed; read-only afterwards
+  changed_after_writing: false
+  progress_and_logs: other files
+  permit_built_after_ledger: true
+failure_policy:
+  void_before_first_prediction_file: true
+  void_run_record: void_tags in this file, a new commit and a new tag, plus a note by Farzad
+  repeat_after_first_prediction_file: false
+  resume: same tag, same ledger, same out dir; finished units are never recomputed; every start and resume is recorded in the manifest
+  void_tags: []
+rehearsal:
+  wording: plumbing test, never reported
+  training_first_year: 2018
+  training_last_year: 2023
+  pseudo_test_year: 2024
+  rows_from: runner_model_data.load_unit_data, split by year in memory
+  rating: rating rehearsal coefficients
+  touches_ledger: false
+  touches_out_of_time_inputs: false
+  touches_allow_list: false
+  needs_tag: false
+  needs_clean_tree_for_real_data: true
+  hyperparameters_note: the frozen hyperparameters were tuned on rows that include 2024
+workers:
+  default: 2
+  memory_guard_source: config/validation_runner.yaml memory_guard
+scoring:
+  outputs:
+    index: index.csv
+    group_scores: group_scores.csv
+    results: results.csv
+    agreement: agreement.csv
+    skill: skill.csv
+    secondary: secondary.csv
+    floors: floors.csv
+    rating: rating_comparisons.csv
+    rating_rows: rating_rows.csv
+    per_station: per_station.csv
+    n_eff: n_eff.csv
+    raw_scale_turbidity: raw_scale_turbidity.csv
+    spacecraft: spacecraft.csv
+    counts: counts.csv
+    provenance: provenance.json
+  spacecraft_notes:
+    S2C: few or no training rows
+  index:
+    - table: counts
+      answers: test rows per target and scenario, per year, groups under 30 rows, missing approvals
+    - table: results
+      answers: per target, learner and scenario, the mean of included group deltas Full vs R, gain, two-level month-block interval and pooled secondary delta
+    - table: agreement
+      answers: out-of-time check beside the unchanged headline label (random forest only), confirmed, not confirmed or not applicable
+    - table: group_scores
+      answers: per cv_group scores behind every comparison, with the 30-row flag
+    - table: skill
+      answers: skill against R and S for every feature set and floor
+    - table: floors
+      answers: the training-mean and harmonic floors against R and S
+    - table: secondary
+      answers: R vs S_H and S_H vs S, no tag
+    - table: rating_rows
+      answers: rows without a rating per option and the extrapolated share per station
+    - table: rating
+      answers: Full vs rating and R vs rating for options A and B on rows with a rating, no tag and no label
+    - table: per_station
+      answers: Full vs R per station, supplement point estimates
+    - table: n_eff
+      answers: effective sample size versions 1 and 2, reporting only
+    - table: raw_scale_turbidity
+      answers: turbidity RMSE, MAE, bias and NSE on the raw scale, per seed first
+    - table: spacecraft
+      answers: rows and a descriptive pooled delta per Sentinel-2 spacecraft, with a training note per spacecraft
