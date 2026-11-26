@@ -195,3 +195,7 @@ out-of-time:
 .PHONY: out-of-time-scoring
 out-of-time-scoring:
 	$(PY) pipeline/out_of_time_scoring.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(REHEARSAL),--rehearsal,) $(if $(RUN_DIR),--run-dir $(RUN_DIR),) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RUN_REAL),--run-real,)
+
+.PHONY: extension
+extension:
+	$(PY) pipeline/extension.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(PACKAGE),--package $(PACKAGE),) $(if $(MACHINE),--machine $(MACHINE),) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RESUME),--resume,) $(if $(WORKERS),--workers $(WORKERS),) $(if $(E4_SHA256),--e4-sha256 $(E4_SHA256),) $(if $(RUN_REAL),--run-real,)
