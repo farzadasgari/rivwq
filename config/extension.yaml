@@ -1,0 +1,526 @@
+extension:
+  title: extension analyses E1 to E5
+  decisions:
+    - D35
+    - D36
+    - D37
+  status_line: "extension analysis, rules written after the headline, ladder, sensitivity and out-of-time results were read"
+  out_of_time_run_mode: "out-of-time descriptive, exploratory"
+  label_assigned: false
+  headline_label_changes: false
+  disagreements: reported_not_resolved
+  out_of_time_test_rerun: false
+  out_of_time_used_to_choose: false
+release:
+  tag: frozen-extension-v1
+  config_path: config/extension.yaml
+  title_line: "extension analyses E1 to E5, frozen settings (D37)"
+  message_lines:
+    config: "config/extension.yaml sha256 {sha256}"
+    headline_units: "headline units digest {sha256}"
+    splits: "split files digest {sha256}"
+    complete_case: "complete case files digest {sha256}"
+    fold_scores: "headline fold_scores.csv sha256 {sha256}"
+    labels: "headline labels.csv sha256 {sha256}"
+    oot_checksums: "out-of-time run sha256sums.txt sha256 {sha256}"
+    oot_ledger: "out-of-time ledger sha256 {sha256}"
+  out_of_time_lines:
+    - oot_checksums
+    - oot_ledger
+  files:
+    - config/extension.yaml
+    - config/validation.yaml
+    - config/validation_amendments.yaml
+    - config/models.yaml
+    - config/validation_runner.yaml
+    - config/validation_budget.yaml
+    - config/sites.yaml
+    - config/sensitivity_scoring.yaml
+    - config/ladder_scoring.yaml
+    - config/scoring.yaml
+    - config/rating_baseline.yaml
+    - config/data.yaml
+    - config/out_of_time.yaml
+    - config/out_of_time_scenarios.yaml
+    - config/gate_table_audit.yaml
+    - config/matching.yaml
+    - config/full_run.yaml
+    - config/rois/gauges.geojson
+    - pipeline/extension.py
+    - src/rivwq/analysis/gate_c.py
+    - src/rivwq/analysis/overlap.py
+    - src/rivwq/analysis/site_rules_iv.py
+    - src/rivwq/analysis/sites.py
+    - src/rivwq/gee/screening.py
+    - src/rivwq/gee/session.py
+    - src/rivwq/gee/width_cloud.py
+    - src/rivwq/matching/audits.py
+    - src/rivwq/matching/gate_a.py
+    - src/rivwq/matching/overpass.py
+    - src/rivwq/matching/overpass_diagnostics.py
+    - src/rivwq/matching/primary.py
+    - src/rivwq/matching/readings.py
+    - src/rivwq/matching/table.py
+    - src/rivwq/matching/windows.py
+    - src/rivwq/usgs/coverage.py
+    - src/rivwq/usgs/flags.py
+    - src/rivwq/usgs/pool.py
+    - src/rivwq/usgs/qc_rules.py
+    - src/rivwq/usgs/scout.py
+    - src/rivwq/validation/amendments.py
+    - src/rivwq/validation/budget.py
+    - src/rivwq/validation/ext_check.py
+    - src/rivwq/validation/ext_config.py
+    - src/rivwq/validation/ext_e1.py
+    - src/rivwq/validation/ext_e2.py
+    - src/rivwq/validation/ext_e3.py
+    - src/rivwq/validation/ext_e4.py
+    - src/rivwq/validation/ext_e5.py
+    - src/rivwq/validation/ext_guards.py
+    - src/rivwq/validation/ext_inputs.py
+    - src/rivwq/validation/ext_oot_inputs.py
+    - src/rivwq/validation/ext_refit.py
+    - src/rivwq/validation/ext_run.py
+    - src/rivwq/validation/features.py
+    - src/rivwq/validation/gate_table_audit.py
+    - src/rivwq/validation/inference.py
+    - src/rivwq/validation/label.py
+    - src/rivwq/validation/ladder_rung_guards.py
+    - src/rivwq/validation/ladder_rung_job.py
+    - src/rivwq/validation/ladder_rung_plan.py
+    - src/rivwq/validation/ladder_scoring.py
+    - src/rivwq/validation/ladder_scoring_guards.py
+    - src/rivwq/validation/ladder_scoring_inputs.py
+    - src/rivwq/validation/metrics.py
+    - src/rivwq/validation/oot_job.py
+    - src/rivwq/validation/out_of_time_scenarios.py
+    - src/rivwq/validation/runner_data.py
+    - src/rivwq/validation/runner_engine.py
+    - src/rivwq/validation/runner_guards.py
+    - src/rivwq/validation/runner_jobs.py
+    - src/rivwq/validation/runner_learners.py
+    - src/rivwq/validation/runner_memory.py
+    - src/rivwq/validation/runner_model_data.py
+    - src/rivwq/validation/runner_models.py
+    - src/rivwq/validation/runner_plan.py
+    - src/rivwq/validation/runner_stop.py
+    - src/rivwq/validation/runner_unit.py
+    - src/rivwq/validation/scoring.py
+    - src/rivwq/validation/scoring_inputs.py
+    - src/rivwq/validation/scoring_run.py
+    - src/rivwq/validation/splits.py
+pointers:
+  validation:
+    file: config/validation.yaml
+    names:
+      targets: targets
+      learner_primary: learners.primary
+      learner_second: learners.second
+      learner_seeds: learners.seeds
+      min_rows: metrics.min_rows_for_macro_average
+      bootstrap_resamples: bootstrap.resamples
+      bootstrap_confidence_level: bootstrap.confidence_level
+      bootstrap_seed: bootstrap.seed
+      bootstrap_unit: bootstrap.main.unit
+      reflectance_divisor: features.optical.reflectance_divisor
+      primary_bands: features.optical.primary_bands
+      ndti_bands: features.optical.indices.NDTI
+      feature_sets: features.sets
+      excluded_features: features.excluded
+      reference_set: metrics.skill.reference_set
+      reference_set_absolute: metrics.skill.reference_set_absolute
+      headline_scheme: splits.headline.scheme
+      out_of_time_scenarios: out_of_time_scenarios
+      imputation: discipline.imputation
+  models_run:
+    file: config/sensitivity_scoring.yaml
+    names:
+      run_id: inputs.models_run.run_id
+      dir: inputs.models_run.dir
+      plan_hash: inputs.models_run.plan_hash
+      units_total: inputs.models_run.units_total
+  headline_rows:
+    file: config/ladder_scoring.yaml
+    names:
+      expected_test_rows: expected_test_rows
+      headline_scoring_dir: inputs.headline_scoring.dir
+  fold_scores:
+    file: config/scoring.yaml
+    names:
+      file_name: outputs.fold_scores
+  splits:
+    file: config/rating_baseline.yaml
+    names:
+      dir: training_rows.splits_dir
+  current_runs:
+    file: config/data.yaml
+    names:
+      gee: current_runs.gee
+  out_of_time:
+    file: config/out_of_time.yaml
+    names:
+      tag: release.tag
+      run_dir: paths.out_dir
+      ledger_dir: paths.ledger_dir
+      ledger_name: ledger.name
+      checksums: outputs.checksums
+      test_rows: outputs.test_rows
+      rating_predictions: outputs.rating_predictions
+      unit_predictions: outputs.unit_predictions
+      labels_path: labels.path
+      labels_sha256: labels.sha256
+  sites:
+    file: config/sites.yaml
+    names:
+      layers: layers
+  runner:
+    file: config/validation_runner.yaml
+    names:
+      memory_guard: memory_guard
+inputs:
+  features_dir: data/interim/validation_features/gee_20261109
+  complete_case_pattern: "complete_case__{target}__Full.parquet"
+  checksum_list: sha256sums.txt
+  gauges: config/rois/gauges.geojson
+  gauge_id_property: site_no
+common:
+  targets:
+    - turbidity
+    - dissolved_oxygen
+  learners:
+    - random_forest
+    - hist_gradient_boosting
+  seed_rule: "squared error per row is the mean over the five seeds of the squared errors; predictions are never averaged; every other statistic is computed per seed and then averaged"
+  delta: "delta = ln(MSE_model / MSE_reference) per group"
+  gain: "gain = 1 - exp(mean delta), a relative MSE reduction, not an RMSE reduction"
+  macro_skill: "macro skill = mean over groups of the per-group skill 1 - MSE_model / MSE_reference"
+  interval:
+    method: cv_group_bootstrap_of_mean_delta
+    packages:
+      - e1
+      - e2
+    settings_from: config/validation.yaml bootstrap
+    label: descriptive
+packages:
+  names:
+    - e1
+    - e2
+    - e3
+    - e3_oot
+    - e4
+    - e4_oot
+    - e5
+  run_order:
+    - e5
+    - e3
+    - e1
+    - e2
+    - e4
+    - e3_oot
+    - e4_oot
+  machines:
+    e1:
+      - laptop
+    e2:
+      - laptop
+    e3:
+      - laptop
+      - pc
+    e3_oot:
+      - pc
+    e4:
+      - laptop
+    e4_oot:
+      - pc
+    e5:
+      - laptop
+      - pc
+  refit:
+    - e2
+    - e4
+  reads_out_of_time:
+    - e3_oot
+    - e4_oot
+  needs_e4_output:
+    - e4_oot
+e1:
+  target: turbidity
+  scale: log10
+  wording: "published-style forms, recalibrated; not the published algorithms"
+  forms:
+    F1:
+      name: red single band
+      kind: log_band
+      bands:
+        - B4
+    F2:
+      name: near-infrared single band
+      kind: log_band
+      bands:
+        - B8A
+    F3:
+      name: red/NIR switching blend with Dogliotti 2015 weights
+      kind: switching_blend
+      bands:
+        - B4
+        - B8A
+      branches:
+        - F1
+        - F2
+      switching_band: B4
+      lower_reflectance: 0.05
+      upper_reflectance: 0.07
+      weight: linear_between_thresholds
+      weight_space: fnu
+      thresholds_source: Dogliotti et al. 2015, section 2.1
+      thresholds_tuned: false
+      branch_training_rows: all_outer_training_rows
+      published_algorithm: false
+    F4:
+      name: NDTI index of Lacaux 2007 with our own calibration
+      kind: normalized_difference
+      bands:
+        - B4
+        - B3
+      turbidity_algorithm: false
+  dropped_forms:
+    F5: no source found (D37)
+  fit: numpy_lstsq_float64
+  intercept: one_pooled
+  station_intercepts: false
+  weights: none
+  rows: full_rows_of_each_headline_fold
+  undefined_value_rule: stop_and_count
+  comparators:
+    - Full
+    - O
+    - R
+  skill_reference: R
+  leave_year_out:
+    role: supplement
+    scenario: leakage_ladder_leave_year_out
+    group: cv_group
+    note: "the learners' hyperparameters saw the held-out year"
+e2:
+  targets:
+    - turbidity
+    - dissolved_oxygen
+  set_name: R_D
+  display_name: R plus site descriptors
+  base_set: R
+  descriptors:
+    log10_drainage_area:
+      field: drainage_area_sqmi
+      transform: log10
+    regulated:
+      field: strata.regulation_class
+      transform: indicator
+      ones:
+        - regulated
+      zeros:
+        - free_flowing
+        - mixed
+    log10_pixels_across:
+      field: pixels_across
+      transform: log10
+  max_descriptors: 3
+  never_read:
+    - strata.turbidity_class
+    - strata.regime_class
+    - strata.cloud_class
+  headline_feature_set: false
+  new_bayesian_optimization: false
+  full_plus_descriptors: false
+  hyperparameters: headline_bo_of_set_R_same_target_learner_and_outer_fold
+  comparisons:
+    main:
+      - R_D
+      - R
+    secondary:
+      - Full
+      - R_D
+e3:
+  targets:
+    - turbidity
+    - dissolved_oxygen
+  thresholds:
+    turbidity:
+      values: [50, 200]
+      unit: FNU
+      observed_event: at_or_above
+      prediction_event: prediction_at_or_above_log10_threshold
+    dissolved_oxygen:
+      values: [5.0]
+      unit: mg/L
+      observed_event: below
+      prediction_event: prediction_below_threshold
+  thresholds_from_data: false
+  observed_column: observed_raw
+  min_events: 10
+  min_non_events: 10
+  metrics:
+    - hit_rate
+    - false_alarm_ratio
+    - auc
+  hit_rate: TP / (TP + FN)
+  false_alarm_ratio: FP / (TP + FP); not defined when TP + FP = 0, counted per group and seed
+  auc: rank formula with average ranks for ties; score = prediction, minus the prediction for dissolved oxygen
+  seeds: per seed then averaged over the seeds with a defined value
+  comparison:
+    - Full
+    - R
+  interval: none
+  out_of_time:
+    scenario: all_data_with_provisional_labels
+    rating_option: A
+    no_rating_rows: "left out of the comparisons with rating A only and counted per group, as rating.no_rating_rows in config/out_of_time.yaml; Full against R uses every scenario row"
+e4:
+  targets:
+    - turbidity
+    - dissolved_oxygen
+  sets:
+    - R
+    - Full
+  scale: model
+  method: binned_split_conformal
+  bins: 5
+  bin_edges_from: calibration_pool_only
+  bin_edges: numpy_quantile_linear
+  bin_assignment: metrics_assign_bins_side_right
+  reference: unbinned_split_conformal
+  scale_model: false
+  nominal_coverage:
+    - 0.8
+    - 0.9
+  quantile: "k = ceil((n + 1) * level) with exact rationals; the k-th smallest score; infinite when k > n"
+  nonconformity: absolute_residual_per_seed
+  calibration: nested_refits_a2
+  calibration_rule: "for outer fold g, refit on each inner fold of the inner split file with the headline hyperparameters of g and seeds 0 to 4; the pool of g is the union of the inner held-out residuals"
+  coverage_guarantee_claimed: false
+  below_nominal_margin: 0.05
+  below_nominal_flag: "descriptive count only, never used for a claim; source report 26 line 503 (E4 metrics), not in D37"
+  out_of_time:
+    scenario: all_data_with_provisional_labels
+    pool: all_a2_pools_pooled_per_seed
+  pool_file: ext_e4_calibration_residuals.parquet
+e5:
+  targets:
+    - turbidity
+    - dissolved_oxygen
+  distance: haversine_great_circle
+  earth_radius_km: 6371.0088
+  training_stations: "stations in the training rows of the fold, read from the headline split file of the target (role train) and restricted to the Full complete-case rows; never a core or extended label"
+  held_out_stations: "stations in the test rows of the fold, read from the same split file and restricted to the Full complete-case rows"
+  group_distance: minimum_over_held_out_stations
+  rows:
+    delta_full_vs_r:
+      model: Full
+      reference: R
+      statistic: delta
+    skill_r_vs_s:
+      model: R
+      reference: S
+      statistic: skill
+  correlation: spearman_average_ranks
+  p_value: false
+  second_correlation_without:
+    - klamath
+    - taku
+paths:
+  real_data_dir: data
+  out_dir: data/interim/extension/ext_v1
+  ledger_dir: data/interim/extension/ledgers
+  ledger_name: "{tag}__{package}__{machine}__{attempt}.json"
+  partial_suffix: .partial
+  protected:
+    - data/interim/validation_runner/runs/models_v1
+    - data/interim/validation_runner/runs/ladder_rung_v1
+    - data/interim/gate_b_scoring
+    - data/interim/ladder_scoring
+    - data/interim/sensitivity_scoring
+    - data/interim/out_of_time
+    - data/interim/out_of_time_scoring
+    - data/interim/rating_baseline
+    - data/interim/matched
+    - data/interim/matched_full
+    - data/interim/validation_splits
+    - data/interim/validation_features
+    - data/raw
+    - config
+refused_reads:
+  name_markers:
+    - matched_overpass_sealed_2025_plus
+    - dropped_overpass
+    - gee_20261109_old_backup
+    - gee_pilot_20261108
+    - numbers_for_text.csv
+  suffixes:
+    - .zip
+  folder_prefixes:
+    - data/interim/out_of_time
+outputs:
+  e1:
+    counts: ext_e1_counts.csv
+    coefficients: ext_e1_coefficients.csv
+    comparisons: ext_e1_comparisons.csv
+    skill: ext_e1_skill.csv
+    group_scores: ext_e1_group_scores.csv
+    leave_year_out: ext_e1_leave_year_out.csv
+    leave_year_out_skill: ext_e1_leave_year_out_skill.csv
+    leave_year_out_group_scores: ext_e1_leave_year_out_group_scores.csv
+  e2:
+    descriptors: ext_e2_descriptors.csv
+    folds: ext_e2_folds.csv
+    comparisons: ext_e2_comparisons.csv
+    skill: ext_e2_skill.csv
+    group_scores: ext_e2_group_scores.csv
+  e3:
+    events: ext_e3_events.csv
+    summary: ext_e3_summary.csv
+    scores: ext_e3_scores.csv
+  e3_oot:
+    events: ext_e3_oot_events.csv
+    summary: ext_e3_oot_summary.csv
+    scores: ext_e3_oot_scores.csv
+  e4:
+    pools: ext_e4_pools.csv
+    summary: ext_e4_summary.csv
+    coverage: ext_e4_coverage.csv
+    width: ext_e4_width.csv
+  e4_oot:
+    pools: ext_e4_oot_pools.csv
+    summary: ext_e4_oot_summary.csv
+    coverage: ext_e4_oot_coverage.csv
+    width: ext_e4_oot_width.csv
+  e5:
+    distance: ext_e5_distance.csv
+    plot_data: ext_e5_plot_data.csv
+    spearman: ext_e5_spearman.csv
+  index: index.csv
+  provenance: provenance.json
+  checksums: sha256sums.txt
+ledger:
+  written: atomically, before the first prediction file, target value or out-of-time file of the package is parsed; the input check before it parses only done-marker summaries and row_index columns; read-only afterwards
+  changed_after_writing: false
+  machine_values:
+    - laptop
+    - pc
+failure_policy:
+  deterministic_packages:
+    - e1
+    - e3
+    - e3_oot
+    - e4_oot
+    - e5
+  void_attempt: an attempt that wrote no output table; a new attempt at the same tag lists it as void in its own ledger
+  repeat_after_first_table: false
+  resume: e2 and e4 only, same tag, same ledger, same out dir; finished units are kept when their done-marker hashes match
+transfer:
+  laptop_to_pc:
+    - e4
+  never_to_laptop:
+    - e3_oot
+    - e4_oot
+workers:
+  default: 2
+  memory_guard_source: config/validation_runner.yaml memory_guard
