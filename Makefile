@@ -199,3 +199,11 @@ out-of-time-scoring:
 .PHONY: extension
 extension:
 	$(PY) pipeline/extension.py --$(if $(CHECK_ONLY),check-only,$(MODE)) $(if $(PACKAGE),--package $(PACKAGE),) $(if $(MACHINE),--machine $(MACHINE),) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RESUME),--resume,) $(if $(WORKERS),--workers $(WORKERS),) $(if $(E4_SHA256),--e4-sha256 $(E4_SHA256),) $(if $(RUN_REAL),--run-real,)
+
+.PHONY: figures
+figures:
+	$(PY) pipeline/figures.py $(if $(FIGURE),--figure $(FIGURE),--all) $(if $(CHECK_ONLY),--check-only,) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RUN_REAL),--run-real,) $(if $(ALLOW_DIRTY),--allow-dirty,)
+
+.PHONY: tables
+tables:
+	$(PY) pipeline/tables.py $(if $(TABLE),--table $(TABLE),--all) $(if $(CHECK_ONLY),--check-only,) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RUN_REAL),--run-real,) $(if $(ALLOW_DIRTY),--allow-dirty,)
