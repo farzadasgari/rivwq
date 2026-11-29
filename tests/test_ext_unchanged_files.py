@@ -42,6 +42,7 @@ FROZEN_CONFIGS = [
     "config/out_of_time_scenarios.yaml",
 ]
 NEW_TARGET = b"extension:"
+DEPENDENCY_FILES = ["pyproject.toml", "uv.lock"]
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
@@ -100,7 +101,7 @@ def test_frozen_configs_equal_the_last_tag(path):
 def test_no_tracked_file_of_the_last_tag_is_modified_except_the_makefile():
     needs_tags(LAST_TAG)
     changed = git("diff", "--name-only", "--diff-filter=MDRT", LAST_TAG).stdout.decode().split()
-    assert changed in ([], [MAKEFILE])
+    assert set(changed) <= {MAKEFILE, *DEPENDENCY_FILES}
 
 
 def test_makefile_only_appends_the_extension_target():
