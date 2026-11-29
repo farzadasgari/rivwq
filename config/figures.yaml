@@ -1,0 +1,386 @@
+build:
+  build_id: figures_v1
+  out_dir: results/figures/figures_v1/figures
+  tables_out_dir: results/figures/figures_v1/tables
+  raster_dpi: 300
+  vector_format: pdf
+  raster_format: png
+  checksums: sha256sums.txt
+  provenance: provenance.json
+  allowed_out_roots:
+    - results
+  run_real_needed: true
+  clean_tree_needed: true
+  new_out_dir_needed: true
+sizes_mm:
+  single: 88
+  double: 180
+  max_height: 230
+  width_tolerance: 0.5
+squint:
+  width_mm: 88
+type:
+  family: DejaVu Sans
+  pdf_font_type: 42
+  sizes_pt:
+    panel_letter: 9
+    title: 8
+    axis_label: 7.5
+    tick_label: 7
+    direct_label: 7
+    takeaway: 8
+    cell_text: 7
+  minimum_pt: 7
+lines_pt:
+  axis: 0.6
+  grid: 0.4
+  data: 1.0
+  reference: 0.8
+  interval: 1.0
+markers_pt:
+  summary: 5.0
+  group_point: 3.0
+  edge: 0.5
+palette:
+  surface: "#ffffff"
+  ink: "#1a1a1a"
+  ink_secondary: "#52514e"
+  grid: "#e6e5e1"
+  reference_line: "#52514e"
+  group_point_alpha: 0.75
+  not_included_marker: "|"
+  sets:
+    Full: {colour: "#1c5cab", marker: o, line: solid}
+    R: {colour: "#a3a29d", marker: s, line: solid}
+    F: {colour: "#eb6834", marker: D, line: solid}
+    R_D: {colour: "#1baf7a", marker: "^", line: dashdot}
+    rating_A: {colour: "#3d3d3a", marker: x, line: dashed}
+    floor: {colour: "#d6d5d0", marker: v, line: dotted}
+  learners:
+    random_forest: {fill: filled}
+    hist_gradient_boosting: {fill: open}
+  skill:
+    low: "#c0392b"
+    mid: "#f0efec"
+    high: "#1c5cab"
+    clip_low: -1.0
+    clip_high: 1.0
+    centre: 0.0
+  close_grayscale_lstar: 15
+learners:
+  primary: random_forest
+  second: hist_gradient_boosting
+  order: [random_forest, hist_gradient_boosting]
+targets:
+  order: [turbidity, dissolved_oxygen]
+display_names:
+  targets:
+    turbidity: turbidity
+    dissolved_oxygen: dissolved oxygen
+  learners:
+    random_forest: random forest
+    hist_gradient_boosting: gradient boosting
+  sets:
+    Full: Full
+    R: R
+    S: S
+    S_H: S + H
+    O: O
+    O_S: O + S
+    R_D: R + site descriptors
+    F1: red single band
+    F2: near-infrared single band
+    F3: red/NIR switching blend
+    F4: NDTI index
+    training_mean: training mean
+    linear_harmonic_regression_on_S: seasonal harmonic regression
+    rating_A: rating A
+  set_long_names:
+    Full: non-optical baseline plus Sentinel-2 features
+    R: non-optical baseline (hydraulics, seasonality and water temperature)
+    S: seasonal harmonics
+    S_H: seasonal-plus-hydraulic baseline
+    O: Sentinel-2 optical features
+    O_S: optical features plus seasonal harmonics
+    R_D: R plus site descriptors
+    F1: red single band (B4)
+    F2: near-infrared single band (B8A)
+    F3: red/NIR switching blend with Dogliotti 2015 weights, not the published algorithm
+    F4: NDTI index of Lacaux 2007 with our own calibration
+  groups:
+    broad: Broad
+    colorado: Colorado
+    connecticut: Connecticut
+    delaware+schuylkill: Delaware + Schuylkill
+    fox: Fox
+    james: James
+    kansas: Kansas
+    klamath: Klamath
+    missouri: Missouri
+    ohio: Ohio
+    potomac: Potomac
+    saginaw: Saginaw
+    taku: Taku
+    w_fk_san_jacinto: W. Fork San Jacinto
+    wabash+white: Wabash + White
+  scenarios:
+    a: all data, provisional values labelled
+    b: approved values only
+    c: without the four mostly provisional stations
+  ablations:
+    Full_without_visible: without visible bands
+    Full_without_red_edge: without red-edge bands
+    Full_without_nir: without near-infrared bands
+    Full_without_swir: without short-wave infrared bands
+    Full_without_indices: without spectral indices
+    Full_adjacency_check: adjacency check
+always_drawn_groups: [taku, saginaw]
+group_order_rule: river groups in alphabetical order of their display names
+units:
+  turbidity: {model_scale: log10 FNU, raw: FNU}
+  dissolved_oxygen: {model_scale: mg/L, raw: mg/L}
+digits:
+  ratio: 2
+  gain: 2
+  skill: 2
+  delta: 2
+  coverage: 2
+  width_ratio: 2
+  hit_rate: 2
+  false_alarm_ratio: 2
+  auc: 2
+  log_error: 3
+  bias: 3
+  p_value: 3
+  p_value_floor: 0.001
+  coefficient_significant: 3
+  descriptor: 2
+  fnu: 2
+  share: 2
+  counts: 0
+  thousands_separator: ","
+status_lines:
+  headline: pre-specified validation protocol, frozen before any model was run
+  ladder: descriptive, not a test
+  rung: middle rung added after the headline was scored and before any ladder score
+  sensitivity: sensitivity, scoring rule written after the headline and ladder results were read
+  out_of_time: scoring rule written after the headline and ladder results were read
+  out_of_time_run_mode: out-of-time run
+  extension: extension analysis, rules written after the headline, ladder, sensitivity and out-of-time results were read
+  extension_oot: out-of-time descriptive, exploratory
+  design: design figure, dates from the repository, no result values
+source_status:
+  git_tags: [design]
+  headline: [headline]
+  ladder: [ladder, rung]
+  sensitivity: [sensitivity]
+  oot_scoring: [out_of_time, out_of_time_run_mode]
+  e1: [extension]
+  e2: [extension]
+  e3: [extension]
+  e4: [extension]
+text_rules:
+  forbidden_patterns:
+    - "Gate"
+    - "(?i)regist"
+    - "(?i)prereg"
+    - "\\bD\\d{1,2}\\b"
+    - "\\bCC-?\\d"
+    - "PLAN v"
+    - "GO-WITH"
+    - "NO-GO"
+    - "(?i)clear gain"
+    - "(?i)frozen-extension"
+    - "-v\\d"
+    - "_"
+  placeholder_pattern: "\\{[A-Za-z0-9_]*\\}"
+refused_reads:
+  name_markers:
+    - matched_overpass_sealed_2025_plus
+    - dropped_overpass
+    - gee_20261109_old_backup
+    - gee_pilot_20261108
+    - numbers_for_text.csv
+    - test_rows
+    - predictions
+    - backup
+  suffixes: [.zip, .parquet]
+  folder_prefixes:
+    - data/raw/
+    - data/interim/out_of_time/
+inputs:
+  headline:
+    dir: data/interim/gate_b_scoring/models_v1
+    files_sha256:
+      comparisons.csv: 350c1bb66d6360589f9a8f9c2c2d6f6850fd09109c6387323104d2a75b3c4a5e
+      fold_scores.csv: a69874ac7a93dd956e40b67f7ec3d94ea6d7700eeec01b07d9582c93820a0bcf
+      raw_scale_turbidity.csv: ac73010ae2ca9b6747f9b08fdcf9156f08bcc43faabde67280fbb9e65a15b3d8
+      seed_spread.csv: c83079063123af7a06d9986bed24202baf9e6d9f06301f5879ab595c67671e80
+      skill_summary.csv: 8055a33517f9d5210d4275dea74359f1cddd5a3d8b4c8a83bf6b73921ea09a28
+  ladder:
+    dir: data/interim/ladder_scoring/ladder_v1
+    files_sha256:
+      group_scores.csv: 88dcb990463e776e012507583b49e67dfc2cf1293759e6d4c137324485b94d72
+      skill_summary.csv: 4c661d3e51389ac6ab4d1a8a2631078235cb42fdc4ff8e7820348f7a55bf8976
+      split_seed_spread.csv: 8a5932ff75ca7504074c91c4f8ede0cea205f44318c2719b9ccd3a79acffbb9d
+  sensitivity:
+    dir: data/interim/sensitivity_scoring/sensitivity_v1
+    files_sha256:
+      comparisons.csv: 778ad550bafbd14b9ffd6ccf30ffaa63bbc93bea4e73433b997c2a0eebf466a1
+      regime_deciles.csv: c6be5d96b294efbcd0fe9c17baa9e081d306a2f4b8d72e9d813ecb8d31533da8
+      regimes.csv: 968265251caf327a0e71df7b7ebca9aab725753e008ffbadc4094690eacec4a7
+  oot_scoring:
+    dir: data/interim/out_of_time_scoring/oot_v1
+    files_sha256:
+      floors.csv: ecec96c358e56de9b1102038bcac4f90e47ca236ffd99ac77da31ac107a9b84e
+      group_scores.csv: d4eb4caf0b2e8eed4638cdbf50236bcd36a9c45f7f967be03bb87ec3d3a95850
+      results.csv: 5d8c440996f43ded7cbe6211db17ae892c2a34ba47138159d7ec8f2374adbeb0
+      skill.csv: 10aa28c67f9970b514cc5331005a340e47dc122e68a6c599f08cc393eae60617
+  e1:
+    dir: data/interim/extension/ext_v1/e1
+    list: sha256sums.txt
+    list_sha256: eeb4e6a539471ac077d6a552b37de2052d41f90db092d020659f9020c9aec7e6
+    files: [ext_e1_coefficients.csv, ext_e1_comparisons.csv, ext_e1_group_scores.csv]
+  e2:
+    dir: data/interim/extension/ext_v1/e2
+    list: sha256sums.txt
+    list_sha256: c2fce3923b78d483623c2a22d0c5c3a72e483701c91e5a8eff16be2ed4f8f6fb
+    files: [ext_e2_comparisons.csv, ext_e2_descriptors.csv, ext_e2_group_scores.csv]
+  e3:
+    dir: data/interim/extension/ext_v1/e3
+    list: sha256sums.txt
+    list_sha256: 9a694cd4c21c48167508d3e43334e5638268790723bd97c48795b0cd75afe092
+    files: [ext_e3_events.csv, ext_e3_scores.csv, ext_e3_summary.csv]
+  e4:
+    dir: data/interim/extension/ext_v1/e4
+    list: sha256sums.txt
+    list_sha256: 355842c426e70eb2f801874308220c80ab09530f6b414bb8834993d365c62b82
+    files: [ext_e4_coverage.csv, ext_e4_summary.csv, ext_e4_width.csv]
+m2:
+  name: m2_design_and_freeze
+  width: double
+  height_mm: 120
+  message: "{n_freezes} dated freezes between {first_date} and {last_date}; {n_after} of them fix rules written after earlier results were read."
+  caption: "Panel a: analysis steps from the USGS and Sentinel-2 data to the validation. Panel b: dates on which the analysis plan, settings, code or rules were frozen in version-controlled files with dated tags; filled: {kind_before}; open: {kind_after}. Dates are from the repository; each freeze was made before the computation it governs."
+  events:
+    prereg-validation-v1: {text: validation plan frozen, kind: before}
+    prereg-validation-amend-v1: {text: first plan amendment frozen, kind: before}
+    prereg-validation-amend-v2: {text: second plan amendment frozen, kind: before}
+    prereg-models-v1: {text: model settings frozen, kind: before}
+    prereg-runner-v1: {text: model-fitting pipeline frozen, kind: before}
+    prereg-scoring-v1: {text: headline scoring frozen, kind: before}
+    prereg-rung-v1: {text: middle rung added, kind: after}
+    prereg-ladder-v1: {text: random and temporal split scoring frozen, kind: after}
+    prereg-sensitivity-v1: {text: sensitivity scoring frozen, kind: after}
+    prereg-oot-v1: {text: out-of-time run and scoring frozen, kind: after}
+    frozen-extension-v1: {text: extension rules frozen, kind: after}
+  kinds:
+    before: frozen before the results it governs were computed
+    after: rules written after earlier results were read
+  pipeline_boxes:
+    - USGS 15-minute data and quality control
+    - Sentinel-2 reach statistics
+    - one matched observation per station per overpass date
+    - feature sets R and Full
+    - leave-one-river-group-out validation
+    - later analyses
+m3:
+  name: m3_headline_across_designs
+  width: double
+  height_mm: 112
+  row_labels:
+    headline: leave-one-river-group-out
+    rung: "leave-one-river-group-out, hyperparameters\ntuned once on all 2018 to 2024 data,\nincluding the held-out group"
+    leave_year_out: leave-one-year-out
+    random_5_fold: random 5-fold
+    gap: later years at the same stations
+    out_of_time: "out-of-time: {scenario}"
+  messages:
+    headline_lower: "Under leave-one-river-group-out, Full has a lower MSE than R: ratio {ratio_t} for turbidity (gain {gain_t}) and {ratio_d} for dissolved oxygen (gain {gain_d}), {learner}."
+    headline_plain: "Under leave-one-river-group-out, the MSE ratio of Full to R is {ratio_t} for turbidity (gain {gain_t}) and {ratio_d} for dissolved oxygen (gain {gain_d}), {learner}."
+    oot_same: "Same direction in the out-of-time years: the ratio is on the same side of 1 in all {n_rows} scenario and target rows ({learner})."
+    oot_differs: "In the out-of-time years the ratio is on the other side of 1 from the headline in {k_rows} of {n_rows} scenario and target rows ({learner})."
+  caption: "MSE ratio of Full to R (log scale; below 1 means Full is better) by validation design, {target_t} (a) and {target_d} (b). Small points: river groups ({n_groups_t} {target_t}, {n_groups_d} {target_d}); a tick mark is a group below the minimum rows and not in the mean. Large point: exp(mean ln ratio) over included groups; filled: random forest, open: gradient boosting. Lines: {ci_level}% interval where the design gives one (river-group bootstrap; out-of-time: month-block bootstrap within groups). Random 5-fold: the large point is the mean over five random splits, with no per-group points. Gain = 1 - exp(mean ln ratio), a relative MSE reduction, printed at the right. The middle rung uses hyperparameters tuned once on all 2018 to 2024 data, including the held-out group. Random and temporal splits share rivers between training and test and are shown only to compare designs; the out-of-time rows are later years at the same stations and test transfer in time, not to new rivers. No test between designs is made."
+m7:
+  name: m7_what_carries_the_gain
+  width: double
+  height_mm: 216
+  heatmap_sets: [S, S_H, O, O_S, Full, training_mean, linear_harmonic_regression_on_S]
+  oot_scenario: a_all_labelled
+  design_labels:
+    headline: "leave-one-river-\ngroup-out"
+    out_of_time: "out-of-time,\nall data"
+  strip_target: dissolved_oxygen
+  ablations: [Full_without_visible, Full_without_red_edge, Full_without_nir, Full_without_swir, Full_without_indices, Full_adjacency_check]
+  removals: [Full_without_visible, Full_without_red_edge, Full_without_nir, Full_without_swir, Full_without_indices]
+  block_names:
+    Full_without_visible: visible bands
+    Full_without_red_edge: red-edge bands
+    Full_without_nir: near-infrared bands
+    Full_without_swir: short-wave infrared bands
+    Full_without_indices: spectral indices
+  regime_side: above
+  regime_level_file: config/validation.yaml
+  regime_level_pointer: bootstrap.confidence_level
+  messages:
+    heatmap: "Highest macro skill against R under leave-one-river-group-out: {set_t} for turbidity ({skill_t}) and {set_d} for dissolved oxygen ({skill_d}), {learner}."
+    strip_lowers: "Removing the {block} lowers the dissolved-oxygen gain from {gain_full} to {gain_block} ({learner})."
+    strip_none: "No single removed block lowers the dissolved-oxygen gain below {gain_full} ({learner})."
+    deciles: "Full has a lower log10-scale error than R in {k_deciles} of {n_deciles} turbidity deciles; at or above {threshold} FNU the error is {error_full} for Full and {error_r} for R ({learner})."
+  caption: "Panel a: macro skill against R (mean over river groups of 1 - MSE / MSE of R; not the gain used in other panels and figures) by feature set and floor, {learner}; colour clipped at -1 and 1, printed values are the file values. Panel b: gain over R (1 - exp(mean ln ratio), a relative MSE reduction) for dissolved oxygen, Full and Full with one block of features removed or the adjacency check; lines: {ci_level}% river-group bootstrap interval. Panel c: turbidity mean squared error and mean bias on the log10 scale by decile of the observed value, pooled over river groups, no interval by design; right: rows at or above {threshold} FNU ({rows_above} rows in {groups_above} river groups) with its {regime_level}% group bootstrap interval. Out-of-time column: later years at the same stations, all data with provisional values labelled."
+m8:
+  name: m8_beyond_classic_and_descriptors
+  width: double
+  height_mm: 140
+  forms: [F1, F2, F3, F4]
+  e2_comparisons: [R_D_vs_R, Full_vs_R_D]
+  context_label: "context: R against the classic forms"
+  messages:
+    strongest: "Against the strongest recalibrated classic form ({form}), Full has an MSE ratio of {ratio} for turbidity (gain {gain}, {learner})."
+    other_learner: "With {learner} the strongest form is {form}, with an MSE ratio of {ratio}."
+    descriptors: "R plus site descriptors against R: gain {gain_rd_t} for turbidity and {gain_rd_d} for dissolved oxygen; Full against R plus site descriptors: gain {gain_f_t} and {gain_f_d} ({learner})."
+  caption: "MSE ratio of the first set to the second set (log scale; below 1 means the first set is better) per river group under leave-one-river-group-out, {learner}. Panel a: turbidity, Full and R against classic forms that are recalibrated on the training groups of each fold, not the published algorithms: red single band, near-infrared single band, a red/NIR switching blend with Dogliotti 2015 weights, and the NDTI index of Lacaux 2007 with our own calibration. The strongest form is the one with the largest mean ln ratio of Full against it. Panel b: R plus site descriptors adds log10 drainage area, a regulation indicator and log10 river width in pixels to R. Small points: river groups ({n_groups_t} turbidity, {n_groups_d} dissolved oxygen); large point: exp(mean ln ratio); lines: {ci_level}% river-group bootstrap interval, descriptive. Gain = 1 - exp(mean ln ratio), a relative MSE reduction. Colour: the set in the numerator of the ratio."
+m9:
+  name_a: m9a_event_detection
+  name_b: m9b_interval_coverage
+  width: single
+  height_a_mm: 112
+  height_b_mm: 200
+  target_a: turbidity
+  threshold_a: 50
+  method_b: binned
+  levels_b: [0.8, 0.9]
+  rule_files:
+    extension: config/extension.yaml
+    validation: config/validation.yaml
+  min_rows_pointer: metrics.min_rows_for_macro_average
+  messages:
+    events: "At {threshold} FNU, Full has a higher hit rate than R in {k_hit} of {n_groups} river groups and a lower false-alarm ratio in {k_far} of {n_far} ({learner})."
+    coverage: "Pooled coverage at nominal {level}: Full {coverage_full_t} and R {coverage_r_t} for turbidity, Full {coverage_full_d} and R {coverage_r_d} for dissolved oxygen; pooled width ratio Full / R {width_t} and {width_d} ({learner})."
+  caption_a: "Event detection at {threshold} FNU under leave-one-river-group-out, {learner}, per river group with at least {min_rows} rows, {min_events} events and {min_non_events} non-events ({n_groups} groups; not evaluable: {not_evaluable}). Arrows run from R (grey square) to Full (blue circle). Hit rate = TP / (TP + FN), false-alarm ratio = FP / (TP + FP), each averaged over five seeds; macro mean over groups: hit rate {macro_hit_full} for Full and {macro_hit_r} for R, false-alarm ratio {macro_far_full} and {macro_far_r}. {undefined_note} No interval. Rating baseline A is not part of this panel."
+  undefined_note: "False-alarm ratio not defined for at least one seed in {n_undefined} group and model rows; a point at n.d. has no defined false-alarm ratio for any seed (no predicted events)."
+  undefined_none: "False-alarm ratio defined for every seed."
+  caption_b: "Empirical coverage of binned split-conformal intervals ({bins} bins of the predicted value) per river group under leave-one-river-group-out, {learner}, at nominal 80% and 90% (dashed lines), for R (grey squares) and Full (blue circles); right: interval width ratio Full / R per group (log scale; widths on the model scale, {unit_t} for turbidity and {unit_d} for dissolved oxygen); the pooled ratio is a separate black mark, not a group. No coverage guarantee is claimed; per-group coverage with few rows varies."
+tables:
+  font_pt: 8
+  metric_names:
+    hit_rate: hit rate
+    false_alarm_ratio: false-alarm ratio
+    auc: AUC
+  definitions: "MSE ratio = exp(mean ln ratio) over included river groups (below 1: the first set is better); gain = 1 - exp(mean ln ratio), a relative MSE reduction; macro skill = mean over river groups of 1 - MSE / MSE of the reference, a different aggregation."
+  headline:
+    name: table_headline
+    title: "Headline comparisons, skill and raw-scale turbidity error under leave-one-river-group-out."
+    note: "Part a: comparisons with the {ci_level}% river-group bootstrap interval of the ratio, the sign-flip p-value and the range of the gain over the five learner seeds (Full against R only). Part b: macro skill by feature set and floor. Part c: raw-scale turbidity error per river group in FNU after back-transformation (10 to the power of the prediction); bias = mean(predicted - observed), negative means under-prediction; the back-transformed mean is biased low and no correction is applied."
+  ext_e1:
+    name: table_ext_e1
+    title: "Classic satellite turbidity forms: comparisons and fitted coefficients."
+    note: "Part a: MSE ratio and gain of Full, O and R against each classic form under leave-one-river-group-out, with the {ci_level}% river-group bootstrap interval (descriptive). Part b: ordinary least squares coefficients of log10 turbidity on the log10 form value, fitted on the training groups of each held-out river group. The forms are recalibrated published-style forms, not the published algorithms; NDTI is an index with our own calibration."
+  ext_e2:
+    name: table_ext_e2
+    title: "R plus site descriptors: descriptor values and comparisons."
+    note: "Part a: the three site descriptors per station (log10 drainage area, a regulation indicator, log10 river width in pixels). Drainage area is excluded from the headline feature sets on purpose; R plus site descriptors is an extension baseline only. Part b: MSE ratio and gain with the {ci_level}% river-group bootstrap interval (descriptive)."
+  ext_e3:
+    name: table_ext_e3
+    title: "Event detection under leave-one-river-group-out: events per group and summary."
+    note: "Part a: rows, events and non-events per river group and threshold, and whether the group is evaluable (at least {min_rows} rows, {min_events} events and {min_non_events} non-events); groups that are not evaluable are listed, not dropped. Part b: macro mean over the groups used of hit rate, false-alarm ratio and AUC for Full and R, and the number of groups where Full is higher. No interval."
