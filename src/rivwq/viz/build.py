@@ -4,32 +4,105 @@ from pathlib import Path
 
 from rivwq.validation.scoring import Progress
 from rivwq.viz import (
+    checks,
+    contact,
     docx_tables,
-    fig_m2,
+    fig_m1,
     fig_m3,
+    fig_m4,
+    fig_m5,
+    fig_m6,
     fig_m7,
     fig_m8,
     fig_m9,
+    fig_s_ext,
+    fig_s_oot,
+    fig_s_sens,
+    fonts,
     inputs,
     output,
+    predictions,
     settings,
     tables,
 )
+from rivwq.viz import text as text_module
 
-FIGURES = {"m2": fig_m2, "m3": fig_m3, "m7": fig_m7, "m8": fig_m8, "m9": fig_m9}
+FIGURES = {
+    "m1": fig_m1.build,
+    "m3": fig_m3.build,
+    "m4": fig_m4.build,
+    "m5": fig_m5.build,
+    "m6": fig_m6.build,
+    "m7": fig_m7.build,
+    "m8": fig_m8.build,
+    "m9": fig_m9.build,
+    "s12": fig_s_ext.build_s12,
+    "s13": fig_s_oot.build_s13,
+    "s14": fig_s_oot.build_s14,
+    "s15": fig_s_oot.build_s15,
+    "s16": fig_s_sens.build_s16,
+    "s17": fig_s_sens.build_s17,
+    "s18": fig_s_ext.build_s18,
+    "s19": fig_s_oot.build_s19,
+    "s20": fig_s_ext.build_s20,
+    "s21": fig_s_oot.build_s21,
+}
 TABLES = tables.BUILDERS
 TABLE_SOURCES = {"headline": ["headline"], "ext_e1": ["e1"], "ext_e2": ["e2"], "ext_e3": ["e3"]}
 FIGURE_SOURCES = {
-    "m2": [],
+    "m1": ["sites", "naturalearth", "wbd", "headline", "oot_scoring"],
     "m3": fig_m3.SOURCES,
+    "m4": ["sites", "naturalearth", "wbd", "headline"],
+    "m5": ["headline"],
+    "m6": ["oot_scoring", "sites"],
     "m7": fig_m7.SOURCES,
     "m8": fig_m8.SOURCES,
-    "m9": ["e3", "e4"],
+    "m9": fig_m9.SOURCES,
+    "s12": ["e5"],
+    "s13": ["oot_scoring"],
+    "s14": ["oot_scoring"],
+    "s15": ["oot_scoring"],
+    "s16": ["sensitivity"],
+    "s17": ["ladder"],
+    "s18": ["e1"],
+    "s19": ["e3_oot"],
+    "s20": ["e4"],
+    "s21": ["e4_oot"],
 }
+PREDICTION_FIGURES = ("m1", "m5")
 
 
 class RefusedBuildError(RuntimeError):
     pass
+
+
+def sheet_kind(name: str, config: dict) -> str:
+    default = "supplement" if name.startswith("s") else "main"
+    return config["build"]["sheet_of"].get(name, default)
+
+
+def write_m2_legend(target: Path, config: dict) -> Path:
+    spec = config["m2"]
+    problems = checks.legend_problems(spec["legend"].split(". ")[0] + ".", spec["legend"], config)
+    if problems:
+        raise checks.BuildCheckError("M2 legend: " + "; ".join(problems))
+    text_module.assert_visible_clean([spec["legend"]], config)
+    path = target / f"{spec['name']}{config['build']['legend_suffix']}"
+    path.write_text(spec["legend"] + "\n", encoding="utf-8")
+    return path
+
+
+def sheet_entries(kind: str, names: list[str], config: dict) -> list:
+    entries = list(names)
+    for note in config["contact"]["notes"]:
+        if note["sheet"] != kind:
+            continue
+        spec = config[note["figure"]]
+        page = {"note": spec["contact_note"], "legend": spec["legend"]}
+        anchor = note["after"]
+        position = entries.index(anchor) + 1 if anchor in entries else 0
+        entries.insert(position, page)
+    return entries
 
 
 def needed_sources(names, kind: str) -> list[str]:
@@ -56,6 +129,10 @@ def check_only(names, kind: str, config: dict, repo_root: Path) -> list[str]:
                 except (inputs.InputHashError, FileNotFoundError, PermissionError) as error:
                     lines.append(f"FAIL {source}/{file_name}: {type(error).__name__}")
                 progress.step()
+    if kind == "figures" and any(name in PREDICTION_FIGURES for name in names):
+        lines += predictions.check_lines(guard, config)
+    if kind == "figures" and "m6" in names:
+        lines += fig_m6.check_lines(config)
     failed = sum(line.startswith("FAIL") for line in lines)
     lines.append(f"checked {len(lines)} files, {failed} failed")
     return lines
@@ -79,6 +156,7 @@ def provenance(kind, names, state, allow_dirty, guard, items, config) -> dict:
         "git_dirty_files": state["dirty_files"],
         "allow_dirty": allow_dirty,
         "config_sha256": inputs.sha256_bytes(settings.CONFIG_PATH.read_bytes()),
+        "font": fonts.resolve(config).record(),
         "inputs": guard.record(),
         "outputs": items,
     }
@@ -94,13 +172,25 @@ def build_figures(names, out_dir, config, repo_root, run_real, allow_dirty) -> P
     target = output.make_out_dir(out_dir, config, repo_root)
     guard = inputs.GuardedInputs(config, repo_root)
     items = []
+    sheets = {kind: [] for kind in config["build"]["contact_sheets"]}
     with Progress("figures", len(names)) as progress:
         for name in names:
-            specs = FIGURES[name].build(guard, config)
+            specs = FIGURES[name](guard, config)
             for spec in specs if isinstance(specs, list) else [specs]:
-                items.append(output.write_figure(spec, target, config))
+                item = output.write_figure(spec, target, config)
+                items.append(item)
+                sheets[sheet_kind(name, config)].append(item["name"])
             progress.step()
+    written = []
+    for kind, sheet_names in sheets.items():
+        if sheet_names:
+            stem = config["build"]["contact_sheets"][kind]
+            entries = sheet_entries(kind, sheet_names, config)
+            written += contact.write(target, entries, config, stem)
+    legends = [write_m2_legend(target, config)] if sheets["main"] else []
     record = provenance("figures", names, state, allow_dirty, guard, items, config)
+    record["contact_sheets"] = sorted(path.name for path in written)
+    record["legends_without_figure"] = sorted(path.name for path in legends)
     output.write_provenance(target, config, record)
     output.write_checksums(target, config)
     return target

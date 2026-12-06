@@ -3,15 +3,39 @@ import sys
 from pathlib import Path
 
 REFUSED_EXIT_CODE = 2
-FIGURES = ("m2", "m3", "m7", "m8", "m9")
+FIGURES = (
+    "m1",
+    "m3",
+    "m4",
+    "m5",
+    "m6",
+    "m7",
+    "m8",
+    "m9",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s16",
+    "s17",
+    "s18",
+    "s19",
+    "s20",
+    "s21",
+)
 DESCRIPTION = (
-    "Main-text figures M2, M3, M7, M8 and M9 (panels a and b) from the frozen result files "
-    "listed in config/figures.yaml. Every input is checked against its recorded sha256 before it "
-    "is parsed, and the build refuses on a mismatch. --check-only hashes the inputs of the "
-    "chosen figures, prints PASS or FAIL per file and writes nothing. A build needs --run-real, "
-    "a clean tree (or --allow-dirty, recorded in the provenance) and a new out dir; it writes a "
-    "vector PDF, a PNG at 300 dpi, a source-data CSV and a caption per figure, plus provenance "
-    "with git HEAD and the dirty flag and a sha256 list. No result value is printed."
+    "Main-text figures M1, M3, M4, M5, M7, M8 and M9 (M2 is a hand-made diagram; only its legend "
+    "is written) and the supplementary results figures S12 to S21 and S22 (code key m6, the "
+    "out-of-time storyboard) from the frozen result files, basemaps, marker-verified headline "
+    "predictions and the out-of-time sealed-input wrappers listed in config/figures.yaml. Every "
+    "input is checked against its recorded sha256 before it is parsed, and the build refuses on a "
+    "mismatch. --check-only hashes the inputs of the chosen figures, prints PASS or FAIL per file "
+    "and writes nothing. A build needs --run-real, a clean tree (or --allow-dirty, recorded in the "
+    "provenance) and a new out dir; it runs the build-time checks and writes per figure a vector "
+    "PDF and EPS, a PNG at 300 dpi, an LZW TIFF at 600 dpi, a source-data CSV and the legend "
+    "text, then one contact sheet for the main figures and one for the supplementary figures, "
+    "each with grayscale and simulated colour-vision versions, provenance with git HEAD, the "
+    "dirty flag and the font file, and a sha256 list. No result value is printed."
 )
 
 
@@ -39,7 +63,19 @@ def chosen_figures(args) -> list[str]:
 
 def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
-    from rivwq.viz import build, frames, inputs, output, settings, text
+    from rivwq.validation import runner_guards
+    from rivwq.viz import (
+        build,
+        checks,
+        fonts,
+        frames,
+        inputs,
+        maps,
+        output,
+        predictions,
+        settings,
+        text,
+    )
 
     config = settings.load()
     repo_root = settings.REPO_ROOT
@@ -61,6 +97,11 @@ def main(argv=None) -> int:
         inputs.RefusedReadError,
         frames.FrameError,
         text.TextRuleError,
+        checks.BuildCheckError,
+        fonts.FontMissingError,
+        maps.MapJoinError,
+        predictions.PredictionInputError,
+        runner_guards.GuardError,
     ) as error:
         print(f"refused: {error}", file=sys.stderr)
         return REFUSED_EXIT_CODE
