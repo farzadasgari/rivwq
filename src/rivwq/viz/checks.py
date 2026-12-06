@@ -25,8 +25,12 @@ FRAME_GID = "inset_frame"
 GROUP_PREFIX = "group:"
 LEADER_LABEL_GID = "leader_label"
 LABEL_TARGET_GID = "label_target"
+KEY_GID = "key"
+KEY_LABEL_GID = "key_label"
 TOKEN = re.compile(r"[A-Za-z0-9]+")
-FRACTION_PERCENT = re.compile(r"(?<![0-9])0\.[0-9]+\s?%")
+FRACTION_PERCENT = re.compile(
+    r"(?<![0-9])0\.[0-9]+\s?%\s+(?:interval|level|confidence|coverage|nominal)\b"
+)
 PDFFONTS_TAIL = 5
 EPS_NEEDED_FONTS = "%%DocumentNeededResources: font"
 EPS_EMBEDDED_FONT = "/FontType 42"
@@ -308,6 +312,62 @@ def mark_problems(fig, boxes, config: dict) -> list[str]:
     return sorted(set(problems))
 
 
+def key_shape(line: Line2D, fig):
+    points = display_points(line)
+    points = points[np.isfinite(points).all(axis=1)]
+    radius = line.get_markersize() / 2 if has_marker(line) else line.get_linewidth() / 2
+    radius *= fig.dpi / style.POINTS_PER_INCH
+    if len(points) > 1 and has_stroke(line):
+        return LineString(points).buffer(radius)
+    return Point(points[0]).buffer(radius)
+
+
+def key_problems(fig, boxes, config: dict) -> list[str]:
+    margin = config["layout_mm"]["mark_tolerance_pt"] * fig.dpi / style.POINTS_PER_INCH
+    regions = [(label, shrunk(box, margin)) for label, box in boxes]
+    problems = []
+    for line in fig.findobj(Line2D):
+        if line.get_gid() != "key" or not line.get_visible() or not len(line.get_xydata()):
+            continue
+        shape = key_shape(line, fig)
+        problems += [
+            f"{masked(label)} touches a key sample"
+            for label, region in regions
+            if region.intersects(shape)
+        ]
+    return sorted(set(problems))
+
+
+def rotated_key_problems(fig, config: dict) -> list[str]:
+    clear = style.inches(config["layout_mm"]["key_clear_mm"]) * fig.dpi
+    renderer = fig.canvas.get_renderer()
+    artists = visible_text_artists(fig)
+    rotated = [artist for artist in artists if artist.get_rotation() % 180 != 0]
+    keys = [
+        (artist.get_text(), box_shape(artist.get_window_extent(renderer)))
+        for artist in artists
+        if artist.get_gid() == KEY_LABEL_GID
+    ]
+    keys += [
+        ("key sample", key_shape(line, fig))
+        for line in fig.findobj(Line2D)
+        if line.get_gid() == KEY_GID and line.get_visible() and len(line.get_xydata())
+    ]
+    problems = []
+    for artist in rotated:
+        box = box_shape(artist.get_window_extent(renderer))
+        problems += [
+            f"{masked(artist.get_text())} is closer than the limit to {masked(label)}"
+            for label, shape in keys
+            if box.distance(shape) < clear
+        ]
+    return sorted(set(problems))
+
+
+def box_shape(box):
+    return shapely_box(box.x0, box.y0, box.x1, box.y1)
+
+
 def leader_paths(ax) -> list[LineString]:
     found = []
     for line in ax.get_lines():
@@ -566,6 +626,8 @@ def inset_problems(fig, config: dict) -> list[str]:
 def check_layout(fig, config: dict) -> None:
     problems = layout_problems(fig, config)
     problems += mark_problems(fig, text_boxes(fig), config)
+    problems += key_problems(fig, text_boxes(fig), config)
+    problems += rotated_key_problems(fig, config)
     problems += crossing_problems(fig)
     problems += leader_end_problems(fig, config)
     problems += leader_label_problems(fig, config)

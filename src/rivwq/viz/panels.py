@@ -233,6 +233,7 @@ def marker_key(fig, x_mm: float, top_mm: float, entries: list[tuple[dict, str]],
             ha="left",
             va="top",
             color=config["palette"]["ink"],
+            gid=checks.KEY_LABEL_GID,
         )
         x += sample_mm + layout["text_gap"] + text_width_mm(fig, shown) + layout["key_gap"]
     return x
