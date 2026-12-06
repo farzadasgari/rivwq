@@ -136,6 +136,10 @@ class GuardedInputs:
         content = self.verified_bytes(name, file_name)
         return pd.read_csv(io.BytesIO(content), keep_default_na=True)
 
+    def csv_columns(self, name: str, file_name: str, columns: dict[str, str]) -> pd.DataFrame:
+        content = self.verified_bytes(name, file_name)
+        return pd.read_csv(io.BytesIO(content), usecols=list(columns), dtype=columns)
+
     def configured_files(self, name: str) -> list[str]:
         source = self.source(name)
         if "files_sha256" in source:

@@ -1,17 +1,18 @@
 from __future__ import annotations
 
+import io
 import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
+from PIL import Image
 
 from rivwq.matching import primary
-from rivwq.viz import checks, inputs, style
-
-CAPTION_SUFFIX = ".caption.txt"
+from rivwq.viz import checks, fonts, inputs, style
 
 
 class OutDirError(ValueError):
@@ -23,13 +24,16 @@ class FigureSpec:
     name: str
     figure: object
     width_key: str
-    messages: list[str]
-    caption: str
+    title: str
+    legend: str
     source: pd.DataFrame
     sources: list[str]
+    status: list[str] = field(default_factory=list)
     input_groups: set = field(default_factory=set)
     plotted_groups: set = field(default_factory=set)
     series: dict = field(default_factory=dict)
+    notes: dict = field(default_factory=dict)
+    contrasts: list = field(default_factory=list)
 
 
 def inside(path: Path, root: Path) -> bool:
@@ -58,31 +62,53 @@ def make_out_dir(path, config: dict, repo_root: Path) -> Path:
     return target
 
 
-def squint_message_pt(spec: FigureSpec, config: dict) -> float | None:
-    if config["sizes_mm"][spec.width_key] != config["squint"]["width_mm"]:
-        return None
-    return config["type"]["sizes_pt"]["takeaway"]
+def rgb_image(fig, dpi: int) -> np.ndarray:
+    buffer = io.BytesIO()
+    fig.savefig(buffer, format="png", dpi=dpi)
+    buffer.seek(0)
+    with Image.open(buffer) as image:
+        return np.asarray(image.convert("RGB"))
+
+
+def write_tiff(fig, path: Path, config: dict) -> None:
+    build = config["build"]
+    pixels = rgb_image(fig, build["tiff_dpi"])
+    Image.fromarray(pixels).save(
+        path, compression=build["tiff_compression"], dpi=(build["tiff_dpi"], build["tiff_dpi"])
+    )
+
+
+def figure_paths(name: str, out_dir: Path, config: dict) -> dict[str, Path]:
+    build = config["build"]
+    paths = {kind: out_dir / f"{name}.{kind}" for kind in build["vector_formats"]}
+    paths["png"] = out_dir / f"{name}.{build['raster_format']}"
+    paths["tiff"] = out_dir / f"{name}.tiff"
+    paths["source"] = out_dir / f"{name}.csv"
+    paths["legend"] = out_dir / f"{name}{build['legend_suffix']}"
+    return paths
 
 
 def write_figure(spec: FigureSpec, out_dir: Path, config: dict) -> dict:
-    checks.run_figure_checks(spec, config)
+    font = fonts.resolve(config)
+    passed = checks.run_figure_checks(spec, font, config)
     build = config["build"]
-    paths = {
-        "vector": out_dir / f"{spec.name}.{build['vector_format']}",
-        "raster": out_dir / f"{spec.name}.{build['raster_format']}",
-        "source": out_dir / f"{spec.name}.csv",
-        "caption": out_dir / f"{spec.name}{CAPTION_SUFFIX}",
-    }
-    spec.figure.savefig(paths["vector"], format=build["vector_format"])
-    spec.figure.savefig(paths["raster"], format=build["raster_format"], dpi=build["raster_dpi"])
+    paths = figure_paths(spec.name, out_dir, config)
+    for kind in build["vector_formats"]:
+        spec.figure.savefig(paths[kind], format=kind, dpi=build["vector_raster_dpi"])
+    spec.figure.savefig(paths["png"], format=build["raster_format"], dpi=build["raster_dpi"])
+    write_tiff(spec.figure, paths["tiff"], config)
+    checks.check_written_fonts(paths["pdf"], paths["eps"], font)
     spec.source.to_csv(paths["source"], index=False)
-    paths["caption"].write_text(spec.caption + "\n", encoding="utf-8")
+    paths["legend"].write_text(spec.legend + "\n", encoding="utf-8")
+    width_mm, height_mm = style.figure_mm(spec.figure)
     plt.close(spec.figure)
     return {
         "name": spec.name,
-        "width_mm": config["sizes_mm"][spec.width_key],
-        "height_mm": round(spec.figure.get_size_inches()[1] * style.MM_PER_INCH, 1),
-        "squint_message_pt": squint_message_pt(spec, config),
+        "width_mm": round(width_mm, 1),
+        "height_mm": round(height_mm, 1),
+        "legend_words": len(spec.legend.split()),
+        "checks_passed": [*passed, "fonts embedded in PDF and EPS"],
+        "notes": spec.notes,
         "files": sorted(path.name for path in paths.values()),
     }
 
