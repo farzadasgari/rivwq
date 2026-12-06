@@ -123,9 +123,23 @@ class GuardedInputs:
             self.lists[name] = parse_checksum_list(content)
         return self.lists[name]
 
+    def checked_manifest(self, name: str) -> None:
+        source = self.source(name)
+        if "manifest" not in source or name in self.lists:
+            return
+        path = self.folder(name) / source["manifest"]
+        assert_read_allowed(path, self.config["refused_reads"], self.repo_root)
+        content = read_bytes(path)
+        check_digest(f"{name}/{source['manifest']}", content, source["manifest_sha256"])
+        entries = parse_checksum_list(content)
+        if entries != source["files_sha256"]:
+            raise InputHashError(f"the manifest of {name} differs from the configured hashes")
+        self.lists[name] = entries
+
     def verified_bytes(self, name: str, file_name: str) -> bytes:
         path = self.folder(name) / file_name
         assert_read_allowed(path, self.config["refused_reads"], self.repo_root)
+        self.checked_manifest(name)
         expected = self.expected_hash(name, file_name)
         content = read_bytes(path)
         check_digest(f"{name}/{file_name}", content, expected)
