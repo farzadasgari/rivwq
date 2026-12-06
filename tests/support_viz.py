@@ -1,4 +1,5 @@
 import copy
+import json
 import math
 from pathlib import Path
 
@@ -152,24 +153,60 @@ def headline_tables() -> dict:
     }
 
 
+def ladder_skill_row(target, learner, scheme, model, reference, **values) -> dict:
+    return {
+        "target": target,
+        "learner": learner,
+        "scheme": scheme,
+        "split_seed": float("nan"),
+        "role": "main",
+        "model": model,
+        "reference": reference,
+        **values,
+    }
+
+
+def spread_row(target, learner, model, reference, statistic, summary, value) -> dict:
+    return {
+        "target": target,
+        "learner": learner,
+        "scheme": "random_5_fold",
+        "model": model,
+        "reference": reference,
+        "role": "main",
+        "statistic": statistic,
+        "split_seed_summary": summary,
+        "value": value,
+    }
+
+
+SKILL_AGAINST_S = {
+    ("headline", "R"): 0.07,
+    ("headline", "Full"): 0.7,
+    ("rung", "R"): 0.1,
+    ("rung", "Full"): 0.71,
+    ("leave_year_out", "R"): 0.24,
+    ("leave_year_out", "Full"): 0.8,
+}
+
+
 def ladder_tables() -> dict:
     skill, groups, spread = [], [], []
     for target in TARGETS:
         for learner in LEARNERS:
             delta = base_delta(target, learner)
-            for scheme, shift in [("rung", 0.02), ("leave_year_out", -0.03)]:
+            for scheme, shift in [("headline", 0.0), ("rung", 0.02), ("leave_year_out", -0.03)]:
                 skill.append(
-                    {
-                        "target": target,
-                        "learner": learner,
-                        "scheme": scheme,
-                        "split_seed": float("nan"),
-                        "role": "main",
-                        "model": "Full",
-                        "reference": "R",
-                        "mean_delta": delta + shift,
-                        "gain": gain(delta + shift),
-                    }
+                    ladder_skill_row(
+                        target,
+                        learner,
+                        scheme,
+                        "Full",
+                        "R",
+                        mean_delta=delta + shift,
+                        gain=gain(delta + shift),
+                        macro_skill=0.5,
+                    )
                 )
                 groups += group_rows(
                     target,
@@ -181,24 +218,63 @@ def ladder_tables() -> dict:
                     role="main",
                     split_seed=float("nan"),
                 )
+            for (scheme, model), value in SKILL_AGAINST_S.items():
+                skill.append(
+                    ladder_skill_row(
+                        target,
+                        learner,
+                        scheme,
+                        model,
+                        "S",
+                        mean_delta=-0.5,
+                        gain=gain(-0.5),
+                        macro_skill=value,
+                    )
+                )
             for statistic, summary, value in [
                 ("mean_delta", "mean", delta - 0.1),
                 ("mean_delta", "min", delta - 0.2),
                 ("mean_delta", "max", delta),
                 ("gain", "mean", gain(delta - 0.1)),
             ]:
+                spread.append(spread_row(target, learner, "Full", "R", statistic, summary, value))
+            for seed in range(5):
                 spread.append(
-                    {
-                        "target": target,
-                        "learner": learner,
-                        "scheme": "random_5_fold",
-                        "model": "Full",
-                        "reference": "R",
-                        "role": "main",
-                        "statistic": statistic,
-                        "split_seed_summary": summary,
-                        "value": value,
-                    }
+                    spread_row(
+                        target,
+                        learner,
+                        "Full",
+                        "R",
+                        "mean_delta",
+                        f"split_seed_{seed}",
+                        delta - 0.2 + 0.05 * seed,
+                    )
+                )
+            for model, value in [("R", 0.3), ("Full", 0.82)]:
+                spread.append(spread_row(target, learner, model, "S", "macro_skill", "mean", value))
+                for seed in range(5):
+                    spread.append(
+                        spread_row(
+                            target,
+                            learner,
+                            model,
+                            "S",
+                            "macro_skill",
+                            f"split_seed_{seed}",
+                            value + 0.002 * seed,
+                        )
+                    )
+            for seed in range(5):
+                spread.append(
+                    spread_row(
+                        target,
+                        learner,
+                        "Full",
+                        "R",
+                        "gain",
+                        f"split_seed_{seed}",
+                        gain(delta - 0.1 + 0.005 * (seed - 2)),
+                    )
                 )
     return {
         "skill_summary.csv": pd.DataFrame(skill),
@@ -347,7 +423,7 @@ def e2_tables() -> dict:
     }
 
 
-def e3_tables() -> dict:
+def e3_tables(undefined: bool = False) -> dict:
     events, scores, summary = [], [], []
     for index, group in enumerate(GROUPS["turbidity"]):
         events.append(
@@ -366,6 +442,7 @@ def e3_tables() -> dict:
     for learner in LEARNERS:
         for index, group in enumerate(evaluable):
             for model, hit, far in (("Full", 0.8, 0.1 + 0.3 * (index == 2)), ("R", 0.3, 0.3)):
+                missing = undefined and model == "R" and index == 0
                 scores.append(
                     {
                         "target": "turbidity",
@@ -374,13 +451,16 @@ def e3_tables() -> dict:
                         "model": model,
                         "cv_group": group,
                         "hit_rate": hit,
-                        "false_alarm_ratio": far,
-                        "false_alarm_ratio_not_defined_seeds": 0,
+                        "hit_rate_seeds_averaged": 5,
+                        "hit_rate_not_defined_seeds": 0,
+                        "false_alarm_ratio": float("nan") if missing else far,
+                        "false_alarm_ratio_seeds_averaged": 0 if missing else 5,
+                        "false_alarm_ratio_not_defined_seeds": 5 if missing else 0,
                     }
                 )
         for metric, first, second, higher, used in (
             ("hit_rate", 0.8, 0.3, 3, 3),
-            ("false_alarm_ratio", 0.2, 0.3, 1, 3),
+            ("false_alarm_ratio", 0.2, 0.3, 1, 2 if undefined else 3),
             ("auc", 0.9, 0.7, 3, 3),
         ):
             summary.append(
@@ -389,6 +469,8 @@ def e3_tables() -> dict:
                     "threshold": 50,
                     "learner": learner,
                     "comparison": "Full_vs_R",
+                    "first": "Full",
+                    "second": "R",
                     "metric": metric,
                     "evaluable_groups": 3,
                     "groups_used": used,
@@ -406,13 +488,21 @@ def e3_tables() -> dict:
     }
 
 
+def interval_coverage(level: float, feature_set: str, index: int) -> float:
+    return level - 0.02 - 0.03 * index * (feature_set == "Full")
+
+
+def interval_width(feature_set: str, index: int) -> float:
+    return (2.0 if feature_set == "R" else 0.9) + 0.1 * index
+
+
 def e4_tables() -> dict:
     coverage, width, summary = [], [], []
     for target in TARGETS:
         for learner in LEARNERS:
             for level in (0.8, 0.9):
                 for feature_set in ("R", "Full"):
-                    for group in GROUPS[target]:
+                    for index, group in enumerate(GROUPS[target]):
                         coverage.append(
                             {
                                 "target": target,
@@ -422,7 +512,8 @@ def e4_tables() -> dict:
                                 "level": level,
                                 "method": "binned",
                                 "test_rows": 100,
-                                "coverage": level - 0.02,
+                                "coverage": interval_coverage(level, feature_set, index),
+                                "mean_width": interval_width(feature_set, index),
                             }
                         )
                     summary.append(
@@ -433,9 +524,10 @@ def e4_tables() -> dict:
                             "level": level,
                             "method": "binned",
                             "pooled_coverage": level + 0.01,
+                            "pooled_mean_width": interval_width(feature_set, 1),
                         }
                     )
-                for group in [*GROUPS[target], "pooled"]:
+                for index, group in enumerate([*GROUPS[target], "pooled"]):
                     width.append(
                         {
                             "target": target,
@@ -443,6 +535,8 @@ def e4_tables() -> dict:
                             "level": level,
                             "method": "binned",
                             "cv_group": group,
+                            "mean_width_R": interval_width("R", index),
+                            "mean_width_Full": interval_width("Full", index),
                             "width_ratio_Full_over_R": 0.45,
                         }
                     )
@@ -461,7 +555,7 @@ def all_tables(**options) -> dict:
         "sensitivity": sensitivity_tables(),
         "e1": e1_tables(options.get("best_second", "F4")),
         "e2": e2_tables(),
-        "e3": e3_tables(),
+        "e3": e3_tables(options.get("undefined", False)),
         "e4": e4_tables(),
     }
 
@@ -488,13 +582,101 @@ def write_world(root: Path, **options) -> tuple[dict, dict]:
         else:
             entry["files_sha256"] = hashes
         config["inputs"][source] = entry
-    config["m9"]["rule_files"] = {
-        "extension": str(REAL_ROOT / "config" / "extension.yaml"),
-        "validation": str(REAL_ROOT / "config" / "validation.yaml"),
-    }
-    config["m7"]["regime_level_file"] = str(REAL_ROOT / "config" / "validation.yaml")
     return config, tables
 
 
 def guard(root: Path, config: dict) -> inputs.GuardedInputs:
     return inputs.GuardedInputs(config, root)
+
+
+SCALES = {"turbidity": "log10", "dissolved_oxygen": "raw"}
+PREDICTION_ROWS = 6
+
+
+def observed_series() -> pd.Series:
+    values = {}
+    for target_index, target in enumerate(TARGETS):
+        for group_index, _ in enumerate(GROUPS[target]):
+            for row in range(PREDICTION_ROWS):
+                key = 1000 * target_index + 100 * group_index + row
+                values[key] = 10.0 + row + group_index if target == "turbidity" else 6.0 + row
+    return pd.Series(values, dtype=float)
+
+
+def write_unit(folder: Path, frame: pd.DataFrame, test_rows: int) -> None:
+    folder.mkdir(parents=True)
+    frame.to_parquet(folder / "predictions.parquet", index=False)
+    (folder / "summary.json").write_text(
+        json.dumps({"test_rows": test_rows, "unit_id": folder.name}), encoding="utf-8"
+    )
+    hashes = {
+        name: inputs.sha256_bytes((folder / name).read_bytes())
+        for name in ("predictions.parquet", "summary.json")
+    }
+    (folder / "_done.json").write_text(json.dumps({"files": hashes}), encoding="utf-8")
+
+
+def prediction_frame(target: str, group_index: int, group: str, set_name: str) -> pd.DataFrame:
+    observed = observed_series()
+    rows = []
+    for row in range(PREDICTION_ROWS):
+        key = 1000 * TARGETS.index(target) + 100 * group_index + row
+        raw = observed[key]
+        scaled = math.log10(raw) if SCALES[target] == "log10" else raw
+        shift = 0.05 if set_name == "Full" else 0.4
+        for seed in range(5):
+            rows.append(
+                {
+                    "row_index": key,
+                    "site_no": f"0{group_index}{TARGETS.index(target)}",
+                    "utc_date": "2020-06-01",
+                    "system_index": "scene",
+                    "target": target,
+                    "cv_group": group,
+                    "fold": group,
+                    "seed": seed,
+                    "prediction": scaled + shift + 0.01 * seed,
+                    "target_scale": SCALES[target],
+                }
+            )
+    return pd.DataFrame(rows)
+
+
+def write_prediction_world(root: Path, config: dict) -> dict:
+    run_dir = "runs/models_v1"
+    for target in TARGETS:
+        for group_index, group in enumerate(GROUPS[target]):
+            for set_name in ("R", "Full"):
+                unit = f"refit__{target}__random_forest__{set_name}__headline__{group}"
+                write_unit(
+                    root / run_dir / "units" / unit,
+                    prediction_frame(target, group_index, group, set_name),
+                    PREDICTION_ROWS,
+                )
+    table = root / "tables" / "matched_overpass_2018_2024.parquet"
+    table.parent.mkdir(parents=True)
+    table.write_bytes(b"synthetic modelling table")
+    digest = inputs.sha256_bytes(table.read_bytes())
+    (root / "config").mkdir(exist_ok=True)
+    (root / "config" / "gate_table_audit.yaml").write_text(
+        f"table_path: tables/{table.name}\nexpected_sha256_prefix: '{digest[:8]}'\n",
+        encoding="utf-8",
+    )
+    provenance = root / "frozen" / "headline" / "provenance.json"
+    provenance.write_text(
+        json.dumps({"inputs_sha256": {f"/somewhere/{table.name}": digest}}), encoding="utf-8"
+    )
+    config["inputs"]["headline"]["files_sha256"]["provenance.json"] = inputs.sha256_bytes(
+        provenance.read_bytes()
+    )
+    config["predictions"] = {
+        **config["predictions"],
+        "run_dir": run_dir,
+        "allowed_folder": f"{run_dir}/units/",
+        "modelling_table": {**config["predictions"]["modelling_table"], "sha256": digest},
+    }
+    return config
+
+
+def settings_load() -> dict:
+    return copy.deepcopy(settings.load())
