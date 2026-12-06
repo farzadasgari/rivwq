@@ -54,12 +54,28 @@ def fill(template: str, values: dict, config: dict) -> str:
     return text
 
 
+MINUS = "\u2212"
+
+
+def signed(shown: str) -> str:
+    if shown.startswith("-"):
+        return MINUS + shown[1:]
+    return shown
+
+
 def number(value: float, kind: str, config: dict) -> str:
     digits = config["digits"][kind]
-    text = f"{float(value):.{digits}f}"
-    if float(text) == 0:
-        text = text.lstrip("-")
-    return text
+    shown = f"{float(value):.{digits}f}"
+    if float(shown) == 0:
+        shown = shown.lstrip("-")
+    return signed(shown)
+
+
+def tick(value: float) -> str:
+    shown = f"{float(value):g}"
+    if float(shown) == 0:
+        shown = shown.lstrip("-")
+    return signed(shown)
 
 
 def count(value: int, config: dict) -> str:
@@ -94,6 +110,14 @@ def caption(sentences: list[str], sources, config: dict, extra_status: list[str]
         if line not in lines:
             lines.append(line)
     return " ".join([*sentences, status_sentence(lines)])
+
+
+def figure_status(figure_key: str, config: dict) -> list[str]:
+    return [config["status_texts"][key] for key in config["legend_status"][figure_key]]
+
+
+def legend(title: str, sentences: list[str], figure_key: str, config: dict) -> str:
+    return " ".join([title, *sentences, *figure_status(figure_key, config)])
 
 
 def assert_status_present(caption_text: str, sources, config: dict) -> None:

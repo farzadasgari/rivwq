@@ -18,3 +18,9 @@ def pointer_value(path: Path, pointer: str):
     for part in pointer.split("."):
         value = value[part]
     return value
+
+
+def rule_values(config: dict) -> dict[str, str]:
+    spec = config["rule_values"]
+    path = REPO_ROOT / spec["file"]
+    return {name: str(pointer_value(path, pointer)) for name, pointer in spec["pointers"].items()}
