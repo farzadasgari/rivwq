@@ -1,12 +1,21 @@
 build:
-  build_id: figures_v1
-  out_dir: results/figures/figures_v1/figures
-  tables_out_dir: results/figures/figures_v1/tables
-  raster_dpi: 300
-  vector_format: pdf
+  build_id: figures_v6
+  out_dir: results/figures/figures_v6/figures
+  tables_out_dir: results/figures/figures_v6/tables
   raster_format: png
+  raster_dpi: 300
+  tiff_dpi: 600
+  tiff_compression: tiff_lzw
+  vector_formats: [pdf, eps]
+  vector_raster_dpi: 600
+  legend_suffix: .legend.txt
   checksums: sha256sums.txt
   provenance: provenance.json
+  contact_sheets:
+    main: contact_sheet_main
+    supplement: contact_sheet_supplement
+  sheet_of:
+    m6: supplement
   allowed_out_roots:
     - results
   run_real_needed: true
@@ -15,58 +24,158 @@ build:
 sizes_mm:
   single: 88
   double: 180
-  max_height: 230
+  max_height: 200
   width_tolerance: 0.5
-squint:
-  width_mm: 88
 type:
-  family: DejaVu Sans
+  candidates: [Helvetica, Arial, Liberation Sans, Nimbus Sans, TeX Gyre Heros]
+  install_hint: sudo apt install fonts-liberation
+  size_pt: 10.5
+  panel_letter_weight: bold
   pdf_font_type: 42
-  sizes_pt:
-    panel_letter: 9
-    title: 8
-    axis_label: 7.5
-    tick_label: 7
-    direct_label: 7
-    takeaway: 8
-    cell_text: 7
-  minimum_pt: 7
+  embedded_font_type: CID TrueType
 lines_pt:
-  axis: 0.6
-  grid: 0.4
-  data: 1.0
-  reference: 0.8
-  interval: 1.0
+  minimum: 1.0
+  axis: 1.0
+  tick: 1.0
+  tick_length: 3.0
+  grid: 1.0
+  data: 1.5
+  reference: 1.0
+  interval: 1.5
+  emphasis: 2.0
+  map: 1.0
 markers_pt:
-  summary: 5.0
-  group_point: 3.0
-  edge: 0.5
+  summary: 6.5
+  group_point: 4.0
+  group_point_b: 5.0
+  pooled_outlined: 11.0
+  pooled_ring: 1.5
+  seed_tick: 7.0
+  seed_tick_tall: 11.0
+  edge: 1.0
+layout_mm:
+  text_gap: 1.2
+  key_gap: 4.0
+  key_line: 6.0
+  panel_letter_offset: [6.0, 1.0]
+  overlap_tolerance_pt: 0.25
+  mark_tolerance_pt: 0.5
+  leader_gap_pt: 1.5
+  bounds_tolerance_pt: 0.5
+  label_search_budget: 2000
+  label_gap_mm: 1.5
+  leader_max_mm: 20.0
+  leader_min_mm: 2.0
+  label_clear_mm: 1.5
+  inset_clear_mm: 1.5
+legend:
+  max_words: 350
+callouts:
+  max_per_figure: 3
+  max_words: 8
+abbreviations:
+  short_forms:
+    R: {legend: ["\\bR, the ", "\\bbaseline R\\b"]}
+    Full: {legend: ["\\bFull, R plus ", "\\bFull adds\\b"]}
+    S: {legend: ["\\bS, "]}
+    H: {legend: ["\\bH, "]}
+    T: {legend: ["\\bT, ", "temperature \\(T\\)"]}
+    O: {legend: ["\\bO, "]}
+    MSE: {legend: ["mean squared errors? \\(MSE\\)"]}
+    FNU: {legend: ["formazin nephelometric units \\(FNU\\)"]}
+    δ: {legend: ["δ, the natural logarithm of the ratio"]}
+    NDTI: {legend: ["normalized difference turbidity index \\(NDTI\\)"]}
+    USGS: {legend: ["U\\.S\\. Geological Survey \\(USGS\\)"]}
+    middle rung: {match: "(?i)\\bmiddle\\s+rung\\b", legend: ["\\b[Tt]he middle rung keeps\\b"]}
+    n.d.: {match: "(?<![A-Za-z])n\\.d\\.", legend: ["n\\.d\\. \\(not defined\\)"]}
+    RF: {figures: [m7], legend: ["random forest \\(RF\\)"]}
+    GB: {figures: [m7], legend: ["gradient boosting \\(GB\\)"]}
+  band_pattern: "^B(?:[2-9]|1[0-2]|8A)$"
+  units: [FNU]
+  min_capital_letters: 2
+  forbidden_terms: ["\\bDO\\b", "\\bL2A\\b", "fChl", "\\bNIR\\b"]
+  drawn_forbidden: ["\\bF[1-4]\\b", "(?i)\\bbetter\\b"]
+classed_ratio:
+  edges: [0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.25]
+  blue_classes: 6
+  blue_lightest_lstar: 88.0
+  crimson_mirrors: [5, 4]
+  min_adjacent_delta_e: 8.0
+  min_adjacent_gray_lstar: 5.0
+  white_text_classes: [0, 1]
+  min_text_contrast: 4.5
+  bar_height_mm: 3.2
+arrows:
+  head: 9.0
+  width_pt: 1.5
+  shrink_pt: 4.0
+  colour: "#3d3d3a"
+  quiet_colour: "#a8a7a2"
 palette:
   surface: "#ffffff"
   ink: "#1a1a1a"
-  ink_secondary: "#52514e"
-  grid: "#e6e5e1"
-  reference_line: "#52514e"
-  group_point_alpha: 0.75
+  ink_secondary: "#5c5b57"
+  grid: "#ebeae6"
+  separator: "#c9c8c3"
+  reference_line: "#5c5b57"
+  emphasis_outline: "#1a1a1a"
   not_included_marker: "|"
   sets:
-    Full: {colour: "#1c5cab", marker: o, line: solid}
-    R: {colour: "#a3a29d", marker: s, line: solid}
-    F: {colour: "#eb6834", marker: D, line: solid}
-    R_D: {colour: "#1baf7a", marker: "^", line: dashdot}
-    rating_A: {colour: "#3d3d3a", marker: x, line: dashed}
-    floor: {colour: "#d6d5d0", marker: v, line: dotted}
+    Full: {colour: "#1c5cab", tint: "#a9bfe0", marker: o, line: solid}
+    R: {colour: "#9c9b96", tint: "#d6d5d1", marker: s, line: solid}
+    S: {colour: "#55544f", tint: "#bdbcb7", marker: "<", line: dashdot}
+    S_H: {colour: "#7f7e79", tint: "#cfcec9", marker: ">", line: dotted}
+    O: {colour: "#7d5ba6", tint: "#cbbde0", marker: P, line: dashed}
+    O_S: {colour: "#b39ad1", tint: "#e2d8ee", marker: X, line: dashed}
+    F: {colour: "#e0692a", tint: "#f3c3a6", marker: D, line: solid}
+    R_D: {colour: "#169c86", tint: "#a6dbd1", marker: "^", line: dashdot}
+    rating_A: {colour: "#3d3d3a", tint: "#b8b7b2", marker: x, line: dashed}
+    floor: {colour: "#d3d2cd", tint: "#ebeae6", marker: v, line: dotted}
   learners:
     random_forest: {fill: filled}
     hist_gradient_boosting: {fill: open}
-  skill:
-    low: "#c0392b"
-    mid: "#f0efec"
-    high: "#1c5cab"
-    clip_low: -1.0
-    clip_high: 1.0
-    centre: 0.0
   close_grayscale_lstar: 15
+colormaps:
+  diverging:
+    steps_per_side: 128
+    low_stops_lab: [[38.0, 11.7, -50.7], [67.0, 6.6, -37.4]]
+    centre_lab: [100.0, 0.0, 0.0]
+    high_stops_lab: [[67.0, 35.2, 14.2], [38.0, 49.5, 16.1]]
+  sequential:
+    steps: 256
+    stops_lab: [[91.0, 0.0, 9.0], [66.0, 16.0, -6.0], [42.0, 30.0, -24.0], [18.0, 14.0, -18.0]]
+  ratio_limit_step_ln: 0.25
+  skill_clip: [-1.0, 1.0]
+  dark_text_below_lstar: 55
+cvd:
+  severity: 1.0
+  source: Machado, Oliveira and Fernandes 2009, severity 1.0, applied to linear sRGB
+  matrices:
+    deuteranopia:
+      - [0.367322, 0.860646, -0.227968]
+      - [0.280085, 0.672501, 0.047413]
+      - [-0.011820, 0.042940, 0.968881]
+    protanopia:
+      - [0.152286, 1.052583, -0.204868]
+      - [0.114503, 0.786281, 0.099216]
+      - [-0.003882, -0.048116, 1.051998]
+contact:
+  page_gap_mm: 10
+  image_dpi: 150
+  png_dpi: 72
+  title_mm: 6
+  legend_mm_per_character: 1.95
+  legend_fallback_family: DejaVu Sans
+  legend_line_mm: 4.2
+  versions: [original, grayscale, deuteranopia, protanopia]
+  notes:
+    - {sheet: main, figure: m2, after: m1_study_design}
+  note_width_mm: 180
+  version_titles:
+    original: Original
+    grayscale: Grayscale
+    deuteranopia: Deuteranopia (simulated)
+    protanopia: Protanopia (simulated)
 learners:
   primary: random_forest
   second: hist_gradient_boosting
@@ -77,6 +186,7 @@ display_names:
   targets:
     turbidity: turbidity
     dissolved_oxygen: dissolved oxygen
+    fchl: chlorophyll fluorescence
   learners:
     random_forest: random forest
     hist_gradient_boosting: gradient boosting
@@ -95,6 +205,20 @@ display_names:
     training_mean: training mean
     linear_harmonic_regression_on_S: seasonal harmonic regression
     rating_A: rating A
+  set_readable:
+    Full: Baseline + Sentinel-2 (Full)
+    R: In-situ baseline (R)
+    S: Seasonal set (S)
+    S_H: Seasonal + hydraulic (S + H)
+    O: Sentinel-2 only (O)
+    O_S: Sentinel-2 + seasonal (O + S)
+    R_D: In-situ baseline + site descriptors
+    F1: Red band (B4)
+    F2: Near-infrared band (B8A)
+    F3: Red/NIR switching blend
+    F4: NDTI calibration
+    training_mean: Floor, training mean
+    linear_harmonic_regression_on_S: Floor, seasonal regression
   set_long_names:
     Full: non-optical baseline plus Sentinel-2 features
     R: non-optical baseline (hydraulics, seasonality and water temperature)
@@ -111,7 +235,7 @@ display_names:
     broad: Broad
     colorado: Colorado
     connecticut: Connecticut
-    delaware+schuylkill: Delaware + Schuylkill
+    delaware+schuylkill: Delaware and Schuylkill
     fox: Fox
     james: James
     kansas: Kansas
@@ -121,12 +245,16 @@ display_names:
     potomac: Potomac
     saginaw: Saginaw
     taku: Taku
-    w_fk_san_jacinto: W. Fork San Jacinto
-    wabash+white: Wabash + White
+    w_fk_san_jacinto: West Fork San Jacinto
+    wabash+white: Wabash and White
   scenarios:
     a: all data, provisional values labelled
     b: approved values only
     c: without the four mostly provisional stations
+  scenario_short:
+    a: all data
+    b: approved values only
+    c: without four mostly provisional stations
   ablations:
     Full_without_visible: without visible bands
     Full_without_red_edge: without red-edge bands
@@ -137,18 +265,18 @@ display_names:
 always_drawn_groups: [taku, saginaw]
 group_order_rule: river groups in alphabetical order of their display names
 units:
-  turbidity: {model_scale: log10 FNU, raw: FNU}
-  dissolved_oxygen: {model_scale: mg/L, raw: mg/L}
+  turbidity: {model_scale: log10 FNU, raw: FNU, label: FNU}
+  dissolved_oxygen: {model_scale: mg L⁻¹, raw: mg L⁻¹, label: "$\\mathregular{mg\\ L^{-1}}$"}
 digits:
   ratio: 2
-  gain: 2
-  skill: 2
-  delta: 2
-  coverage: 2
+  gain: 3
+  skill: 3
+  delta: 3
+  coverage: 3
   width_ratio: 2
-  hit_rate: 2
-  false_alarm_ratio: 2
-  auc: 2
+  hit_rate: 3
+  false_alarm_ratio: 3
+  auc: 3
   log_error: 3
   bias: 3
   p_value: 3
@@ -157,6 +285,11 @@ digits:
   descriptor: 2
   fnu: 2
   share: 2
+  band: 2
+  heat_cell: 2
+  spearman: 2
+  width: 2
+  pooled_delta: 3
   counts: 0
   thousands_separator: ","
 status_lines:
@@ -169,9 +302,41 @@ status_lines:
   extension: extension analysis, rules written after the headline, ladder, sensitivity and out-of-time results were read
   extension_oot: out-of-time descriptive, exploratory
   design: design figure, dates from the repository, no result values
+status_texts:
+  main_oot: "Out-of-time rows: same stations, 2025–2026; descriptive."
+  main_extension: "Extension analysis; descriptive."
+  supplement_extension: "Status: extension analysis, rules written after the headline, ladder, sensitivity and out-of-time results were read."
+  supplement_extension_oot: "Status: extension analysis, rules written after the headline, ladder, sensitivity and out-of-time results were read; out-of-time descriptive, exploratory."
+  supplement_oot: "Status: scoring rule written after the headline and ladder results were read; run procedure frozen after the sensitivity results were read; the test was run once."
+  supplement_oot_descriptive: "Status: scoring rule written after the headline and ladder results were read; run procedure frozen after the sensitivity results were read; descriptive; the test was run once."
+  supplement_rating: "Status: rating baseline, added after the headline and ladder results were known, before the out-of-time run; scoring rule written after the headline and ladder results were read; run procedure frozen after the sensitivity results were read; descriptive; the test was run once."
+  supplement_sensitivity: "Status: sensitivity, scoring rule written after the headline and ladder results were read."
+  supplement_ladder: "Status: scoring rules written after the headline results were read; descriptive, not a test."
+legend_status:
+  m1: []
+  m3: [main_oot]
+  m4: []
+  m5: []
+  m6: [supplement_oot_descriptive]
+  m7: [main_oot]
+  m8: [main_extension]
+  m9: [main_extension]
+  s12: [supplement_extension]
+  s13: [supplement_oot]
+  s14: [supplement_oot_descriptive]
+  s15: [supplement_rating]
+  s16: [supplement_sensitivity]
+  s17: [supplement_ladder]
+  s18: [supplement_extension]
+  s19: [supplement_extension_oot]
+  s20: [supplement_extension]
+  s21: [supplement_extension_oot]
 source_status:
   git_tags: [design]
+  sites: []
+  basemaps: []
   headline: [headline]
+  headline_predictions: [headline]
   ladder: [ladder, rung]
   sensitivity: [sensitivity]
   oot_scoring: [out_of_time, out_of_time_run_mode]
@@ -179,6 +344,9 @@ source_status:
   e2: [extension]
   e3: [extension]
   e4: [extension]
+  e3_oot: [extension, extension_oot]
+  e4_oot: [extension, extension_oot]
+  e5: [extension]
 text_rules:
   forbidden_patterns:
     - "Gate"
@@ -192,8 +360,9 @@ text_rules:
     - "(?i)clear gain"
     - "(?i)frozen-extension"
     - "-v\\d"
-    - "_"
-  placeholder_pattern: "\\{[A-Za-z0-9_]*\\}"
+    - "_(?!\\{)"
+  placeholder_pattern: "(?<![_^])\\{[A-Za-z0-9_]*\\}"
+  mathtext_markers: ["$", "\\mathregular", "\\ ", "^", "{", "}"]
 refused_reads:
   name_markers:
     - matched_overpass_sealed_2025_plus
@@ -214,6 +383,8 @@ inputs:
     files_sha256:
       comparisons.csv: 350c1bb66d6360589f9a8f9c2c2d6f6850fd09109c6387323104d2a75b3c4a5e
       fold_scores.csv: a69874ac7a93dd956e40b67f7ec3d94ea6d7700eeec01b07d9582c93820a0bcf
+      month_block_intervals.csv: 037375c448bcb3a848ea15cbe52cf73af23ff7bc409ccb277a3dd16b909cab9a
+      provenance.json: a64ff1a4f2a88c5544d3b9ee0fe7235af6f1ce7bf3308fc2477da8cfe39e4927
       raw_scale_turbidity.csv: ac73010ae2ca9b6747f9b08fdcf9156f08bcc43faabde67280fbb9e65a15b3d8
       seed_spread.csv: c83079063123af7a06d9986bed24202baf9e6d9f06301f5879ab595c67671e80
       skill_summary.csv: 8055a33517f9d5210d4275dea74359f1cddd5a3d8b4c8a83bf6b73921ea09a28
@@ -222,25 +393,39 @@ inputs:
     files_sha256:
       group_scores.csv: 88dcb990463e776e012507583b49e67dfc2cf1293759e6d4c137324485b94d72
       skill_summary.csv: 4c661d3e51389ac6ab4d1a8a2631078235cb42fdc4ff8e7820348f7a55bf8976
+      inflation.csv: 5d47af47f54e6648b6af6661d395880db68ba83d10f6bc2a46a9330463da57f0
       split_seed_spread.csv: 8a5932ff75ca7504074c91c4f8ede0cea205f44318c2719b9ccd3a79acffbb9d
   sensitivity:
     dir: data/interim/sensitivity_scoring/sensitivity_v1
     files_sha256:
       comparisons.csv: 778ad550bafbd14b9ffd6ccf30ffaa63bbc93bea4e73433b997c2a0eebf466a1
+      fchl_per_station.csv: 73fcb7dbc8fd258fab5f6674f61caf844e4f1a3f32c93e91ffcd9009252e251e
+      fchl_results.csv: d9f8403ec7fcf5c617b170db02034f25b0f7ec66563a506eadb7482155d39f8a
+      fchl_skill.csv: 6b798ac6811e6a59b54664f4f72c2b755a0c84fe76cbd80bda1ee86c6fb69516
       regime_deciles.csv: c6be5d96b294efbcd0fe9c17baa9e081d306a2f4b8d72e9d813ecb8d31533da8
       regimes.csv: 968265251caf327a0e71df7b7ebca9aab725753e008ffbadc4094690eacec4a7
   oot_scoring:
     dir: data/interim/out_of_time_scoring/oot_v1
     files_sha256:
+      counts.csv: 4ff47030532db2ea3fa3cabfb2d807a415edde42740a2b73f729e960bd014506
+      per_station.csv: 8db48a5ec0b8839c1be8ded01c0b0979343fadc8d65d9b9dcdff7d2290802df0
+      rating_comparisons.csv: 23465a0d76a86f0dc961d92be06a179f34ac143d30ba1d99347d95d21489b5bb
       floors.csv: ecec96c358e56de9b1102038bcac4f90e47ca236ffd99ac77da31ac107a9b84e
       group_scores.csv: d4eb4caf0b2e8eed4638cdbf50236bcd36a9c45f7f967be03bb87ec3d3a95850
       results.csv: 5d8c440996f43ded7cbe6211db17ae892c2a34ba47138159d7ec8f2374adbeb0
       skill.csv: 10aa28c67f9970b514cc5331005a340e47dc122e68a6c599f08cc393eae60617
+      spacecraft.csv: d6046ac12e89411332adacdf86d77cf27df9e681332b43c4afe4248bf8c95f95
   e1:
     dir: data/interim/extension/ext_v1/e1
     list: sha256sums.txt
     list_sha256: eeb4e6a539471ac077d6a552b37de2052d41f90db092d020659f9020c9aec7e6
-    files: [ext_e1_coefficients.csv, ext_e1_comparisons.csv, ext_e1_group_scores.csv]
+    files:
+      [
+        ext_e1_coefficients.csv,
+        ext_e1_comparisons.csv,
+        ext_e1_group_scores.csv,
+        ext_e1_leave_year_out_group_scores.csv,
+      ]
   e2:
     dir: data/interim/extension/ext_v1/e2
     list: sha256sums.txt
@@ -251,118 +436,278 @@ inputs:
     list: sha256sums.txt
     list_sha256: 9a694cd4c21c48167508d3e43334e5638268790723bd97c48795b0cd75afe092
     files: [ext_e3_events.csv, ext_e3_scores.csv, ext_e3_summary.csv]
+  e3_oot:
+    dir: data/interim/extension/ext_v1/e3_oot
+    list: sha256sums.txt
+    list_sha256: 8e7a48828e1abb93e33b0322c4b95f9c0ca673ece08224b2d03f93ef972ffcf9
+    files: [ext_e3_oot_events.csv, ext_e3_oot_scores.csv, ext_e3_oot_summary.csv]
+  e4_oot:
+    dir: data/interim/extension/ext_v1/e4_oot
+    list: sha256sums.txt
+    list_sha256: 5f52429bc27ae5f8ac81aa36db5852f896284bb2f9aa4c74554abdb5d353f473
+    files: [ext_e4_oot_coverage.csv, ext_e4_oot_summary.csv, ext_e4_oot_width.csv]
+  e5:
+    dir: data/interim/extension/ext_v1/e5
+    list: sha256sums.txt
+    list_sha256: 095621cf880c1a6dcf31aab01064f61142d771727b56c196147b5b25793afd26
+    files: [ext_e5_plot_data.csv, ext_e5_spearman.csv]
+  audit:
+    dir: ../rivwq_CC/02_data_audit
+    list: ../hash_lists/02_data_audit_sha256_20261202.txt
+    list_sha256: 6577d0692e167b0a3f9216094b39de88c11169d383429a8fa77c81da3931a255
+    files: [04d_gate_c_table.csv, 06e_op_unit_counts.csv]
   e4:
     dir: data/interim/extension/ext_v1/e4
     list: sha256sums.txt
     list_sha256: 355842c426e70eb2f801874308220c80ab09530f6b414bb8834993d365c62b82
     files: [ext_e4_coverage.csv, ext_e4_summary.csv, ext_e4_width.csv]
+  sites:
+    dir: config
+    files_sha256:
+      sites.yaml: 4b394bf2b79c4587ed4d58c78fb4471da6dec09dbe1e41007e208ceef10c7fba
+      rois/gauges.geojson: 64d3b77e0cfa5ab18cba51addd4050ed8c5ab66e08c9a981e12bb28fdc1a9d7f
+  naturalearth:
+    dir: data/external/naturalearth
+    files_sha256:
+      ne_10m_rivers_lake_centerlines/ne_10m_rivers_lake_centerlines.cpg: 3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824
+      ne_10m_rivers_lake_centerlines/ne_10m_rivers_lake_centerlines.dbf: 68079fde5fde6167d0c7c4f03e498164badcc3b687a93c436278ade83882b564
+      ne_10m_rivers_lake_centerlines/ne_10m_rivers_lake_centerlines.prj: a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4
+      ne_10m_rivers_lake_centerlines/ne_10m_rivers_lake_centerlines.shp: f9a1cf6d9f58c0a6f182a7f25771a03e0a48026253d4484aab782b2586354d78
+      ne_10m_rivers_lake_centerlines/ne_10m_rivers_lake_centerlines.shx: ab7b792de019d3a49ab1dd9960249c367cc94e43b8d5f577732892ec6107a3b2
+      ne_10m_rivers_north_america/ne_10m_rivers_north_america.cpg: 3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824
+      ne_10m_rivers_north_america/ne_10m_rivers_north_america.dbf: d2fad2b2ae1f145d96facb27b6f81289452ffc64acf027dc5fb263f3869f89be
+      ne_10m_rivers_north_america/ne_10m_rivers_north_america.prj: 98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb
+      ne_10m_rivers_north_america/ne_10m_rivers_north_america.shp: 212216b641b71acb982dec00d432eb98dc1e76f6fa6b71b9ce9864db8f150bcf
+      ne_10m_rivers_north_america/ne_10m_rivers_north_america.shx: 2318e94b7580e0e097d81bc2ac573810c395296f623eba83c691a44e983d7321
+      ne_50m_admin_0_countries/ne_50m_admin_0_countries.cpg: 3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824
+      ne_50m_admin_0_countries/ne_50m_admin_0_countries.dbf: 4ec70fc63842df719ee1f9f7bb0469b528b1eab8099c44aea6c7339a10cacc4b
+      ne_50m_admin_0_countries/ne_50m_admin_0_countries.prj: 98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb
+      ne_50m_admin_0_countries/ne_50m_admin_0_countries.shp: 94799b91827fb9f32c0c517d60281572abcf5e4647d19b7f52217071cc4fd30d
+      ne_50m_admin_0_countries/ne_50m_admin_0_countries.shx: 1813a4b55c3e9db05b7f5f77adbfe7b8f8ad5bce870dab0f4e5ec937f0e5a791
+      ne_50m_admin_1_states_provinces_lakes/ne_50m_admin_1_states_provinces_lakes.cpg: 3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824
+      ne_50m_admin_1_states_provinces_lakes/ne_50m_admin_1_states_provinces_lakes.dbf: 1e0fc3231509e2506f26d622dbbadc0f36d0ccbf97862941ac9e98cb9c604223
+      ne_50m_admin_1_states_provinces_lakes/ne_50m_admin_1_states_provinces_lakes.prj: 98aaf3d1c0ecadf1a424a4536de261c3daf4e373697cb86c40c43b989daf52eb
+      ne_50m_admin_1_states_provinces_lakes/ne_50m_admin_1_states_provinces_lakes.shp: 3a0db12f682e55b8dfe130f67c43f75773d02e75baedc063e64a738cae3286cb
+      ne_50m_admin_1_states_provinces_lakes/ne_50m_admin_1_states_provinces_lakes.shx: 35c9ab50fc8da22e1b113bf88d876c64bf26c728365a8f44873af0b925c5047d
+      ne_50m_lakes/ne_50m_lakes.cpg: 3ad3031f5503a4404af825262ee8232cc04d4ea6683d42c5dd0a2f2a27ac9824
+      ne_50m_lakes/ne_50m_lakes.dbf: 9c70f3ef0f7175f97ab4a8bc4d249449e95936b1eb75efb5db893c66c80dcdb7
+      ne_50m_lakes/ne_50m_lakes.prj: a02a27b1d1982c8516d83398e85a3c8b1aef1713c13ef4d84d7bde17430c07c4
+      ne_50m_lakes/ne_50m_lakes.shp: 0b94256e53f0a252dde49b9c57a7a1461454ac6e248c1fd02874d826dc469254
+      ne_50m_lakes/ne_50m_lakes.shx: 8f90881410c4c26d36a976d9663f24e37965a05d34e26f1bf1cb8d609855e7b0
+  wbd:
+    dir: data/external/wbd
+    files_sha256:
+      wbd_huc4_rivwq.geojson: 7d55fcea56553f5df46b6e69271879f310703a8ed9537fe1df058d5cedc0a22f
+predictions:
+  source: headline_predictions
+  run_dir: data/interim/validation_runner/runs/models_v1
+  runner_config: config/validation_runner.yaml
+  unit_pattern: "refit__{target}__{learner}__{set}__headline__{group}"
+  allowed_folder: data/interim/validation_runner/runs/models_v1/units/
+  file: predictions.parquet
+  refused_markers: [out_of_time, sealed, oot, "2025", "2026", rehearsal]
+  modelling_table:
+    path_file: config/gate_table_audit.yaml
+    path_pointer: table_path
+    prefix_pointer: expected_sha256_prefix
+    sha256: b77916c4634e56639d079cba694c2bf474978793bfbcaa6636993756e4b0bcfe
+    provenance_source: headline
+    provenance_file: provenance.json
 m2:
-  name: m2_design_and_freeze
-  width: double
-  height_mm: 120
-  message: "{n_freezes} dated freezes between {first_date} and {last_date}; {n_after} of them fix rules written after earlier results were read."
-  caption: "Panel a: analysis steps from the USGS and Sentinel-2 data to the validation. Panel b: dates on which the analysis plan, settings, code or rules were frozen in version-controlled files with dated tags; filled: {kind_before}; open: {kind_after}. Dates are from the repository; each freeze was made before the computation it governs."
-  events:
-    prereg-validation-v1: {text: validation plan frozen, kind: before}
-    prereg-validation-amend-v1: {text: first plan amendment frozen, kind: before}
-    prereg-validation-amend-v2: {text: second plan amendment frozen, kind: before}
-    prereg-models-v1: {text: model settings frozen, kind: before}
-    prereg-runner-v1: {text: model-fitting pipeline frozen, kind: before}
-    prereg-scoring-v1: {text: headline scoring frozen, kind: before}
-    prereg-rung-v1: {text: middle rung added, kind: after}
-    prereg-ladder-v1: {text: random and temporal split scoring frozen, kind: after}
-    prereg-sensitivity-v1: {text: sensitivity scoring frozen, kind: after}
-    prereg-oot-v1: {text: out-of-time run and scoring frozen, kind: after}
-    frozen-extension-v1: {text: extension rules frozen, kind: after}
-  kinds:
-    before: frozen before the results it governs were computed
-    after: rules written after earlier results were read
-  pipeline_boxes:
-    - USGS 15-minute data and quality control
-    - Sentinel-2 reach statistics
-    - one matched observation per station per overpass date
-    - feature sets R and Full
-    - leave-one-river-group-out validation
-    - later analyses
+  name: m2_workflow
+  contact_note: "Fig. M2: hand-made diagram, not built here"
+  legend: "Workflow of the study. (1) Continuous 15-minute records from U.S. Geological Survey (USGS) stations were screened by fixed rules from 111 candidates to 21 primary stations in 13 river groups and quality-controlled at the standard level; Sentinel-2 Level-2A surface reflectance was summarized over the connected water within 5 km of each gauge after cloud masking. (2) Each scene was matched to the nearest in-situ reading within half the sensor's sampling interval, keeping one observation per station, UTC date and target. The non-optical baseline R combines seasonality (S, two annual harmonics), hydraulics (H, specific discharge and its 24 h change) and water temperature (T); Full adds the Sentinel-2 predictors (O, ten band medians and five indices). (3) Random forest and gradient boosting were tuned inside each training fold and scored by leave-one-river-group-out cross-validation on 2018–2024 data; an out-of-time test at the same stations used 2025–2026 data and was run once. In each held-out group, Full was compared with R by δ, the natural logarithm of the ratio of their mean squared errors (MSE), by the gain and by the macro skill. The middle rung keeps the river-group folds but uses hyperparameters tuned on all 2018–2024 data."
+rule_values:
+  file: config/validation.yaml
+  pointers:
+    min_rows: metrics.min_rows_for_macro_average
+    train_start: scope.training_first_year
+    train_end: scope.training_last_year
+    oot_start: scope.sealed_first_year
+    bootstrap_level: bootstrap.confidence_level
 m3:
-  name: m3_headline_across_designs
+  name: m3_added_value_across_designs
   width: double
-  height_mm: 112
+  height_mm: 188
+  gain_header: Gain
+  axis_ratio: "MSE ratio, Full / R"
+  strips:
+    tick_step: 0.1
+    pad: 0.025
+    learner_offset: 0.12
+    titles:
+      x_macro_skill_r_against_s: Macro skill of R against S
+      y_gain_full_over_r: Gain of Full over R
+    tick_labels:
+      headline: "River\ngroups"
+      rung: "Middle\nrung"
+      leave_year_out: "Year"
+      random_5_fold: "Random\n5-fold"
+  callouts:
+    skill:
+      text: "{from} → {to}\nunder random 5-fold"
+      at: [0.03, 0.96]
+      ha: left
+      va: top
+    band:
+      text: "Gain changes by\n{phrase} {band}"
+      design: leave_year_out
+      at:
+        turbidity: [0.5, 0.97]
+        dissolved_oxygen: [0.5, 0.97]
+      ha: center
+      va: top
+  block_headers:
+    in_sample: "Cross-validation, {train_start}–{train_end}"
+    out_of_time: "Same stations, 2025–2026"
   row_labels:
-    headline: leave-one-river-group-out
-    rung: "leave-one-river-group-out, hyperparameters\ntuned once on all 2018 to 2024 data,\nincluding the held-out group"
-    leave_year_out: leave-one-year-out
-    random_5_fold: random 5-fold
-    gap: later years at the same stations
-    out_of_time: "out-of-time: {scenario}"
-  messages:
-    headline_lower: "Under leave-one-river-group-out, Full has a lower MSE than R: ratio {ratio_t} for turbidity (gain {gain_t}) and {ratio_d} for dissolved oxygen (gain {gain_d}), {learner}."
-    headline_plain: "Under leave-one-river-group-out, the MSE ratio of Full to R is {ratio_t} for turbidity (gain {gain_t}) and {ratio_d} for dissolved oxygen (gain {gain_d}), {learner}."
-    oot_same: "Same direction in the out-of-time years: the ratio is on the same side of 1 in all {n_rows} scenario and target rows ({learner})."
-    oot_differs: "In the out-of-time years the ratio is on the other side of 1 from the headline in {k_rows} of {n_rows} scenario and target rows ({learner})."
-  caption: "MSE ratio of Full to R (log scale; below 1 means Full is better) by validation design, {target_t} (a) and {target_d} (b). Small points: river groups ({n_groups_t} {target_t}, {n_groups_d} {target_d}); a tick mark is a group below the minimum rows and not in the mean. Large point: exp(mean ln ratio) over included groups; filled: random forest, open: gradient boosting. Lines: {ci_level}% interval where the design gives one (river-group bootstrap; out-of-time: month-block bootstrap within groups). Random 5-fold: the large point is the mean over five random splits, with no per-group points. Gain = 1 - exp(mean ln ratio), a relative MSE reduction, printed at the right. The middle rung uses hyperparameters tuned once on all 2018 to 2024 data, including the held-out group. Random and temporal splits share rivers between training and test and are shown only to compare designs; the out-of-time rows are later years at the same stations and test transfer in time, not to new rivers. No test between designs is made."
+    headline: Leave-one-river-group-out
+    rung: Middle rung
+    leave_year_out: Leave-one-year-out
+    random_5_fold: Random 5-fold
+    a: All data
+    b: Approved values only
+    c: "Without four mostly\nprovisional stations"
+  layout:
+    letter_x_mm: 1.0
+    letter_a_top_mm: 1.5
+    letter_b_top_mm: 89.0
+    learner_key_x_mm: 100.0
+    learner_key_top_mm: 1.5
+    column_title_top_mm: 8.0
+    strip_lefts_mm: [18.0, 106.0]
+    strip_tops_mm: [19.5, 50.5]
+    strip_width_mm: 66.0
+    strip_height_mm: 22.0
+    label_left_mm: 6.0
+    label_right_mm: 64.0
+    forest_top_mm: 99.0
+    forest_lefts_mm: [67.0, 126.0]
+    forest_width_mm: 40.0
+    ratio_label_top_mm: 180.0
+    row_mm:
+      header: 6.5
+      headline: 8.0
+      rung: 8.0
+      leave_year_out: 8.0
+      random_5_fold: 8.0
+      gap: 2.0
+      a_all_labelled: 8.0
+      b_approved_only: 8.0
+      c_without_four_sites: 10.0
+    learner_offset_mm: 1.8
+    group_spread_mm: 1.1
+  titles:
+    lower: "Under leave-one-river-group-out validation, Sentinel-2 lowered the mean squared error of R with a gain of {gain_t} for turbidity and {gain_d} for dissolved oxygen ({learner}), and random and temporal splits {skill_verb} but moved the gain by {band_phrase} {band} for either learner."
+    plain: "Under leave-one-river-group-out validation, the MSE ratio of Full to R was {ratio_t} for turbidity and {ratio_d} for dissolved oxygen ({learner}), and random and temporal splits {skill_verb} but moved the gain by {band_phrase} {band} for either learner."
+  skill_verbs:
+    inflate: raised the skill of R
+    other: changed the skill of R
+  band_phrases:
+    below: less than
+    equal: at most
+  oot_sentence: "In the out-of-time years at the same stations, Full had the lower error for both targets, both learners and all three scenarios, with every interval below 1."
+  legend: "R, the in-situ baseline (hydraulics, seasonality and water temperature); Full, R plus Sentinel-2; S, the seasonal set of two annual harmonics. a, Macro skill of R against S (top, grey; mean over river groups of 1 − the mean squared error (MSE) of R divided by that of S) and gain of Full over R (bottom, blue; 1 − exp(mean ln MSE ratio), the relative reduction in MSE) per validation design, in order of increasing leakage: River groups, leave-one-river-group-out cross-validation (the headline); Middle rung; Year, leave-one-year-out; Random 5-fold, the mean of the five split seeds (their range is smaller than the marker). All four strips share one y-span. Filled: random forest, open: gradient boosting; lines join the designs of one learner. b, MSE ratio of Full to R by design (log scale); values below 1 mean that Full has the lower error; large markers: exp(mean ln ratio) over river groups ({n_groups_t} turbidity, {n_groups_d} dissolved oxygen); small markers: river groups; short vertical ticks: river groups with fewer than {min_rows} held-out rows, drawn but not in the mean; lines: {ci_level}% interval (bootstrap over river groups; out-of-time: two-level month-block bootstrap); random 5-fold: tall ticks mark the five split seeds; gain at the right. The middle rung keeps the river-group folds but uses hyperparameters tuned once on all {train_start}–{train_end} data, including the held-out group. Random and temporal splits share rivers and dates between training and test; the out-of-time rows test transfer in time at the same stations. No test between designs is made."
 m7:
   name: m7_what_carries_the_gain
   width: double
-  height_mm: 216
+  height_mm: 172
   heatmap_sets: [S, S_H, O, O_S, Full, training_mean, linear_harmonic_regression_on_S]
+  title_set: O
+  title_set_phrase: the Sentinel-2 features alone (O)
   oot_scenario: a_all_labelled
+  heat_scale: [-4.0, 0.0, 1.0]
+  row_names:
+    S: S
+    S_H: S + H
+    O: O
+    O_S: O + S
+    Full: Full
+    training_mean: Training mean
+    linear_harmonic_regression_on_S: Seasonal regression
   design_labels:
-    headline: "leave-one-river-\ngroup-out"
-    out_of_time: "out-of-time,\nall data"
+    headline: Cross-validation
+    out_of_time: 2025–2026
+  learner_short:
+    random_forest: RF
+    hist_gradient_boosting: GB
+  bar_label: Macro skill against R
+  gain_area_colour: "#dbe5f3"
+  strip_interval_colour: "#d9d8d3"
   strip_target: dissolved_oxygen
+  strip_title: Dissolved oxygen
+  strip_axis: Gain over R
+  strip_labels:
+    Full_without_visible: Visible bands
+    Full_without_red_edge: Red-edge bands
+    Full_without_nir: Near-infrared bands
+    Full_without_swir: "Short-wave\ninfrared bands"
+    Full_without_indices: Spectral indices
+    Full_adjacency_check: Adjacency-prone bands
   ablations: [Full_without_visible, Full_without_red_edge, Full_without_nir, Full_without_swir, Full_without_indices, Full_adjacency_check]
   removals: [Full_without_visible, Full_without_red_edge, Full_without_nir, Full_without_swir, Full_without_indices]
+  removals_shown: [Full_without_visible, Full_without_red_edge, Full_without_nir, Full_without_swir, Full_without_indices, Full_adjacency_check]
+  row_header: Removed from Full
+  full_label: Full
+  full_lines: {random_forest: solid, hist_gradient_boosting: dashed}
   block_names:
     Full_without_visible: visible bands
     Full_without_red_edge: red-edge bands
     Full_without_nir: near-infrared bands
     Full_without_swir: short-wave infrared bands
     Full_without_indices: spectral indices
+  decile_title: Turbidity
+  decile_axis_x: "Decile of observed turbidity"
+  decile_axis_y: "MSE on the $\\mathregular{log_{10}}$ scale"
+  regime_tick: "≥ {threshold}\nFNU"
   regime_side: above
   regime_level_file: config/validation.yaml
   regime_level_pointer: bootstrap.confidence_level
-  messages:
-    heatmap: "Highest macro skill against R under leave-one-river-group-out: {set_t} for turbidity ({skill_t}) and {set_d} for dissolved oxygen ({skill_d}), {learner}."
-    strip_lowers: "Removing the {block} lowers the dissolved-oxygen gain from {gain_full} to {gain_block} ({learner})."
-    strip_none: "No single removed block lowers the dissolved-oxygen gain below {gain_full} ({learner})."
-    deciles: "Full has a lower log10-scale error than R in {k_deciles} of {n_deciles} turbidity deciles; at or above {threshold} FNU the error is {error_full} for Full and {error_r} for R ({learner})."
-  caption: "Panel a: macro skill against R (mean over river groups of 1 - MSE / MSE of R; not the gain used in other panels and figures) by feature set and floor, {learner}; colour clipped at -1 and 1, printed values are the file values. Panel b: gain over R (1 - exp(mean ln ratio), a relative MSE reduction) for dissolved oxygen, Full and Full with one block of features removed or the adjacency check; lines: {ci_level}% river-group bootstrap interval. Panel c: turbidity mean squared error and mean bias on the log10 scale by decile of the observed value, pooled over river groups, no interval by design; right: rows at or above {threshold} FNU ({rows_above} rows in {groups_above} river groups) with its {regime_level}% group bootstrap interval. Out-of-time column: later years at the same stations, all data with provisional values labelled."
-m8:
-  name: m8_beyond_classic_and_descriptors
-  width: double
-  height_mm: 140
-  forms: [F1, F2, F3, F4]
-  e2_comparisons: [R_D_vs_R, Full_vs_R_D]
-  context_label: "context: R against the classic forms"
-  messages:
-    strongest: "Against the strongest recalibrated classic form ({form}), Full has an MSE ratio of {ratio} for turbidity (gain {gain}, {learner})."
-    other_learner: "With {learner} the strongest form is {form}, with an MSE ratio of {ratio}."
-    descriptors: "R plus site descriptors against R: gain {gain_rd_t} for turbidity and {gain_rd_d} for dissolved oxygen; Full against R plus site descriptors: gain {gain_f_t} and {gain_f_d} ({learner})."
-  caption: "MSE ratio of the first set to the second set (log scale; below 1 means the first set is better) per river group under leave-one-river-group-out, {learner}. Panel a: turbidity, Full and R against classic forms that are recalibrated on the training groups of each fold, not the published algorithms: red single band, near-infrared single band, a red/NIR switching blend with Dogliotti 2015 weights, and the NDTI index of Lacaux 2007 with our own calibration. The strongest form is the one with the largest mean ln ratio of Full against it. Panel b: R plus site descriptors adds log10 drainage area, a regulation indicator and log10 river width in pixels to R. Small points: river groups ({n_groups_t} turbidity, {n_groups_d} dissolved oxygen); large point: exp(mean ln ratio); lines: {ci_level}% river-group bootstrap interval, descriptive. Gain = 1 - exp(mean ln ratio), a relative MSE reduction. Colour: the set in the numerator of the ratio."
-m9:
-  name_a: m9a_event_detection
-  name_b: m9b_interval_coverage
-  width: single
-  height_a_mm: 112
-  height_b_mm: 200
-  target_a: turbidity
-  threshold_a: 50
-  method_b: binned
-  levels_b: [0.8, 0.9]
-  rule_files:
-    extension: config/extension.yaml
-    validation: config/validation.yaml
-  min_rows_pointer: metrics.min_rows_for_macro_average
-  messages:
-    events: "At {threshold} FNU, Full has a higher hit rate than R in {k_hit} of {n_groups} river groups and a lower false-alarm ratio in {k_far} of {n_far} ({learner})."
-    coverage: "Pooled coverage at nominal {level}: Full {coverage_full_t} and R {coverage_r_t} for turbidity, Full {coverage_full_d} and R {coverage_r_d} for dissolved oxygen; pooled width ratio Full / R {width_t} and {width_d} ({learner})."
-  caption_a: "Event detection at {threshold} FNU under leave-one-river-group-out, {learner}, per river group with at least {min_rows} rows, {min_events} events and {min_non_events} non-events ({n_groups} groups; not evaluable: {not_evaluable}). Arrows run from R (grey square) to Full (blue circle). Hit rate = TP / (TP + FN), false-alarm ratio = FP / (TP + FP), each averaged over five seeds; macro mean over groups: hit rate {macro_hit_full} for Full and {macro_hit_r} for R, false-alarm ratio {macro_far_full} and {macro_far_r}. {undefined_note} No interval. Rating baseline A is not part of this panel."
-  undefined_note: "False-alarm ratio not defined for at least one seed in {n_undefined} group and model rows; a point at n.d. has no defined false-alarm ratio for any seed (no predicted events)."
-  undefined_none: "False-alarm ratio defined for every seed."
-  caption_b: "Empirical coverage of binned split-conformal intervals ({bins} bins of the predicted value) per river group under leave-one-river-group-out, {learner}, at nominal 80% and 90% (dashed lines), for R (grey squares) and Full (blue circles); right: interval width ratio Full / R per group (log scale; widths on the model scale, {unit_t} for turbidity and {unit_d} for dissolved oxygen); the pooled ratio is a separate black mark, not a group. No coverage guarantee is claimed; per-group coverage with few rows varies."
+  callouts:
+    regime:
+      text: "Full {full}, R {r}"
+      offset: [-1.2, 1.05]
+    removal:
+      model: Full_without_indices
+      text: "{full}\n→ {removed}"
+      dx: 0.025
+      dy: 0.0
+  layout:
+    letter_x_mm: 1.0
+    letter_a_top_mm: 1.5
+    letter_c_x_mm: 98.0
+    letter_lower_top_mm: 92.0
+    target_header_top_mm: 1.5
+    design_header_top_mm: 7.5
+    heat_left_mm: 44.0
+    heat_top_mm: 20.0
+    heat_width_mm: 134.0
+    heat_height_mm: 45.5
+    bar_left_mm: 70.0
+    bar_top_mm: 70.0
+    bar_width_mm: 82.0
+    bar_height_mm: 3.2
+    bar_ticks: [-4.0, -3.0, -2.0, -1.0, 0.0, 0.5, 1.0]
+    lower_top_mm: 102.0
+    lower_height_mm: 50.0
+    strip_left_mm: 46.0
+    strip_width_mm: 48.0
+    strip_learner_offset: 0.17
+    strip_tick_step: 0.1
+    header_row: -1.0
+    full_label_dx: 0.01
+    decile_left_mm: 120.0
+    decile_width_mm: 54.0
+    decile_label_dx: 0.75
+    decile_left_pad: 2.4
+    regime_offset: 2.0
+  titles:
+    lowers: "For turbidity, {set_t} reached a macro skill against R of {skill_set_t} against {skill_full_t} for Full, whereas for {target_d} removing the {block} lowered the gain of Full over R from {gain_full} to {gain_block} ({learner})."
+    none: "For turbidity, {set_t} reached a macro skill against R of {skill_set_t} against {skill_full_t} for Full, and no single removed block lowered the {target_d} gain of Full over R below {gain_full} ({learner})."
+  decile_sentence: "Full had a lower log10-scale error than R in {k_deciles} of {n_deciles} turbidity deciles, and at or above {threshold} FNU the error was {error_full} for Full and {error_r} for R ({learner})."
+  legend: "R, the in-situ baseline (S, seasonal harmonics; H, hydraulics; T, water temperature); Full, R plus Sentinel-2 (O, ten band medians and five indices). a, Macro skill against R (mean over river groups of 1 − the mean squared error (MSE) of the set divided by that of R; a different statistic from the gain in b) by feature set and floor, for random forest (RF) and gradient boosting (GB), under leave-one-river-group-out cross-validation and in the out-of-time years at the same stations (all data, provisional values labelled); white at 0 (as good as R), crimson below, blue above; colour limited to −4 and 1, printed values are the file values. Floors are refitted in every fold without tuning. b, Dissolved oxygen: gain over R (1 − exp(mean ln MSE ratio), the relative reduction in MSE) of Full without one block of optical predictors or without the adjacency-prone bands B7, B8 and B8A (rows), with its {ci_level}% bootstrap interval over river groups (grey bars); vertical lines: the gain of Full (solid: RF; dashed: GB); filled: RF, open: GB. c, Turbidity MSE on the log10 scale by decile of the observed turbidity (decile 1 holds the lowest values; the decile ranges are in Table S10), pooled over held-out river groups, {learner}, no interval by design; shaded: the area between R and Full; right: rows at or above {threshold} formazin nephelometric units (FNU) ({rows_above} rows in {groups_above} river groups) with the {regime_level}% bootstrap interval over river groups."
 tables:
-  font_pt: 8
+  font_pt: 9
   metric_names:
     hit_rate: hit rate
     false_alarm_ratio: false-alarm ratio
@@ -384,3 +729,509 @@ tables:
     name: table_ext_e3
     title: "Event detection under leave-one-river-group-out: events per group and summary."
     note: "Part a: rows, events and non-events per river group and threshold, and whether the group is evaluable (at least {min_rows} rows, {min_events} events and {min_non_events} non-events); groups that are not evaluable are listed, not dropped. Part b: macro mean over the groups used of hit rate, false-alarm ratio and AUC for Full and R, and the number of groups where Full is higher. No interval."
+m8:
+  name: m8_beyond_classic_retrievals
+  width: double
+  forms: [F1, F2, F3, F4]
+  form_names:
+    F1: red band
+    F2: near-infrared band
+    F3: red/near-infrared switching blend
+    F4: NDTI calibration
+  column_names:
+    F1: "Red band\n(B4)"
+    F2: "Near-\ninfrared\nband\n(B8A)"
+    F3: "Red/\nnear-\ninfrared\nblend"
+    F4: NDTI
+    R_D: "R + site\ndescriptors"
+  axis_ratio: "MSE ratio, Full / reference"
+  axis_gain: "Gain of Full\nover the\nreference"
+  layout:
+    letter_x_mm: 1.0
+    letter_a_top_mm: 1.5
+    letter_b_top_mm: 46.0
+    learner_key_x_mm: 100.0
+    learner_key_top_mm: 1.5
+    strip_top_mm: 14.0
+    strip_height_mm: 28.0
+    strip_title_loc: {turbidity: center, dissolved_oxygen: right}
+    strip_title_pad_pt: 7.0
+    gain_label_right_mm: 32.0
+    gain_ylim: [-0.05, 1.0]
+    gain_yticks: [0.0, 0.25, 0.5, 0.75, 1.0]
+    learner_offset_mm: 1.8
+    matrix_top_mm: 64.0
+    row_mm: 5.6
+    header_gap_mm: 0.8
+    turbidity_left_mm: 42.0
+    turbidity_column_mm: [15.0, 15.0, 15.0, 15.0, 17.0]
+    oxygen_left_mm: 160.0
+    oxygen_column_mm: 18.0
+    label_right_mm: [40.0, 158.0]
+    bar_gap_mm: 6.0
+    bar_label_mm: 12.0
+    bar_mm: [50.0, 80.0]
+  title: "Full had a lower error than each recalibrated classic turbidity form in at least {k_min} of {n_t} river groups, with gains of {gain_low} to {gain_high} ({learner}), {full_clause}, {descriptor_clause}."
+  full_clauses:
+    better: and than R plus site descriptors for both targets
+    mixed: while against R plus site descriptors the result differed between targets
+  descriptor_clauses:
+    worse: which themselves did not improve on R
+    mixed: whose own effect on R differed between targets
+  strongest: "The strongest form, the one with the largest mean ln ratio of Full against it, was the {form} (gain of Full {gain})."
+  other_learner: "{learner} gave another strongest form, the {form} (gain of Full {gain})."
+  legend: "R, the in-situ baseline (hydraulics, seasonality and water temperature); Full, R plus Sentinel-2. a, Gain of Full over each reference (1 − exp(mean ln ratio of the mean squared errors), the relative reduction in the mean squared error (MSE)) with its {ci_level}% bootstrap interval over river groups; filled: random forest, open: gradient boosting. b, Ratio of the MSE of Full to that of each reference per held-out river group under leave-one-river-group-out, {learner}, in the eight classes of Fig. M4 (edges at {edges}); values below 1 (blue) mean that Full has the lower error; turbidity rows ({n_groups_t} groups) and dissolved-oxygen rows ({n_groups_d} groups) in the order of Fig. M4c. References: four published-style turbidity forms recalibrated on the training groups of each fold, not the published algorithms (the red band B4; the near-infrared band B8A; a red/near-infrared switching blend with the weights of Dogliotti et al. (2015); the normalized difference turbidity index (NDTI) of Lacaux et al. (2007) with our own calibration), and R plus three site descriptors (log10 drainage area, a flow-regulation indicator and log10 river width in pixels)."
+m6:
+  name: s22_out_of_time_storyboard
+  width: double
+  height_mm: 196
+  package: e3_oot
+  rule_file: config/extension.yaml
+  stations_per_target: 3
+  count_file: per_station.csv
+  count_columns: {site_no: str, target: str, scenario: str, test_rows: int}
+  start_date: "2025-01-01"
+  marked_spacecraft: S2C
+  provisional: provisional
+  log_targets: [turbidity]
+  log_mantissas: [[1, 2, 5], [1, 3], [1]]
+  max_value_ticks: 5
+  date_pad_days: 8
+  limit_pad: 0.06
+  strip_fraction: 0.12
+  strip_height: 0.045
+  strip_colour: "#c9c8c3"
+  observed_pt: 3.0
+  max_gap_days: 30
+  lines:
+    Full: {colour: "#1c5cab", width: data, zorder: 3}
+    R: {colour: "#bdbcb7", width: minimum, zorder: 2}
+  tick_months: [1, 4, 7, 10]
+  month_format: "%b"
+  year_format: "%Y"
+  title_date_format: "%B %Y"
+  column_titles:
+    turbidity: Turbidity
+    dissolved_oxygen: Dissolved oxygen
+  panel_label: "{group}, {site}"
+  key_labels:
+    approved: Approved
+    provisional: Provisional
+    spacecraft: Sentinel-2C overpass
+  layout:
+    key_x_mm: 16.0
+    key_top_mm: 1.5
+    column_title_top_mm: 9.0
+    column_lefts_mm: [17.0, 107.0]
+    panel_width_mm: 70.0
+    row_tops_mm: [22.0, 80.0, 138.0]
+    panel_height_mm: 46.0
+    letter_x_mm: [1.0, 91.0]
+    letter_above_mm: 5.0
+  title: "Out-of-time observations and predictions at six stations from {start} to {end}: observed values with the predictions of Full and R on each overpass date ({learner})."
+  legend: "R, the in-situ baseline (hydraulics, seasonality and water temperature); Full, R plus Sentinel-2. a–c, turbidity; d–f, dissolved oxygen. Stations: for each target, the primary stations were ranked by their number of out-of-time test rows in the main scenario (all data, provisional values labelled) and the top-ranked station, the next station from a different river group and the next station from a third river group were taken (ties by station number), a rule fixed and applied to the row counts before any value was read. Dots: observed values on the overpass dates (filled: approved; open: provisional); lines: predictions of Full (blue) and R (grey), {learner}, each the mean of the {n_seeds} learner seeds on the model scale ({unit_t} for turbidity with tick labels in formazin nephelometric units (FNU); {unit_d} for dissolved oxygen); the lines join successive overpass dates, show nothing between them and break where two successive overpass dates are more than {max_gap_days} days apart; ticks at the bottom: Sentinel-2C overpasses. The stations are examples, not a sample, and no statistic is computed from this figure."
+rows:
+  learner_spread: 0.22
+  block_gap: 0.6
+supplement:
+  names: "R, the in-situ baseline (hydraulics, seasonality and water temperature); Full, R plus Sentinel-2."
+  main_code: a_all_labelled
+  targets: [turbidity, dissolved_oxygen, fchl]
+  axis_ratio: "MSE ratio, Full / R"
+  x_tick_count: 5
+s12:
+  name: s12_distance
+  width: double
+  height_mm: 196
+  label_text:
+    delaware+schuylkill: "Delaware and\nSchuylkill"
+    w_fk_san_jacinto: "West Fork\nSan Jacinto"
+    wabash+white: "Wabash and\nWhite"
+  label_radii: [0.04, 0.05, 0.06, 0.07, 0.08, 0.09, 0.1, 0.11, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.25, 0.28]
+  label_angles: [0, 180, 15, 165, 345, 195, 30, 150, 330, 210, 45, 135, 315, 225, 60, 120, 300, 240, 75, 105, 285, 255, 90, 270]
+  y_pad: 0.16
+  x_pad: 1.4
+  x_min_km: 35.0
+  overlap_target_zorder: 4
+  y_extend_low: {delta_full_vs_r: {turbidity: 0.4}}
+  y_tick_count: 5
+  statistics:
+    delta_full_vs_r: {set: Full, axis: "δ, Full against R"}
+    skill_r_vs_s: {set: R, axis: "Skill of R against S"}
+  axis_distance: "Distance to the nearest training station (km)"
+  distance_mantissas: [1, 2, 5]
+  layout: {lefts_mm: [19.0, 109.0], tops_mm: [14.0, 107.0], width_mm: 68.0, height_mm: 70.0, letter_x_mm: [1.0, 91.0], letter_above_mm: 6.5, key_x_mm: 19.0, key_top_mm: 1.0}
+  spearman_part: "{target} {first} (random forest) and {second} (gradient boosting), {n} groups; without {excluded} {first_without} and {second_without}, {n_without} groups"
+  title: "Skill against distance to the nearest training station: for each held-out river group of the headline design, δ of Full against R and the skill of R against S against the smallest great-circle distance from a held-out station to a training station of that fold."
+  legend: "{names} S, the seasonal set of two annual harmonics. a, b, δ of Full against R, with δ, the natural logarithm of the ratio of the mean squared errors of Full and R (values below 0 mean that Full has the lower error); c, d, skill of R against S (1 − the mean squared error of R divided by that of S); a, c, turbidity; b, d, dissolved oxygen; filled: random forest, open: gradient boosting. Each name is joined by a line to the group's random-forest marker; the open marker at the same distance belongs to the same group. Distance on a log scale (Text S11). Spearman correlations of δ with distance: {spearman_delta}. Spearman correlations of the skill of R against S with distance: {spearman_skill}. Descriptive rank correlations without p values; point estimates, no label."
+s16:
+  name: s16_fchl_kansas
+  width: double
+  schemes: {leave_one_station_out: Leave-one-station-out, leave_year_out: Leave-one-year-out}
+  skill_models: [S, S_H, O, O_S, Full, training_mean, linear_harmonic_regression_on_S]
+  skill_reference: R
+  row_names: {linear_harmonic_regression_on_S: Seasonal regression}
+  skill_marker: o
+  skill_colour_sets: {Full: Full, O: O}
+  skill_colour_default: R
+  axis_delta: "δ, Full against R"
+  axis_skill: "Macro skill against R"
+  layout: {header_x_mm: 1.0, left_mm: 58.0, width_mm: 110.0, tops_mm: [9.0, 64.0], row_mm: 5.4, letter_x_mm: 1.0, letter_above_mm: 7.0, key_x_mm: 58.0, key_top_mm: 1.0, bottom_mm: 16.0}
+  title: "Chlorophyll fluorescence within the Kansas River: δ of Full against R per station and pooled, with its month-block interval, and the macro skill of every feature set and of the two floors against R, for leave-one-station-out and leave-one-year-out cross-validation and both learners."
+  legend: "{names} S, seasonal harmonics; H, hydraulics; O, the Sentinel-2 features alone. a, δ of Full against R, with δ, the natural logarithm of the ratio of the mean squared errors of Full and R (values below 0 mean that Full has the lower error): small markers, the {n_stations} stations; large markers, δ pooled over all held-out rows with its {level}% month-block interval (lines). b, macro skill against R (1 − the mean squared error of the set divided by that of R) of each feature set and of the two floors (training mean; seasonal harmonic regression), refitted in every fold without tuning; colour: blue, Full; purple, O; grey, all other sets. Filled: random forest, open: gradient boosting (Table S17). Chlorophyll fluorescence has one river group, so the scores describe transfer along one river and between years. Exploratory, within-river; no label."
+s17:
+  name: s17_leakage_ladder
+  width: double
+  designs: {headline: Leave-one-river-group-out, rung: Middle rung, random_5_fold: Random 5-fold, leave_year_out: Leave-one-year-out}
+  components:
+    - [random_5_fold, tuning, single_split, "Tuning (middle rung)"]
+    - [random_5_fold, split, mean, "Split, random 5-fold"]
+    - [random_5_fold, total, mean, "Total, random 5-fold"]
+    - [leave_year_out, split, single_split, "Split, leave-one-year-out"]
+    - [leave_year_out, total, single_split, "Total, leave-one-year-out"]
+  axis_gain: Gain of Full over R
+  axis_skill: Macro skill of R against S
+  axis_inflation: Gain inflation
+  layout: {left_mm: [52.0, 122.0], width_mm: 56.0, tops_mm: [20.0, 66.0, 112.0], row_mm: 6.0, letter_x_mm: 1.0, letter_above_mm: 6.0, title_top_mm: 8.0, key_x_mm: 52.0, key_top_mm: 1.0}
+  height_mm: 160
+  title: "Leakage ladder: gain of Full over R and macro skill of R against S under four cross-validation designs, and the inflation of the gain split into a tuning part and a split part, per target and learner."
+  legend: "{names} a, gain of Full over R (1 − exp(mean δ), the relative reduction in mean squared error); b, macro skill of R against S (mean over river groups of 1 − MSE of R / MSE of S); S, the seasonal set of two annual harmonics; designs: leave-one-river-group-out (the headline), the middle rung (the middle rung keeps the headline folds but uses hyperparameters tuned on all {train_start} to {train_end} data), random 5-fold cross-validation (small markers: the five split seeds) and leave-one-year-out cross-validation. c, inflation of the gain of each weaker design over the headline (positive: the leakier design looks better), split into a tuning part (middle rung minus headline) and a split part (weaker design minus middle rung); random 5-fold: mean over the five split seeds; lines: {level}% group-bootstrap intervals. Filled: random forest, open: gradient boosting; left, turbidity; right, dissolved oxygen (Table S18)."
+s18:
+  name: s18_classic_by_group
+  width: double
+  schemes: {headline: Leave-one-river-group-out, leave_year_out: Leave-one-year-out}
+  files: {headline: ext_e1_group_scores.csv, leave_year_out: ext_e1_leave_year_out_group_scores.csv}
+  models: [Full, O, R]
+  markers: {O: D}
+  spread: 0.33
+  axis: "δ against the form"
+  ticks: [-2, -1, 0, 1]
+  layout: {header_x_mm: 1.0, left_mm: 44.0, panel_mm: 31.0, gap_mm: 2.5, top_mm: 24.0, title_gap_mm: 1.5, row_mm: 4.9, bottom_mm: 15.0, key_x_mm: 44.0, key_top_mm: 1.0, key_row_mm: 5.5}
+  title: "Classic satellite turbidity retrievals by river group: δ of Full, O and R against each recalibrated form under leave-one-river-group-out and leave-one-year-out cross-validation, both learners."
+  legend: "{names} O, the Sentinel-2 features alone. δ, the natural logarithm of the ratio of the mean squared errors of the model and the form per river group; values below 0 mean that the model has the lower error. Forms (columns, F1 to F4 of Table S19): the red band B4 (F1); the near-infrared band B8A (F2); a red/near-infrared switching blend (F3); the normalized difference turbidity index (NDTI) with our own calibration (F4); published-style forms recalibrated on the training rows of each fold, not the published algorithms. Colour: predictor set (blue, Full; purple, O; grey, R); fill: learner (filled, random forest; open, gradient boosting) (Table S19). Point estimates per group."
+  form_titles: {F1: "Red band (B4)", F2: "Near-infrared\nband (B8A)", F3: "Red/near-infrared\nblend", F4: NDTI}
+s20:
+  name: s20_interval_coverage
+  width: double
+  columns: [[binned, 0.8], [binned, 0.9], [unbinned, 0.8], [unbinned, 0.9]]
+  method_titles: {binned: Binned, unbinned: Unbinned}
+  marker_order: [[R, random_forest], [R, hist_gradient_boosting], [Full, random_forest], [Full, hist_gradient_boosting]]
+  spread: 0.3
+  axis: Coverage
+  ticks: [0, 0.5, 1]
+  layout: {header_x_mm: 1.0, left_mm: 44.0, panel_mm: 31.0, gap_mm: 2.5, top_mm: 19.5, title_gap_mm: 1.5, row_mm: 4.9, bottom_mm: 15.0, key_x_mm: 44.0, key_top_mm: 1.0, key_row_mm: 5.5}
+  title: "Prediction-interval coverage by river group: empirical coverage per held-out group against the nominal levels for binned and unbinned split-conformal intervals of R and Full, both targets and learners."
+  legend: "{names} Leave-one-river-group-out; binned intervals use {bins} bins of the predicted value; dashed lines: nominal levels; colour: model (grey, R; blue, Full); fill: learner (filled, random forest; open, gradient boosting) (Table S23). No coverage guarantee is claimed; per-group coverage with few rows varies."
+s13:
+  name: s13_oot_spacecraft
+  width: double
+  spacecraft_names: {S2A: Sentinel-2A, S2B: Sentinel-2B, S2C: Sentinel-2C}
+  axis: "Pooled δ, Full against R"
+  rows_text: "{rows} rows"
+  no_rows: no rows
+  layout: {header_x_mm: 2.0, left_mm: 52.0, top_mm: 9.0, width_mm: 96.0, row_mm: 5.2, bottom_mm: 16.0, key_x_mm: 52.0, key_top_mm: 1.5}
+  title: "Out-of-time results by spacecraft: test rows and the pooled δ of Full against R on the rows of Sentinel-2A, 2B and 2C, per target and learner, main scenario."
+  legend: "{names} δ, the natural logarithm of the ratio of the mean squared errors of Full and R, pooled over the test rows of one spacecraft; values below 0 mean that Full has the lower error; filled: random forest, open: gradient boosting; right: test rows. Main scenario: all data, provisional values labelled. Sentinel-2C had few or no training rows. Descriptive, no intervals (Table S14)."
+s14:
+  name: s14_oot_per_station
+  width: double
+  scenario_titles: {a: All data, b: "Approved\nonly", c: "Without four\nstations"}
+  limit_pad: 1.7
+  header_rows: 2
+  block_titles: {turbidity: Turbidity, dissolved_oxygen: "Dissolved\noxygen", fchl: "Chlorophyll\nfluorescence"}
+  four_stations: {file: config/validation.yaml, stations_pointer: high_provisional.stations, share_pointer: high_provisional.share_above}
+  label: "{site} ({rows})"
+  ticks: [0.1, 1, 10]
+  columns: [[turbidity], [dissolved_oxygen, fchl]]
+  layout: {header_x_mm: [1.0, 92.0], lefts_mm: [27.0, 118.0], panel_mm: 19.0, panel_gap_mm: 1.5, top_mm: 19.0, row_mm: 4.6, bottom_mm: 17.0, key_x_mm: 27.0, key_top_mm: 1.5}
+  title: "Out-of-time results per station: MSE ratio of Full to R, exp(δ), per station, target, learner and scenario, with the number of test rows."
+  legend: "{names} Ratio of the mean squared errors (MSE) of Full and R, exp(δ), on a log scale; values below 1 mean that Full has the lower error; filled: random forest, open: gradient boosting. Columns: all data, provisional values labelled (All data); approved values only (Approved only); all data without the four stations whose {four_year} turbidity was more than {four_share}% provisional, stations {four_list} (Without four stations). Labels: station number and its test rows in the main scenario (Table S15 gives the rows, mean squared errors and δ of every scenario). Point estimates without intervals."
+s15:
+  name: s15_rating_baseline
+  width: single
+  comparisons: [Full_vs_rating_A, Full_vs_rating_B, R_vs_rating_A, R_vs_rating_B]
+  comparison_labels: {Full_vs_rating_A: Full / rating A, Full_vs_rating_B: Full / rating B, R_vs_rating_A: R / rating A, R_vs_rating_B: R / rating B}
+  axis: "MSE ratio (log scale)"
+  layout: {header_x_mm: 1.0, left_mm: 31.0, top_mm: 9.0, width_mm: 54.0, row_mm: 5.2, bottom_mm: 16.0, key_x_mm: 1.0, key_top_mm: 1.5}
+  title: "Rating baseline out of time: MSE ratio of Full and of R to rating A and rating B with its two-level month-block interval, per target and learner, main scenario."
+  legend: "{names} Rating A, a regression of the target on log specific discharge fitted to the station's own {train_start} to {train_end} rows; rating B adds four seasonal harmonics. Markers: exp(mean δ), the ratio of the mean squared errors (MSE) of the first model to the second, over the included river groups (log scale); values below 1 mean that the first model has the lower error; lines: {level}% two-level month-block interval; filled: random forest, open: gradient boosting (Table S16). Each rating uses station identity, which the leave-one-river-group-out models cannot."
+s19:
+  name: s19_oot_events
+  width: double
+  target: turbidity
+  thresholds: [50, 200]
+  undefined_x: -0.14
+  undefined_label: n.d.
+  marker_order: [[Full, random_forest], [Full, hist_gradient_boosting], [R, random_forest], [R, hist_gradient_boosting], [rating_A, none]]
+  spread: 0.36
+  axis_hit: Hit rate
+  axis_far: False-alarm ratio
+  threshold_header: "{threshold} FNU"
+  key_labels: {Full: Full, R: R, rating_A: Rating A}
+  layout: {header_x_mm: 1.0, lefts_mm: [44.0, 114.0], width_mm: 62.0, top_mm: 15.0, row_mm: 9.0, bottom_mm: 16.0, key_x_mm: 44.0, key_top_mm: 1.5, key_row_mm: 5.5}
+  title: "Out-of-time event detection: hit rate and false-alarm ratio per evaluable river group for Full, R and rating A at {thresholds} FNU, main scenario."
+  legend: "{names} Rating A, a regression of turbidity on log specific discharge fitted to the station's own {train_start} to {train_end} rows. Evaluable groups: {groups}. Thresholds in formazin nephelometric units (FNU). Hit rate = hits/(hits + misses) and false-alarm ratio = false alarms/(hits + false alarms), each per learner seed and averaged over the seeds with a defined value; Full and R on all scenario rows, rating A on the rows with a rating (Table S22); colour: model (blue, Full; grey, R; dark cross, rating A); fill: learner (filled, random forest; open, gradient boosting). {undefined} No dissolved-oxygen group was evaluable. Descriptive, no interval."
+  undefined_none: "The false-alarm ratio was defined for every row shown."
+  undefined_some: "n.d. (not defined): no seed predicted an event, so the false-alarm ratio is undefined ({n_none} rows)."
+s21:
+  name: s21_oot_intervals
+  width: double
+  learner_titles: {random_forest: Random forest, hist_gradient_boosting: Gradient boosting}
+  column_title_top_mm: 1.5
+  layout: {lefts_mm: [19.0, 109.0], tops_mm: [14.0, 78.0], width_mm: 66.0, height_mm: 42.0, letter_x_mm: [1.0, 91.0], letter_above_mm: 6.5}
+  height_mm: 134
+  title: "Out-of-time prediction intervals: coverage and mean width per river group for R and Full, main scenario, binned intervals at the nominal {level}."
+  legend: "{names} Mean interval width (model scale: {unit_t} for turbidity, in formazin nephelometric units (FNU); {unit_d} for dissolved oxygen) and empirical coverage per river group (small markers: grey squares, R; blue circles, Full; dashed line: nominal level); large markers pool all test rows of a target and the arrow runs from R to Full. a, b, turbidity; c, d, dissolved oxygen; a, c, random forest (filled); b, d, gradient boosting (open). Intervals calibrated on the pooled {train_start} to {train_end} residuals; Table S24 also gives the unbinned intervals and the nominal {other_level}. The over-coverage is shown as found; no explanation has been checked."
+m9:
+  name: m9_event_detection_and_intervals
+  width: double
+  height_mm: 180
+  target_a: turbidity
+  threshold_a: 50
+  order_target: turbidity
+  method_b: binned
+  level_b: 0.9
+  rule_files:
+    extension: config/extension.yaml
+    validation: config/validation.yaml
+  min_rows_pointer: metrics.min_rows_for_macro_average
+  undefined_label: n.d.
+  a_label: "Turbidity events, {threshold} FNU"
+  axis_names:
+    hit_rate: Hit rate
+    false_alarm_ratio: False-alarm ratio
+  event_ticks: [0, 0.25, 0.5, 0.75, 1.0]
+  mean_label: Mean over groups
+  mean_values: "{r} → {full}"
+  min_arrow_mm: 2.5
+  axis_width: "Mean interval width ({unit})"
+  axis_coverage: Coverage
+  width_units:
+    turbidity: "$\\mathregular{log_{10}}$ FNU"
+    dissolved_oxygen: "$\\mathregular{mg\\ L^{-1}}$"
+  coverage_floor_step: 0.1
+  width_tick_count: 4
+  callout: "Pooled width,\nFull / R: {ratio}"
+  layout:
+    letters_mm: [[1.0, 1.5], [1.0, 104.0], [91.0, 104.0]]
+    a_title_mm: [46.0, 1.5]
+    a_key_mm: [140.0, 1.5]
+    event_boxes_mm: [[46.0, 10.0, 58.0, 78.0], [116.0, 10.0, 60.0, 78.0]]
+    b_box_mm: [18.0, 112.0, 64.0, 52.0]
+    c_box_mm: [108.0, 112.0, 64.0, 52.0]
+    undefined_x: -0.14
+    event_pad: 0.04
+    top_pad: 0.6
+    mean_gap: 1.4
+    mean_text_dy: 0.8
+    bottom_pad: 0.6
+    callout_ring:
+      - [0.12, -0.25, left]
+      - [-0.12, -0.25, right]
+      - [0.12, -0.4, left]
+      - [-0.12, -0.4, right]
+      - [0.12, -0.55, left]
+      - [-0.12, -0.55, right]
+      - [0.12, -0.62, left]
+      - [-0.12, -0.62, right]
+      - [0.12, -0.7, left]
+      - [-0.12, -0.7, right]
+      - [0.12, 0.25, left]
+      - [-0.12, 0.25, right]
+  title: "At {threshold} FNU, Full detected turbidity events with a higher hit rate than R in {k_hit} of {n_groups} evaluable river groups and a lower false-alarm ratio in {k_far} of the {n_far} groups where both were defined ({learner})."
+  coverage_sentence: "Pooled coverage of the binned prediction intervals at the nominal {level} was {coverage_full_t} for Full and {coverage_r_t} for R for turbidity and {coverage_full_d} and {coverage_r_d} for dissolved oxygen, with ratios of the pooled mean widths, Full / R, of {width_t} and {width_d}."
+  undefined_some: "The false-alarm ratio is averaged over the seeds where it is defined."
+  undefined_marker: "n.d. (not defined): {model} predicted no event in {groups} with any seed, so its false-alarm ratio is undefined; this pair has no arrow."
+  undefined_elsewhere: "Elsewhere the false-alarm ratio is averaged over the seeds where it is defined."
+  undefined_none: "The false-alarm ratio was defined for every seed."
+  legend: "R, the in-situ baseline (hydraulics, seasonality and water temperature); Full, R plus Sentinel-2. a, Turbidity event detection at {threshold} formazin nephelometric units (FNU) under leave-one-river-group-out, {learner}, in the {n_groups} river groups with at least {min_rows} rows, {min_events} events and {min_non_events} non-events (not evaluable: {not_evaluable}), in the order of Fig. M4c; each arrow runs from R (grey square) to Full (blue circle). Hit rate = hits/(hits + misses) and false-alarm ratio = false alarms/(hits + false alarms), averaged over {n_seeds} learner seeds. Mean over groups: macro means printed as R → Full; the false-alarm ratio over the {n_far} groups where both were defined. {undefined_note} No interval. The rating baseline is not part of this panel. b, c, Binned split-conformal prediction intervals ({bins} bins of the predicted value) at the nominal {level} for turbidity (b) and dissolved oxygen (c) under leave-one-river-group-out, {learner}: mean interval width (model scale) and empirical coverage per river group (small markers; dashed line: nominal level); large markers pool all held-out rows of a target and the arrow runs from R to Full; the callout gives the ratio of the pooled mean widths. No coverage guarantee is claimed; per-group coverage with few rows varies."
+m5:
+  name: m5_observed_against_predicted
+  width: double
+  height_mm: 174
+  gridsize: 42
+  histogram_bins: 42
+  limit_pad: 0.03
+  marginal_headroom: 1.08
+  observed_line: "#1a1a1a"
+  kde_bandwidth: scott
+  kde_points: 400
+  kde_area_tolerance: 0.01
+  marginal_key: "Bars: predicted; line: observed"
+  log_targets:
+    turbidity: true
+    dissolved_oxygen: false
+  linear_tick_step:
+    dissolved_oxygen: 5.0
+  threshold_fnu:
+    turbidity: 200
+  threshold_label: "{level} FNU"
+  threshold_label_dx: 0.03
+  threshold_label_dy: 0.012
+  axis_x: "Predicted {target} ({unit})"
+  axis_y: "Observed {target} ({unit})"
+  bar_label: Count
+  bar_ticks: [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000]
+  layout:
+    letter_x_mm: 1.0
+    column_title_top_mm: 7.5
+    key_x_mm: 20.0
+    key_top_mm: 1.5
+    panel_lefts_mm: [20.0, 96.0]
+    row_tops_mm: [23.0, 105.0]
+    panel_mm: 56.0
+    marginal_mm: 8.0
+    marginal_gap_mm: 1.0
+    bar_left_mm: 160.0
+    bar_width_mm: 3.0
+    bar_height_mm: 40.0
+    bar_offset_mm: 8.0
+    bar_label_gap_mm: 1.5
+  title: "Held-out {learner} predictions against the {n_t} turbidity and {n_d} dissolved-oxygen observations of leave-one-river-group-out validation, for which the gain of Full over R was {gain_t} and {gain_d}."
+  legend: "R, the in-situ baseline (hydraulics, seasonality and water temperature); Full, R plus Sentinel-2. a, Turbidity; b, dissolved oxygen; left, R; right, Full. Pooled held-out predictions of leave-one-river-group-out cross-validation over all river groups ({g_t} turbidity, {g_d} dissolved oxygen); the prediction of each observation is the mean of the five learner seeds on the model scale (log10 formazin nephelometric units (FNU) for turbidity, with tick labels in FNU; {unit_d} for dissolved oxygen). Colour: observations per hexagon (log scale, shared by R and Full within a target); solid line: 1:1; dashed lines: {level} FNU. Top of each panel: histogram of the predictions (bars; grey for R, blue for Full; the same bins for R and Full) and the distribution of the observed values (line; Gaussian kernel density with Scott's bandwidth on the model scale, scaled to the area of the histogram); both share the x axis of the panel. Pooled over rivers, the panels include differences between rivers, while the scores in the text are per river group; no statistic is computed from these points."
+maps:
+  crs_conus: EPSG:5070
+  crs_alaska: EPSG:3338
+  home_country: USA
+  admin_1_countries: [USA, CAN]
+  country_code_field: ADM0_A3
+  outside_conus_states: [Alaska, Hawaii]
+  river_rank_main: 7
+  river_rank_detail: 11
+  huc4_field: huc4
+  layers:
+    states: ne_50m_admin_1_states_provinces_lakes
+    countries: ne_50m_admin_0_countries
+    rivers: ne_10m_rivers_lake_centerlines
+    rivers_detail: ne_10m_rivers_north_america
+    huc4: wbd_huc4_rivwq.geojson
+  colours:
+    land: "#ecebe7"
+    land_other: "#f5f5f3"
+    state_line: "#ffffff"
+    country_line: "#c4c3be"
+    river: "#a9c6df"
+    basin_fill: "#d9e3ee"
+    basin_edge: "#9db2cb"
+    station: "#262624"
+    station_edge: "#ffffff"
+    caveat: "#8f8e89"
+    leader: "#8f8e89"
+    inset_frame: "#9c9b96"
+  scale_bar_height_fraction: 0.012
+  north_arrow_fraction: 0.045
+  sources: "Basemap: Natural Earth (public domain); basins: USGS Watershed Boundary Dataset, 4-digit hydrologic units (public domain)."
+m1:
+  name: m1_study_design
+  width: double
+  height_mm: 170
+  zoom_group: kansas
+  alaska_group: taku
+  alaska_state: Alaska
+  alaska_title: Alaska
+  label_text:
+    delaware+schuylkill: "Delaware and\nSchuylkill"
+    w_fk_san_jacinto: "West Fork\nSan Jacinto"
+    wabash+white: "Wabash and\nWhite"
+  zoom_pad_km: 45
+  scale_km: 500
+  zoom_scale_km: 50
+  alaska_scale_km: 500
+  marker_max_pt: 12.0
+  size_key_title: "Turbidity observations used in the models"
+  letters:
+    a: [1.0, 1.5]
+    b: [1.0, 124.0]
+  labels:
+    broad: [8, -7, left]
+    connecticut: [6, 6, left]
+    delaware+schuylkill: [9, 1, left]
+    james: [10, -8, left]
+    klamath: [4, 8, left]
+    missouri: [3, 10, center]
+    ohio: [1, -7, left]
+    potomac: [11, -2, left]
+    saginaw: [0, 9, center]
+    w_fk_san_jacinto: [6, -5, left]
+    wabash+white: [0, 9, center]
+  layout:
+    map_box_mm: [0.0, 6.0, 180.0, 114.0]
+    map_pad_fraction: [0.005, 0.01, 0.15, 0.01]
+    inset_label_gap_mm: 0.8
+    scale_bar_at: [0.85, 0.31]
+    north_arrow_at: [0.955, 0.42]
+    zoom_box_mm: [26.0, 9.0, 46.0, 26.0]
+    zoom_scale_at: [0.05, 0.08]
+    zoom_connectors: [[[0, 1], [0.0, 0.0]], [[1, 1], [1.0, 0.0]]]
+    alaska_box_mm: [3.0, 86.0, 36.0, 30.0]
+    alaska_pad_fraction: [0.03, 0.03, 0.03, 0.3]
+    alaska_scale_at: [0.145, 0.77]
+    alaska_label_offset_pt: [-10.0, -14.0]
+    key_at_mm: [104.0, 107.0]
+    key_row_mm: 7.0
+    key_gap_mm: 4.0
+    timeline_box_mm: [58.0, 128.0, 94.0, 32.0]
+  timeline:
+    rows: [data, s2a, s2b, s2c, provisional_turbidity, provisional_dissolved_oxygen]
+    row_labels:
+      data: Data
+      s2a: Sentinel-2A
+      s2b: Sentinel-2B
+      s2c: Sentinel-2C
+      provisional_turbidity: "Provisional, turbidity"
+      provisional_dissolved_oxygen: "Provisional, dissolved oxygen"
+    bar_height: 0.66
+    train_colour: "#5c5b57"
+    oot_colour: "#b8b7b2"
+    share_colour: "#dcdbd6"
+    share_gap_days: 12
+    train_label: "Training and cross-validation, {train_start}–{train_end}"
+    oot_label: Out-of-time test
+    label_gap_days: 25
+    data_end: "2026-11-04"
+    data_end_text: 4 November 2026
+    s2c_takeover: "2025-01-21"
+    s2c_takeover_text: 21 January 2025
+    spacecraft:
+      s2a:
+        - {from: start, to: "2025-01-21", line: solid}
+        - {from: "2025-01-21", to: end, line: dashed, start: gap}
+      s2b:
+        - {from: start, to: end, line: solid}
+      s2c:
+        - {from: "2025-01-21", to: end, line: solid}
+  title: "The {n_primary} primary U.S. Geological Survey (USGS) stations form {n_groups_t} turbidity and {n_groups_d} dissolved-oxygen river groups, matched to Sentinel-2 overpasses from {train_start} to {train_end} for model development and from {oot_start} onward for one out-of-time test at the same stations."
+  legend: "a, The {n_primary} primary stations on the 4-digit hydrologic-unit (HUC4) basins of their {n_groups} river groups (shaded); symbol area is proportional to the turbidity observations used in the models. Group names label the stations of each river group; stations of one group share a river or a HUC4 basin, and no group is split between training and test. Insets: Alaska (Taku) and the Kansas group. Albers equal-area projection (EPSG:5070; Alaska inset EPSG:3338). {sources} b, Data periods: {train_start} to {train_end} for model development and cross-validation; from {oot_start} to the download on {data_end} for the out-of-time test. Lines: Sentinel-2 spacecraft. Dashed: Sentinel-2A after Sentinel-2C took over routine acquisitions on {takeover}; Sentinel-2A continued observing in a new orbital position. Provisional rows: one bar per year, labelled with the share of the out-of-time test rows of that year that are provisional (1 − approved rows/all rows), from the frozen counts."
+m4:
+  name: m4_transfer_to_river_groups
+  width: double
+  height_mm: 160
+  station_pt: 3.5
+  point_pt: 4.5
+  cap_pt: 3.0
+  draw_simplify_m: 2000
+  outline_smooth_m: 6000
+  outline_pt: 1.5
+  outline_label_offset_mm: [5.0, 4.0]
+  none_word: none
+  axis_ratio: "MSE ratio, Full / R"
+  letters:
+    a: [1.0, 1.5]
+    b: [92.0, 1.5]
+    c: [1.0, 82.0]
+  layout:
+    map_boxes_mm: [[0.0, 9.0, 89.0, 58.0], [91.0, 9.0, 89.0, 58.0]]
+    alaska_boxes_mm: [[0.5, 47.0, 22.0, 16.0], [91.5, 47.0, 22.0, 16.0]]
+    map_pad_fraction: [0.0, 0.0, 0.0, 0.02]
+    alaska_pad_fraction: 0.03
+    bar_box_mm: [55.0, 66.0, 70.0, 3.0]
+    caterpillar_top_mm: 90.0
+    caterpillar_lefts_mm: [45.0, 134.0]
+    caterpillar_width_mm: 43.0
+    caterpillar_label_top_mm: 152.0
+    row_mm: 4.2
+    title_dx_mm: 5.0
+  title: "Under leave-one-river-group-out validation, Full had a lower mean squared error than R in {k_t} of {n_t} turbidity and {k_d} of {n_d} dissolved-oxygen river groups, with a month-block interval entirely below 1 in {m_t} and {m_d} of them ({learner})."
+  not_better_sentence: "The ratio was 1 or more in {groups_t} for turbidity and in {groups_d} for dissolved oxygen."
+  not_better_same_sentence: "The ratio was 1 or more only in {groups}, for both targets."
+  legend: "R, the in-situ baseline (hydraulics, seasonality and water temperature); Full, R plus Sentinel-2. a, Turbidity; b, dissolved oxygen: the 4-digit hydrologic-unit (HUC4) basins that hold the stations of each held-out river group are coloured by that group's ratio of the mean squared error (MSE) of Full to that of R under leave-one-river-group-out, random forest, in eight classes with edges at {edges}, one scale for both targets; values below 1 (blue) mean that Full has the lower error, values of 1 or more are crimson. The colour shows the held-out group's score at its stations, not a spatial field; basins without a station for the target are not coloured. Bold outline: ratio of 1 or more. Dots: primary stations; Taku is shown in the Alaska inset. c, The same ratios in the same classes with {ci_level}% month-block bootstrap intervals (calendar months of a group resampled with all its stations), sorted by the ratio within target. Albers equal-area projection (EPSG:5070; inset EPSG:3338). {sources}"
