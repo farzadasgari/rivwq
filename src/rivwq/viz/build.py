@@ -17,7 +17,12 @@ from rivwq.viz import (
     fig_m9,
     fig_s_ext,
     fig_s_oot,
+    fig_s_overpass,
+    fig_s_quality,
+    fig_s_roi,
+    fig_s_sample,
     fig_s_sens,
+    fig_s_tuning,
     fonts,
     inputs,
     output,
@@ -36,6 +41,17 @@ FIGURES = {
     "m7": fig_m7.build,
     "m8": fig_m8.build,
     "m9": fig_m9.build,
+    "s1": fig_s_roi.build_s1,
+    "s2": fig_s_sample.build_s2,
+    "s3": fig_s_sample.build_s3,
+    "s4": fig_s_sample.build_s4,
+    "s5": fig_s_overpass.build_s5,
+    "s6": fig_s_overpass.build_s6,
+    "s7": fig_s_tuning.build_s7,
+    "s8": fig_s_tuning.build_s8,
+    "s9": fig_s_quality.build_s9,
+    "s10": fig_s_quality.build_s10,
+    "s11": fig_s_sample.build_s11,
     "s12": fig_s_ext.build_s12,
     "s13": fig_s_oot.build_s13,
     "s14": fig_s_oot.build_s14,
@@ -58,6 +74,17 @@ FIGURE_SOURCES = {
     "m7": fig_m7.SOURCES,
     "m8": fig_m8.SOURCES,
     "m9": fig_m9.SOURCES,
+    "s1": ["figure_inputs", "sites", "rule_configs"],
+    "s2": ["figure_inputs", "features"],
+    "s3": ["figure_inputs"],
+    "s4": ["figure_inputs", "sites"],
+    "s5": ["figure_inputs", "sites"],
+    "s6": ["figure_inputs"],
+    "s7": ["convergence", "figure_inputs"],
+    "s8": ["figure_inputs", "rule_configs"],
+    "s9": ["figure_inputs", "oot_scoring", "sites"],
+    "s10": ["figure_inputs", "features", "sites"],
+    "s11": ["figure_inputs"],
     "s12": ["e5"],
     "s13": ["oot_scoring"],
     "s14": ["oot_scoring"],
@@ -92,8 +119,13 @@ def write_m2_legend(target: Path, config: dict) -> Path:
     return path
 
 
+def figure_number(name: str) -> tuple[str, int]:
+    prefix = name.split("_")[0]
+    return prefix[0], int(prefix[1:])
+
+
 def sheet_entries(kind: str, names: list[str], config: dict) -> list:
-    entries = list(names)
+    entries = sorted(names, key=figure_number)
     for note in config["contact"]["notes"]:
         if note["sheet"] != kind:
             continue

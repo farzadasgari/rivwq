@@ -12,6 +12,17 @@ FIGURES = (
     "m7",
     "m8",
     "m9",
+    "s1",
+    "s2",
+    "s3",
+    "s4",
+    "s5",
+    "s6",
+    "s7",
+    "s8",
+    "s9",
+    "s10",
+    "s11",
     "s12",
     "s13",
     "s14",
@@ -25,9 +36,11 @@ FIGURES = (
 )
 DESCRIPTION = (
     "Main-text figures M1, M3, M4, M5, M7, M8 and M9 (M2 is a hand-made diagram; only its legend "
-    "is written) and the supplementary results figures S12 to S21 and S22 (code key m6, the "
-    "out-of-time storyboard) from the frozen result files, basemaps, marker-verified headline "
-    "predictions and the out-of-time sealed-input wrappers listed in config/figures.yaml. Every "
+    "is written), the supplementary data and methods figures S1 to S11 from the hash-listed copies "
+    "in data/interim/figure_inputs, the convergence and feature records and the rule configs, "
+    "and the supplementary results figures S12 to S21 and S22 (code key m6, the out-of-time "
+    "storyboard) from the frozen result files, basemaps, marker-verified headline predictions "
+    "and the out-of-time sealed-input wrappers listed in config/figures.yaml. Every "
     "input is checked against its recorded sha256 before it is parsed, and the build refuses on a "
     "mismatch. --check-only hashes the inputs of the chosen figures, prints PASS or FAIL per file "
     "and writes nothing. A build needs --run-real, a clean tree (or --allow-dirty, recorded in the "
