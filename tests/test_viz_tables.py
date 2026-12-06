@@ -37,7 +37,7 @@ def test_headline_ratio_and_gain_equal_the_file(world):
     spec = tables.headline(guard, config)
     row = frames["headline"]["comparisons.csv"].iloc[0]
     shown = spec.parts[0].display.iloc[0]
-    assert shown["Gain"] == f"{row.gain:.2f}"
+    assert shown["Gain"] == f"{row.gain:.{config['digits']['gain']}f}"
     assert shown["Sign-flip p"] == "< 0.001"
 
 
@@ -55,3 +55,26 @@ def test_archive_csv_keeps_full_precision_and_code_names(world, tmp_path):
     docx_tables.write(spec, tmp_path, config)
     archive = (tmp_path / "table_ext_e1_a.csv").read_text(encoding="utf-8")
     assert "Full_vs_F1" in archive
+
+
+def test_every_run_uses_the_resolved_font_at_the_table_size(world, tmp_path):
+    import docx
+
+    from rivwq.viz import fonts
+
+    guard, config, _ = world
+    spec = tables.BUILDERS["ext_e2"](guard, config)
+    docx_tables.write(spec, tmp_path, config)
+    document = docx.Document(str(tmp_path / f"{spec.name}.docx"))
+    family = fonts.resolve(config).family
+    assert document.styles["Normal"].font.name == family
+    runs = [
+        run
+        for table in document.tables
+        for row in table.rows
+        for cell in row.cells
+        for paragraph in cell.paragraphs
+        for run in paragraph.runs
+    ]
+    assert runs and all(run.font.name == family for run in runs)
+    assert all(run.font.size.pt == config["tables"]["font_pt"] for run in runs)

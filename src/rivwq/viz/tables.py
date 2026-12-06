@@ -293,7 +293,7 @@ def ext_e3(guard, config: dict) -> TableSpec:
             }
         )
     settings = config["tables"]["ext_e3"]
-    note = text.fill(settings["note"], fig_m9.rule_numbers(config, guard.repo_root), config)
+    note = text.fill(settings["note"], fig_m9.rule_numbers(config), config)
     return TableSpec(
         name=settings["name"],
         title=settings["title"],
