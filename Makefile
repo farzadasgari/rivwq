@@ -207,3 +207,7 @@ figures:
 .PHONY: tables
 tables:
 	$(PY) pipeline/tables.py $(if $(TABLE),--table $(TABLE),--all) $(if $(CHECK_ONLY),--check-only,) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RUN_REAL),--run-real,) $(if $(ALLOW_DIRTY),--allow-dirty,)
+
+.PHONY: supp-tables
+supp-tables:
+	$(PY) pipeline/supp_tables.py $(if $(TABLE),--table $(TABLE),--all) $(if $(CHECK_ONLY),--check-only,) $(if $(OUT_DIR),--out-dir $(OUT_DIR),) $(if $(RUN_REAL),--run-real,) $(if $(ALLOW_DIRTY),--allow-dirty,)
