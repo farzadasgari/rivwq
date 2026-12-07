@@ -1,0 +1,2122 @@
+build:
+  build_id: supp_v1
+  out_dir: results/tables/supp_v1
+  allowed_out_roots: [results/tables]
+  protected_roots: [results/figures]
+  checksums: sha256sums.txt
+  provenance: provenance.json
+  columns_file: supp_columns.csv
+  file_prefix: supp_
+  figures_guard_dir: results/figures/figures_v8
+tables:
+  stations: {number: S1, form: document}
+  screening: {number: S2, form: csv}
+  coverage_approval: {number: S3, form: csv}
+  qc_counts: {number: S4, form: csv}
+  sample_accounting: {number: S5, form: csv}
+  sufficiency: {number: S6, form: document}
+  variables: {number: S7, form: document}
+  tuning: {number: S8, form: csv}
+  group_results: {number: S9, form: csv}
+  regimes: {number: S10, form: document}
+  sensitivity: {number: S11, form: csv}
+  software: {number: S12, form: document}
+  oot_main: {number: S13, form: document}
+  oot_spacecraft: {number: S14, form: csv}
+  oot_station: {number: S15, form: csv}
+  oot_rating: {number: S16, form: csv}
+  fchl_kansas: {number: S17, form: csv}
+  ladder: {number: S18, form: csv}
+  classic_retrievals: {number: S19, form: csv}
+  site_descriptors: {number: S20, form: csv}
+  events_cv: {number: S21, form: csv}
+  events_oot: {number: S22, form: csv}
+  intervals_cv: {number: S23, form: csv}
+  intervals_oot: {number: S24, form: csv}
+document:
+  font: Liberation Sans
+  size_pt: 8
+  page_in: {width: 8.5, height: 11.0, margin: 1.0}
+  rule_pt: {outer: 0.75, header: 0.5}
+  cell_margin_in: 0.06
+  thousands_min_digits: 5
+  line_pt: 9
+  block_gap_pt: 6
+  slack_pt: 3
+  part_label_pt: 8
+  minus: "−"
+  interval_joiner: " to "
+  digits:
+    delta: 3
+    gain: 3
+    skill: 3
+    coverage: 3
+    width: 3
+    log_error: 3
+    bias: 3
+    share_percent: 1
+    pixels: 1
+    fnu: 1
+  orientation:
+    stations: landscape
+    sufficiency: landscape
+    variables: landscape
+    regimes: landscape
+    software: landscape
+    oot_main: landscape
+csv:
+  encoding: utf-8
+  true_text: "true"
+  false_text: "false"
+  source_true: ["True", "true"]
+  source_false: ["False", "false"]
+  refused_cells: ["nan", "NaN", "None", "inf", "-inf", "Infinity"]
+text_rules:
+  forbidden_patterns:
+    - "(?i)(?<![a-z0-9])gate(?![a-z0-9])"
+    - "(?<![A-Za-z0-9])GO(?![A-Za-z0-9])"
+    - "NO-GO"
+    - "GO-WITH"
+    - "(?i)(?<![a-z0-9])core(?![a-z0-9])"
+    - "(?i)cv_group"
+    - "(?<![A-Za-z0-9])D\\d{1,2}(?![A-Za-z0-9])"
+    - "(?i)(?<![a-z0-9])CC-?\\d"
+    - "PLAN v"
+    - "(?i)prereg"
+    - "(?i)frozen-extension"
+    - "(?i)regist"
+    - "(?i)better"
+    - "(?i)first set"
+    - "(?i)clear_gain|clear gain"
+  exempt_columns:
+    software: [tag_name, commit, configuration_file, sha256, file_path]
+  exempt_document_columns:
+    software:
+      1: [0, 2, 3]
+      2: [1]
+names:
+  layers: {core: primary, extended_caveat: caveat}
+  periods: {gate: 2018 to 2024, sealed: 2025 onward}
+  scenarios_by_code: {a_all_labelled: a, b_approved_only: b, c_without_four_sites: c}
+  scenarios_by_name:
+    all_data_with_provisional_labels: a
+    approved_only: b
+    without_high_provisional_stations: c
+  extra_groups:
+    delaware: Delaware
+    schuylkill: Schuylkill
+    wabash: Wabash
+    white: White
+    colorado: Colorado
+  basin_pattern: "^\\d{4}$"
+  sets_extra:
+    Full_adjacency_check: Full without B7, B8 and B8A (adjacency check)
+    Full_band_means: Full with band means
+    Full_with_B1_B9: Full with B1 and B9
+    Full_without_dlogq_24h: Full without the 24 h discharge change
+    R_without_dlogq_24h: R without the 24 h discharge change
+    Full_without_visible: Full without visible bands
+    Full_without_red_edge: Full without red-edge bands
+    Full_without_nir: Full without near-infrared bands
+    Full_without_swir: Full without short-wave infrared bands
+    Full_without_indices: Full without spectral indices
+    F1: F1, red band B4
+    F2: F2, near-infrared band B8A
+    F3: F3, red/near-infrared switching blend
+    F4: F4, NDTI calibration
+    R_D: R plus site descriptors
+    rating_A: rating A
+    rating_B: rating B
+    same_set: the same set
+    none: ""
+  outcomes:
+    GO: met
+    GO-WITH-CAVEAT: met with one condition weak
+    NO-GO: not met
+  outcome_order: [not met, met with one condition weak, met]
+  rule_outcomes:
+    clear_gain: supported
+    no_gain: not supported
+    unclear: inconclusive
+  agreement: {confirmed: agrees, no tag: ""}
+vocab:
+  targets:
+    turbidity: turbidity
+    dissolved_oxygen: dissolved oxygen
+    fchl: chlorophyll fluorescence
+  coverage_series:
+    turbidity: turbidity
+    dissolved_oxygen: dissolved oxygen
+    fchl: chlorophyll fluorescence
+    discharge: discharge
+    gage: gage height
+  learners:
+    random_forest: random forest
+    hist_gradient_boosting: gradient boosting
+    none: ""
+  scenarios:
+    a: all data
+    b: approved values only
+    c: without four mostly provisional stations
+  schemes:
+    headline: leave one river group out
+    rung: middle rung
+    random_5_fold: random 5-fold
+    leave_year_out: leave one year out
+    leave_one_station_out: leave one station out
+  oot_statistics:
+    mean_of_included_group_deltas: mean over included groups
+    pooled_delta_over_all_held_out_rows: pooled over all rows
+  sensitivity_analyses:
+    headline: headline (reference)
+    same_date_exclusion: same-date exclusion
+    training_weights: training weights
+    without_cv_groups_kansas: without the Kansas group
+    with_stations_09180500: with station 09180500
+    without_stations_01646500: without station 01646500
+    grouping_river_only: groups by river name only
+    grouping_basin_only: groups by HUC4 basin only
+    sensitivity_r0: without the 24 h discharge change
+    ablations: ablations and adjacency check
+    added_feature_sensitivities: band means; B1 and B9
+  group_columns:
+    cv_group: river groups of the headline
+    river_group: river name only
+    basin_group: HUC4 basin only
+  sensitivity_roles:
+    primary: main
+    secondary: secondary
+    secondary_no_label: secondary
+    versus_full: against Full
+    versus_r: against R
+    headline_different_rows: headline on different rows
+  hyperparameters:
+    headline: headline fold
+    frozen: all-data
+  match_rules:
+    cv_group_name: same group name
+    identical_held_out_station_set: identical held-out stations
+  headline_rows:
+    same rows: same rows
+    different rows: different rows
+  statistics:
+    gain: gain
+    macro_skill: macro skill
+    mean_delta: mean δ
+    pooled_skill_secondary: pooled skill
+    gain_inflation: gain
+    mean_delta_inflation: mean δ
+    skill_inflation: macro skill
+    same_set_log_mse_ratio: log ratio of mean squared errors of the same set
+  seed_summaries:
+    mean: mean over split seeds
+    min: minimum over split seeds
+    max: maximum over split seeds
+    single_split: single split
+    split_seed_0: split seed 0
+    split_seed_1: split seed 1
+    split_seed_2: split seed 2
+    split_seed_3: split seed 3
+    split_seed_4: split seed 4
+  inflation_components:
+    total: total
+    tuning: tuning part
+    split: split part
+  inflation_pairs:
+    total_random_5_fold: random 5-fold against headline
+    total_leave_year_out: leave one year out against headline
+    tuning: middle rung against headline
+    split_random_5_fold: random 5-fold against middle rung
+    split_leave_year_out: leave one year out against middle rung
+  roles:
+    main: main
+    supplement: supplement
+    secondary: secondary
+  levels:
+    pooled: pooled
+    cv_group: per group
+    year: per held-out year
+    macro_over_included_years: mean over included years
+  scales:
+    log10: log10
+    raw: raw
+  scale_units:
+    log10_fnu: log10 FNU
+    fnu: FNU
+    mg_per_l: mg L⁻¹
+  n_eff_versions:
+    raw_target_station_sum: raw targets
+    out_of_group_residuals_of_R: out-of-group residuals of R
+  n_eff_status:
+    at_or_above: at or above 30
+    below: below 30
+  block_rules:
+    month: one-month blocks
+    calendar_quarters: three-month blocks
+  tuning_designs:
+    headline: headline
+    frozen: all-data
+    fchl_leave_one_station_out: chlorophyll fluorescence, leave one station out
+    fchl_leave_year_out: chlorophyll fluorescence, leave one year out
+  fold_classes:
+    headline: headline folds
+    other: other folds
+  bound_sides:
+    low: lower bound
+    high: upper bound
+    inside: inside
+  spacecraft:
+    S2A: Sentinel-2A
+    S2B: Sentinel-2B
+    S2C: Sentinel-2C
+  rating_options:
+    A: rating A
+    B: rating B
+  rating_roles:
+    main: main
+    supplement: supplement
+  event_row_sets:
+    scenario_rows: all scenario rows
+    rows_with_rating: rows with a rating
+  event_units:
+    FNU: FNU
+    mg/L: mg L⁻¹
+  event_metrics:
+    hit_rate: hit rate
+    false_alarm_ratio: false-alarm ratio
+    auc: area under the curve
+  interval_methods:
+    binned: binned
+    unbinned: unbinned
+  e4_pools:
+    all_a2_pools_pooled_per_seed: pooled 2018 to 2024 residuals per seed
+  qc_levels:
+    lenient: lenient
+    standard: standard
+    strict: strict
+  qc_rules:
+    exclude: excluded at this level by any rule
+    value_null: empty value
+    unreliable_qualifier: unreliable qualifier
+    physical_limit: physical limit
+    temperature_zero_run: water temperature run at 0.0 °C
+    turbidity_ceiling: turbidity ceiling
+    flatline: flat line
+    negative_discharge_stage: negative discharge or gage height, counted only
+  parameters:
+    "00010": water temperature
+    "00060": discharge
+    "00065": gage height
+    "00095": specific conductance
+    "00300": dissolved oxygen
+    "00301": dissolved oxygen, percent saturation
+    "00400": pH
+    "32315": chlorophyll fluorescence, relative units
+    "32316": chlorophyll fluorescence, µg L⁻¹
+    "32318": chlorophyll fluorescence, µg L⁻¹
+    "32319": chlorophyll fluorescence, µg L⁻¹
+    "32320": chlorophyll fluorescence, relative units
+    "32321": chlorophyll fluorescence, relative units
+    "63680": turbidity
+  variant_factors:
+    window: matching window
+    qc_level: quality-control level
+    cloud: cloud mask
+    roi: ROI
+    erosion_px: erosion
+    valid_share: valid-pixel rule
+  variant_levels:
+    nearest: nearest reading (primary)
+    median_15: median within ±15 min
+    median_30: median within ±30 min
+    median_60: median within ±60 min
+    daily_mean: UTC daily mean
+    lenient: lenient
+    standard: standard (primary)
+    strict: strict
+    cs50: Cloud Score+ 0.5
+    cs60: Cloud Score+ 0.6 (primary)
+    cs70: Cloud Score+ 0.7
+    scl: scene classification
+    near_gauge: near-gauge, 1 km
+    reach: reach, 5 km (primary)
+    extended: extended, 20 km
+    "0": no erosion (primary)
+    "1": one pixel
+    at_least_0.5_primary: valid share at least 0.5 (primary)
+    above_0_sensitivity: at least one valid pixel
+  units_of_analysis:
+    row_unit_registered: scene-level
+    overpass_unit: one row per overpass
+    datatake_key_sensitivity: one row per datatake
+  scopes:
+    all_layers: all stations
+    core: primary stations
+  sides:
+    below: below 200 FNU
+    above: at or above 200 FNU
+  caveat_reasons:
+    "": ""
+    head of tide: head of tide
+    lake or seiche influence (Green Bay): lake or seiche influence (Green Bay)
+    canal: canal
+    tidal: tidal
+    "fails the 2025 turbidity rule on 15-minute data (0.753 < 0.80); kept by decision 2026-11-08": 2025 turbidity coverage 0.753 on 15-minute data
+  turbidity_classes: {clear: clear, intermediate: intermediate, turbid: turbid, unknown: unknown}
+  regulation_classes: {free_flowing: free-flowing, mixed: mixed, regulated: regulated}
+  regime_classes: {rain_fed: rain-fed, snowmelt: snowmelt, unknown: unknown}
+  cloud_classes: {cloudier: cloudier, sunnier: sunnier}
+  comparisons:
+    Full_vs_R: Full against R
+    Full_without_dlogq_24h_vs_R_without_dlogq_24h: Full against R, both without the 24 h discharge change
+    Full_vs_rating_A: Full against rating A
+    R_vs_rating_A: R against rating A
+    Full_vs_rating_B: Full against rating B
+    R_vs_rating_B: R against rating B
+  model_kinds:
+    learner: learner
+    floor: floor
+  fold_extra:
+    all: all 2018 to 2024 rows
+    macro_over_included_years: mean over included years
+display_order:
+  sets: [S, S_H, R, O, O_S, Full, training_mean, linear_harmonic_regression_on_S, R_D, F1, F2, F3, F4, rating_A, rating_B, Full_without_visible, Full_without_red_edge, Full_without_nir, Full_without_swir, Full_without_indices, Full_adjacency_check, Full_band_means, Full_with_B1_B9, Full_without_dlogq_24h, R_without_dlogq_24h, same_set, none]
+  scenarios: [a, b, c]
+  targets: [turbidity, dissolved_oxygen, fchl]
+  learners: [random_forest, hist_gradient_boosting]
+refused_reads:
+  name_markers:
+    - matched_overpass_sealed_2025_plus
+    - dropped_overpass
+    - gee_20261109_old_backup
+    - gee_pilot_20261108
+    - numbers_for_text.csv
+    - test_rows
+    - predictions
+    - backup
+  suffixes: [.zip, .parquet]
+  folder_prefixes:
+    - data/raw/
+    - data/interim/out_of_time/
+inputs:
+  table_inputs:
+    dir: data/interim/table_inputs
+    manifest: sha256sums.txt
+    manifest_sha256: 778886630d1d92970ebc48566859f85ac58a11a10d6649c4482f17265328f51b
+    files_sha256:
+      audit/04h_qc_rule_counts.csv: 381abf8107ddfb1f40f1871acb12ec9952556777ea8685040a979d900c6f64b7
+      audit/04i_coverage_long.csv: 39a2a6abea573c9edf9bcc0deecee9936b49fb7f1f3fca740953a274d6171c01
+      audit/06_provisional_report_year.csv: 7a7ffec36f2a694a1977ea366c165e09d0fa44365a6bdddb5292d8b968f345a2
+      audit/06e_op_gate_a_governing.csv: 62f5966b02f2d8a2cec3781efcd08d6d3693ec2fcd177199cc6967bf8c2dcbb6
+      audit/06e_op_gate_a_regime.csv: 101d1e50b1d9560129164fd5601155a6ed76fa3bcfcc80ca7aacf4c0eae633e5
+      audit/06e_op_out_of_time_adequacy.csv: 9b43ac83bb63c1e0a5aaffa5bfa2a3a1f72cf8801dd283654cb0f3cf79cafdaa
+  figure_inputs:
+    dir: data/interim/figure_inputs
+    files_sha256:
+      audit/06_full_funnel.csv: e24ae6e55a16b271bc177e549577519982100b44ef632b1a717bf8a0cc650bad
+      audit/06_full_variant_counts.csv: 798dc43a386a3b5c513e6dc22ef10848782e5dc10ad7be77e42920a5ceed14f9
+      audit/06_provisional_by_year.csv: 7bff39bd026bdaf8fef0107ca789d5070de4a67d3420de31a7cd0c91de773bbb
+      audit/06e_op_effective_n_station.csv: b77375fc5f442d9fc2d57cff2343ec9f51e54027db5701bfb2d6a90dafeb16fd
+      audit/06e_op_effective_n_target.csv: 53c70563be2eef544c3227ae6c897950215e9fb59f8ef7cd80a1beda249328ac
+      audit/06e_op_gate_a_verdict.csv: 9632761d04764cf4504631f8202212239eb836e997dfd7737d0a710cdcbe8e56
+      audit/06e_op_station_target_counts.csv: 274bf4e67c2ee01d66e9537c941b6754fce764bc239dc4531100e527c1463d1e
+      audit/06e_op_unit_counts.csv: 1e0d58d22108267586f93da46003cf5d4840b9608299dfaf73ab6c539d16212c
+      bound_diagnostic/part_c_units.csv: 40d0401947e58b53d18ac6d79306d331867264ca5f82e3aa38a6ba1cbf3f220d
+  screening:
+    dir: data/processed
+    files_sha256:
+      gate_c_table_iv.csv: e8c2e55b61596de00ea4db7da1473af069453b76c13191112199928e3c8b644c
+  configs:
+    dir: config
+    files_sha256:
+      sites.yaml: 4b394bf2b79c4587ed4d58c78fb4471da6dec09dbe1e41007e208ceef10c7fba
+      gate_a.yaml: 149d73fbeed76b3b05c948b3e2c933e9471955d9244d91227505a8c604553c6e
+      validation.yaml: 0f02d53a4289eed9c2a3741da3d23d46df93a52f0e5e307fcceb441274a06e33
+      models.yaml: 81439dffa697611aaa5d462462e56415c10b97636742817525d823ca9d5cba15
+      qc.yaml: 628e399f6f71096f7b17cb39835f16bff668c4d64f037cf0271d6678543e1d1a
+  environment:
+    dir: .
+    files_sha256:
+      uv.lock: 6813de7f07d39a849826531bd72235b9b5dac5a18a34e2ce3f46cdbd1d7ab717
+  runner:
+    dir: data/interim/validation_runner/runs/models_v1
+    files_sha256:
+      run_manifest.json: ca9eda590c234ac326617f2915370250657114418193b7587611d08d1945643d
+      plan.csv: e6f8e37436f725834b82174c5ca29345339f9dffe508fb22103f565001622b72
+  features:
+    dir: data/interim/validation_features/gee_20261109
+    files_sha256:
+      manifest_features.json: b5704b8cab3f52891280e96c2c06ca6b932524d35aad32d7f0515cafe73cae64
+  convergence:
+    dir: data/interim/validation_runner/convergence_models_v1
+    files_sha256:
+      convergence_units.csv: 0b4ea28c6c478497eb6b806a3bdb7e00b07e30558fa8a2c2ae449448ee0bc816
+      convergence_groups.csv: 83ce7ee668d43338ec19c7c8245c09c786c6d7c6624c2c6844d2251bb5958b89
+  headline:
+    dir: data/interim/gate_b_scoring/models_v1
+    files_sha256:
+      comparisons.csv: 350c1bb66d6360589f9a8f9c2c2d6f6850fd09109c6387323104d2a75b3c4a5e
+      fold_scores.csv: a69874ac7a93dd956e40b67f7ec3d94ea6d7700eeec01b07d9582c93820a0bcf
+      labels.csv: a68dd5f02bd34a0a3f14763d98c4ec78cdea3a843b3c097bac7fa9e59edad486
+      month_block_intervals.csv: 037375c448bcb3a848ea15cbe52cf73af23ff7bc409ccb277a3dd16b909cab9a
+      n_eff.csv: e14ed2d035b063e33af97c8163de397eb3272a197a61a20ac2daf6d59f0ee84d
+      provenance.json: a64ff1a4f2a88c5544d3b9ee0fe7235af6f1ce7bf3308fc2477da8cfe39e4927
+      raw_scale_turbidity.csv: ac73010ae2ca9b6747f9b08fdcf9156f08bcc43faabde67280fbb9e65a15b3d8
+      skill_summary.csv: 8055a33517f9d5210d4275dea74359f1cddd5a3d8b4c8a83bf6b73921ea09a28
+  ladder:
+    dir: data/interim/ladder_scoring/ladder_v1
+    list: ../ladder_v1_sha256.txt
+    list_sha256: 8fef4b3150eb41f6e8418ae5c6167373a4a0c1efcd0da1f769308de7eac5a765
+    files: [conventional_metrics.csv, inflation.csv, skill_summary.csv, split_seed_spread.csv, year_supplement.csv]
+  sensitivity:
+    dir: data/interim/sensitivity_scoring/sensitivity_v1
+    list: ../../../../../rivwq_CC/hash_lists/sensitivity_v1_sha256_20261207.txt
+    list_sha256: 51cf52979bd4fab0017913df7f896fa9e4e103b9273d52e93ec382c1b031a648
+    files_sha256:
+      comparisons.csv: 778ad550bafbd14b9ffd6ccf30ffaa63bbc93bea4e73433b997c2a0eebf466a1
+      fchl_per_station.csv: 73fcb7dbc8fd258fab5f6674f61caf844e4f1a3f32c93e91ffcd9009252e251e
+      fchl_results.csv: d9f8403ec7fcf5c617b170db02034f25b0f7ec66563a506eadb7482155d39f8a
+      fchl_skill.csv: 6b798ac6811e6a59b54664f4f72c2b755a0c84fe76cbd80bda1ee86c6fb69516
+      headline_comparison.csv: 8390e66371712293bf4f8c769a260b7e42bbc4fac4760fe9e7ce847c517c1996
+      quarter_block_intervals.csv: 36e59f8a0ecffb9c63e542e339ded76d5690b523d83c9d145b65ded63dd90b94
+      regime_deciles.csv: c6be5d96b294efbcd0fe9c17baa9e081d306a2f4b8d72e9d813ecb8d31533da8
+      regimes.csv: 968265251caf327a0e71df7b7ebca9aab725753e008ffbadc4094690eacec4a7
+      rule_outcomes.csv: afcc192799ef0f064634a865369eb097aa5eb663eefdff93746bcf6d0c9fef43
+  oot_scoring:
+    dir: data/interim/out_of_time_scoring/oot_v1
+    files_sha256:
+      agreement.csv: 413572d4faa7d1b609ba66da3fadd1bcd3bd9fb094f0a8234f45f081b2c95c08
+      counts.csv: 4ff47030532db2ea3fa3cabfb2d807a415edde42740a2b73f729e960bd014506
+      per_station.csv: 8db48a5ec0b8839c1be8ded01c0b0979343fadc8d65d9b9dcdff7d2290802df0
+      provenance.json: 19eea7c5c866c79b6c247267e3b99f564a153cafe2a18d4262837516e52b4dcd
+      rating_comparisons.csv: 23465a0d76a86f0dc961d92be06a179f34ac143d30ba1d99347d95d21489b5bb
+      rating_rows.csv: b902a21e82ed18c2e81432ca439233d6d9e9a7e0d9b90ad662c52558223ad4f0
+      results.csv: 5d8c440996f43ded7cbe6211db17ae892c2a34ba47138159d7ec8f2374adbeb0
+      spacecraft.csv: d6046ac12e89411332adacdf86d77cf27df9e681332b43c4afe4248bf8c95f95
+  e1:
+    dir: data/interim/extension/ext_v1/e1
+    list: sha256sums.txt
+    list_sha256: eeb4e6a539471ac077d6a552b37de2052d41f90db092d020659f9020c9aec7e6
+    files: [ext_e1_coefficients.csv, ext_e1_comparisons.csv, ext_e1_group_scores.csv, ext_e1_leave_year_out.csv, ext_e1_leave_year_out_group_scores.csv, ext_e1_leave_year_out_skill.csv, ext_e1_skill.csv]
+  e2:
+    dir: data/interim/extension/ext_v1/e2
+    list: sha256sums.txt
+    list_sha256: c2fce3923b78d483623c2a22d0c5c3a72e483701c91e5a8eff16be2ed4f8f6fb
+    files: [ext_e2_comparisons.csv, ext_e2_descriptors.csv, ext_e2_group_scores.csv]
+  e3:
+    dir: data/interim/extension/ext_v1/e3
+    list: sha256sums.txt
+    list_sha256: 9a694cd4c21c48167508d3e43334e5638268790723bd97c48795b0cd75afe092
+    files: [ext_e3_events.csv, ext_e3_scores.csv, ext_e3_summary.csv]
+  e3_oot:
+    dir: data/interim/extension/ext_v1/e3_oot
+    list: sha256sums.txt
+    list_sha256: 8e7a48828e1abb93e33b0322c4b95f9c0ca673ece08224b2d03f93ef972ffcf9
+    files: [ext_e3_oot_events.csv, ext_e3_oot_scores.csv, ext_e3_oot_summary.csv]
+  e4:
+    dir: data/interim/extension/ext_v1/e4
+    list: sha256sums.txt
+    list_sha256: 355842c426e70eb2f801874308220c80ab09530f6b414bb8834993d365c62b82
+    files: [ext_e4_coverage.csv, ext_e4_pools.csv, ext_e4_summary.csv, ext_e4_width.csv]
+  e5:
+    dir: data/interim/extension/ext_v1/e5
+    list: sha256sums.txt
+    list_sha256: 095621cf880c1a6dcf31aab01064f61142d771727b56c196147b5b25793afd26
+    files: []
+  e4_oot:
+    dir: data/interim/extension/ext_v1/e4_oot
+    list: sha256sums.txt
+    list_sha256: 5f52429bc27ae5f8ac81aa36db5852f896284bb2f9aa4c74554abdb5d353f473
+    files: [ext_e4_oot_coverage.csv, ext_e4_oot_pools.csv, ext_e4_oot_summary.csv, ext_e4_oot_width.csv]
+parts:
+  coverage_approval:
+    - part: coverage
+      source: table_inputs/audit/04i_coverage_long.csv
+      columns:
+        - [station_number, site_no, station]
+        - [series, target, coverage_series]
+        - [parameter_code, code]
+        - [year, year]
+        - [coverage, coverage]
+        - [slots_covered, slots_covered]
+        - [slots_expected, slots_expected]
+        - [overlap_slots, overlap_slots]
+        - [slot_minutes, interval_minutes]
+        - [sensors, sensors]
+      sort: [station_number, series, year]
+    - part: approval_2025
+      source: table_inputs/audit/06_provisional_report_year.csv
+      filter: {year: ["2025"]}
+      columns:
+        - [station_number, site_no, station]
+        - [parameter_code, parameter_code]
+        - [parameter, parameter_code, parameters]
+        - [year, year]
+        - [readings, rows]
+        - [provisional_readings, provisional_rows]
+        - [provisional_share, provisional_share]
+      sort: [station_number, parameter_code]
+    - part: approval_by_year
+      source: figure_inputs/audit/06_provisional_by_year.csv
+      columns:
+        - [parameter_code, parameter_code]
+        - [parameter, parameter_code, parameters]
+        - [year, year]
+        - [readings, rows]
+        - [provisional_readings, provisional_rows]
+        - [provisional_share, provisional_share]
+      sort: [parameter_code, year]
+  qc_counts:
+    - part: counts
+      source: table_inputs/audit/04h_qc_rule_counts.csv
+      columns:
+        - [qc_level, level, qc_levels]
+        - [station_number, site_no, station]
+        - [parameter_code, parameter_code]
+        - [parameter, parameter_code, parameters]
+        - [rule, rule, qc_rules]
+        - [values, rows]
+        - [flagged_values, flagged]
+      sort: [qc_level, station_number, parameter_code, rule]
+  sample_accounting:
+    - part: funnel
+      source: figure_inputs/audit/06_full_funnel.csv
+      filter: {period: [gate]}
+      columns:
+        - [target, target, targets]
+        - [station_number, site_no, station]
+        - [layer, site_layer, layer]
+        - [river_group, cv_group, group]
+        - [period, period, period]
+        - [scenes_extracted, scenes_extraction]
+        - [scenes_with_valid_pixels, scenes_valid]
+        - [scenes_with_reading, scenes_with_reading]
+        - [scene_rows_passing_quality_control, scenes_valid_target]
+      sort: [target, station_number]
+    - part: collapse
+      source: figure_inputs/audit/06e_op_station_target_counts.csv
+      columns:
+        - [target, target, targets]
+        - [station_number, site_no, station]
+        - [layer, site_layer, layer]
+        - [river_group, cv_group, group]
+        - [station_days_2018_2024, rows_gate]
+        - [rows_dropped_2018_2024, dropped_gate]
+        - [station_days_2025_onward, rows_sealed]
+        - [rows_dropped_2025_onward, dropped_sealed]
+      sort: [target, station_number]
+    - part: pooled
+      source: figure_inputs/audit/06e_op_unit_counts.csv
+      columns:
+        - [target, target, targets]
+        - [unit_of_analysis, unit, units_of_analysis]
+        - [layer, site_layer, layer]
+        - [rows_2018_2024, rows_gate]
+        - [station_days_2018_2024, station_days_gate]
+        - [stations, stations]
+        - [river_groups, groups]
+        - [evaluable_groups, evaluable_groups]
+        - [largest_group, largest_group, group]
+        - [largest_group_share, largest_group_share]
+        - [rows_2025_onward, rows_sealed]
+      sort: [target, unit_of_analysis, layer]
+    - part: effective_n
+      source: figure_inputs/audit/06e_op_effective_n_station.csv
+      columns:
+        - [target, target, targets]
+        - [unit_of_analysis, unit, units_of_analysis]
+        - [station_number, site_no, station]
+        - [layer, site_layer, layer]
+        - [river_group, cv_group, group]
+        - [rows_2018_2024, rows]
+        - [distinct_dates, dates]
+        - [close_pairs, close_pairs]
+        - [lag1_correlation, lag1_correlation]
+        - [lag1_correlation_clipped, lag1_correlation_used]
+        - [effective_sample_size, n_eff]
+      sort: [target, unit_of_analysis, station_number]
+    - part: effective_n_target
+      source: figure_inputs/audit/06e_op_effective_n_target.csv
+      columns:
+        - [target, target, targets]
+        - [unit_of_analysis, unit, units_of_analysis]
+        - [stations_included, scope, scopes]
+        - [stations, stations]
+        - [stations_with_effective_size, stations_with_n_eff]
+        - [rows_2018_2024, rows]
+        - [distinct_dates, dates]
+        - [lag1_correlation_min, lag1_correlation_min]
+        - [lag1_correlation_median, lag1_correlation_median]
+        - [lag1_correlation_max, lag1_correlation_max]
+        - [lag1_correlation_pair_weighted, lag1_correlation_pair_weighted]
+        - [lag1_correlation_clipped_pair_weighted, lag1_correlation_used_pair_weighted]
+        - [effective_sample_size, n_eff_sum]
+      sort: [target, unit_of_analysis, stations_included]
+    - part: variants
+      source: figure_inputs/audit/06_full_variant_counts.csv
+      columns:
+        - [factor, factor, variant_factors]
+        - [variant, level, variant_levels]
+        - [target, target, targets]
+        - [station_number, site_no, station]
+        - [layer, site_layer, layer]
+        - [river_group, cv_group, group]
+        - [available, available]
+        - [rows_2018_2024, rows_gate]
+        - [station_days_2018_2024, station_days_gate]
+      sort: [factor, variant, target, station_number]
+  tuning:
+    - part: b_convergence
+      source: convergence/convergence_groups.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [design, scenario, tuning_designs]
+        - [feature_set, feature_set, sets]
+        - [optimizations, units]
+        - [optimizations_with_bound_hit, units_any_parameter_at_bound]
+        - [n_estimators_at_lower_bound, n_estimators_at_low]
+        - [n_estimators_at_upper_bound, n_estimators_at_high]
+        - [max_features_at_lower_bound, max_features_at_low]
+        - [max_features_at_upper_bound, max_features_at_high]
+        - [max_iter_at_lower_bound, max_iter_at_low]
+        - [max_iter_at_upper_bound, max_iter_at_high]
+        - [learning_rate_at_lower_bound, learning_rate_at_low]
+        - [learning_rate_at_upper_bound, learning_rate_at_high]
+        - [max_leaf_nodes_at_lower_bound, max_leaf_nodes_at_low]
+        - [max_leaf_nodes_at_upper_bound, max_leaf_nodes_at_high]
+        - [min_samples_leaf_at_lower_bound, min_samples_leaf_at_low]
+        - [min_samples_leaf_at_upper_bound, min_samples_leaf_at_high]
+        - [best_trial_number_median, best_trial_number_median]
+        - [best_trial_number_max, best_trial_number_max]
+        - [best_objective_after_10_trials_median, best_so_far_after_10_median]
+        - [best_objective_after_25_trials_median, best_so_far_after_25_median]
+        - [best_objective_after_50_trials_median, best_so_far_after_50_median]
+        - [failed_trials, failed_trials]
+        - [trial_seconds_median, trial_seconds_median]
+        - [trial_seconds_p95, trial_seconds_p95]
+        - [trial_seconds_max, trial_seconds_max]
+        - [trial_seconds_total, trial_seconds_total]
+      sort: [target, learner, design, feature_set]
+    - part: c_bound_gap
+      source: figure_inputs/bound_diagnostic/part_c_units.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [design, scenario, tuning_designs]
+        - [feature_set, feature_set, sets]
+        - [held_out_fold, fold, fold]
+        - [fold_class, fold_class, fold_classes]
+        - [best_trial_number, best_trial_number]
+        - [best_objective, best_objective]
+        - [best_trial_at_bound, best_any_parameter_at_bound]
+        - [interior_trials, interior_trials]
+        - [best_interior_objective, best_interior_objective]
+        - [bound_gap, bound_gap]
+      sort: [target, learner, design, feature_set, held_out_fold]
+  group_results:
+    - part: scores
+      source: headline/fold_scores.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [river_group, cv_group, group]
+        - [reference, reference, sets]
+        - [feature_set, model, sets]
+        - [held_out_rows, test_rows]
+        - [mse_feature_set, mse_model]
+        - [mse_reference, mse_reference]
+        - [skill, skill]
+        - [delta, delta]
+        - [included, included]
+        - [below_30_rows, flag_below_min_rows]
+      sort: [target, learner, river_group, reference, feature_set]
+    - part: intervals
+      sort: [target, learner, river_group, block_rule]
+      sources:
+        - source: headline/month_block_intervals.csv
+          columns:
+            - [target, target, targets]
+            - [learner, learner, learners]
+            - [river_group, cv_group, group]
+            - [feature_set, model, sets]
+            - [reference, reference, sets]
+            - [block_rule, "=month", block_rules]
+            - [held_out_rows, test_rows]
+            - [blocks, blocks]
+            - [delta, delta]
+            - [interval_lower, interval_lower]
+            - [interval_upper, interval_upper]
+            - [included, included]
+            - [below_30_rows, flag_below_min_rows]
+        - source: sensitivity/quarter_block_intervals.csv
+          columns:
+            - [target, target, targets]
+            - [learner, learner, learners]
+            - [river_group, group, group]
+            - [feature_set, model, sets]
+            - [reference, reference, sets]
+            - [block_rule, block_rule, block_rules]
+            - [held_out_rows, test_rows]
+            - [blocks, blocks]
+            - [delta, delta]
+            - [interval_lower, interval_lower]
+            - [interval_upper, interval_upper]
+            - [included, included]
+            - [below_30_rows, flag_below_min_rows]
+    - part: effective_n
+      source: headline/n_eff.csv
+      columns:
+        - [target, target, targets]
+        - [version, version, n_eff_versions]
+        - [learner, learner, learners]
+        - [reference, reference, sets]
+        - [river_group, cv_group, group]
+        - [stations, stations]
+        - [stations_with_effective_size, stations_with_n_eff]
+        - [effective_sample_size, n_eff]
+        - [effective_size_status, n_eff_status, n_eff_status]
+        - [below_30_effective, flag_low_n_eff]
+        - [seeds_averaged, seeds_averaged]
+        - [upper_bound_if_stations_dependent, upper_bound_if_dependent]
+      sort: [target, version, learner, river_group]
+    - part: raw_scale_turbidity
+      source: headline/raw_scale_turbidity.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [feature_set, model, sets]
+        - [river_group, cv_group, group]
+        - [held_out_rows, test_rows]
+        - [rmse_fnu, rmse]
+        - [mae_fnu, mae]
+        - [bias_fnu, bias]
+        - [nash_sutcliffe_efficiency, nse]
+        - [seeds_combined, seeds_combined]
+      sort: [learner, river_group, feature_set]
+  regimes:
+    - part: a_sides
+      source: sensitivity/regimes.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [side, side, sides]
+        - [threshold_fnu, threshold_fnu]
+        - [held_out_rows, rows]
+        - [rows_at_threshold, rows_at_threshold]
+        - [groups_with_rows, groups_with_rows]
+        - [groups_resampled, groups_resampled]
+        - [log_error_full, log_error_Full]
+        - [log_error_full_interval_lower, log_error_Full_interval_lower]
+        - [log_error_full_interval_upper, log_error_Full_interval_upper]
+        - [log_error_r, log_error_R]
+        - [log_error_r_interval_lower, log_error_R_interval_lower]
+        - [log_error_r_interval_upper, log_error_R_interval_upper]
+        - [delta, delta]
+        - [interval_lower, delta_interval_lower]
+        - [interval_upper, delta_interval_upper]
+        - [bias_full, bias_Full]
+        - [bias_full_interval_lower, bias_Full_interval_lower]
+        - [bias_full_interval_upper, bias_Full_interval_upper]
+        - [bias_r, bias_R]
+        - [bias_r_interval_lower, bias_R_interval_lower]
+        - [bias_r_interval_upper, bias_R_interval_upper]
+        - [replicates, replicates]
+        - [dropped_replicates, dropped_replicates]
+        - [replicate_rows_minimum, replicate_rows_minimum]
+        - [replicate_rows_5th_percentile, replicate_rows_5th_percentile]
+        - [minimum_rows, min_rows]
+      sort: [side, learner]
+    - part: b_deciles
+      source: sensitivity/regime_deciles.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [decile, decile]
+        - [decile_lower_fnu, edge_lower_fnu]
+        - [decile_upper_fnu, edge_upper_fnu]
+        - [held_out_rows, rows]
+        - [log_error_full, log_error_Full]
+        - [log_error_r, log_error_R]
+        - [delta, delta]
+        - [bias_full, bias_Full]
+        - [bias_r, bias_R]
+        - [minimum_rows, min_rows]
+      sort: [learner, decile]
+  sensitivity:
+    - part: comparisons
+      sort: [analysis, target, learner, comparison_role, model]
+      sources:
+        - source: headline/comparisons.csv
+          columns:
+            - [analysis, "=headline", sensitivity_analyses]
+            - [grouping, "=cv_group", group_columns]
+            - [target, target, targets]
+            - [learner, learner, learners]
+            - [comparison_role, role, sensitivity_roles]
+            - [model, model, sets]
+            - [reference, reference, sets]
+            - [held_out_rows, test_rows]
+            - [groups_included, wins_denominator]
+            - [included_groups, included_groups, group_list]
+            - [mean_delta, mean_delta]
+            - [interval_lower, interval_lower]
+            - [interval_upper, interval_upper]
+            - [confidence_level, confidence_level]
+            - [gain, gain]
+            - [groups_won, wins]
+            - [worst_group, worst_group_group, group]
+            - [worst_group_delta, worst_group_delta]
+            - [worst_group_skill, worst_group_skill]
+            - [worst_group_held_out_rows, worst_group_test_rows]
+            - [jackknife_least_negative_mean_delta, jackknife_max]
+            - [sign_flip_p_value, sign_flip_p_value]
+            - [model_worse_than_reference, full_worse]
+            - [groups_with_all_data_hyperparameters, "="]
+            - [rows_differ_from_headline, "="]
+        - source: sensitivity/comparisons.csv
+          columns:
+            - [analysis, scenario, sensitivity_analyses]
+            - [grouping, group_column, group_columns]
+            - [target, target, targets]
+            - [learner, learner, learners]
+            - [comparison_role, role, sensitivity_roles]
+            - [model, model, sets]
+            - [reference, reference, sets]
+            - [held_out_rows, test_rows]
+            - [groups_included, wins_denominator]
+            - [included_groups, included_groups, group_list]
+            - [mean_delta, mean_delta]
+            - [interval_lower, interval_lower]
+            - [interval_upper, interval_upper]
+            - [confidence_level, confidence_level]
+            - [gain, gain]
+            - [groups_won, wins]
+            - [worst_group, worst_group_group, group]
+            - [worst_group_delta, worst_group_delta]
+            - [worst_group_skill, worst_group_skill]
+            - [worst_group_held_out_rows, worst_group_test_rows]
+            - [jackknife_least_negative_mean_delta, jackknife_max]
+            - [sign_flip_p_value, sign_flip_p_value]
+            - [model_worse_than_reference, full_worse]
+            - [groups_with_all_data_hyperparameters, groups_with_frozen_hyperparameters, group_list]
+            - [rows_differ_from_headline, headline_flag, headline_rows]
+    - part: rule_outcomes
+      sort: [analysis, target]
+      sources:
+        - source: headline/labels.csv
+          columns:
+            - [analysis, "=headline", sensitivity_analyses]
+            - [grouping, "=cv_group", group_columns]
+            - [target, target, targets]
+            - [compared_sets, evidence_comparison, comparisons]
+            - [rule_outcome_random_forest, label, rule_outcome]
+            - [mean_delta_random_forest, evidence_mean_delta]
+            - [interval_lower_random_forest, evidence_interval_lower]
+            - [interval_upper_random_forest, evidence_interval_upper]
+            - [gain_random_forest, evidence_gain]
+            - [groups_won_random_forest, evidence_wins]
+            - [groups_included_random_forest, evidence_wins_denominator]
+            - [jackknife_least_negative_mean_delta_random_forest, evidence_jackknife_max]
+            - [sign_flip_p_value_random_forest, evidence_sign_flip_p_value]
+            - [rule_outcome_gradient_boosting, robustness_label, rule_outcome]
+            - [mean_delta_gradient_boosting, robustness_evidence_mean_delta]
+            - [interval_lower_gradient_boosting, robustness_evidence_interval_lower]
+            - [interval_upper_gradient_boosting, robustness_evidence_interval_upper]
+            - [gain_gradient_boosting, robustness_evidence_gain]
+            - [groups_won_gradient_boosting, robustness_evidence_wins]
+            - [groups_included_gradient_boosting, robustness_evidence_wins_denominator]
+            - [gain_threshold_sensitivity, sensitivity_gain_threshold]
+            - [rule_outcome_with_gain_threshold_sensitivity, sensitivity_label, rule_outcome]
+        - source: sensitivity/rule_outcomes.csv
+          columns:
+            - [analysis, scenario, sensitivity_analyses]
+            - [grouping, group_column, group_columns]
+            - [target, target, targets]
+            - [compared_sets, compared_sets, comparisons]
+            - [rule_outcome_random_forest, rule_outcome, rule_outcome]
+            - [mean_delta_random_forest, evidence_mean_delta]
+            - [interval_lower_random_forest, evidence_interval_lower]
+            - [interval_upper_random_forest, evidence_interval_upper]
+            - [gain_random_forest, evidence_gain]
+            - [groups_won_random_forest, evidence_wins]
+            - [groups_included_random_forest, evidence_wins_denominator]
+            - [jackknife_least_negative_mean_delta_random_forest, evidence_jackknife_max]
+            - [sign_flip_p_value_random_forest, evidence_sign_flip_p_value]
+            - [rule_outcome_gradient_boosting, robustness_rule_outcome, rule_outcome]
+            - [mean_delta_gradient_boosting, robustness_evidence_mean_delta]
+            - [interval_lower_gradient_boosting, robustness_evidence_interval_lower]
+            - [interval_upper_gradient_boosting, robustness_evidence_interval_upper]
+            - [gain_gradient_boosting, robustness_evidence_gain]
+            - [groups_won_gradient_boosting, robustness_evidence_wins]
+            - [groups_included_gradient_boosting, robustness_evidence_wins_denominator]
+            - [gain_threshold_sensitivity, sensitivity_gain_threshold]
+            - [rule_outcome_with_gain_threshold_sensitivity, threshold_sensitivity_rule_outcome, rule_outcome]
+    - part: differences
+      source: sensitivity/headline_comparison.csv
+      columns:
+        - [analysis, scenario, sensitivity_analyses]
+        - [grouping, group_column, group_columns]
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [statistic, statistic, statistics]
+        - [model, model, sets]
+        - [reference, reference, sets]
+        - [headline_model, headline_model, sets]
+        - [headline_reference, headline_reference, sets]
+        - [sensitivity_value, sensitivity]
+        - [headline_value, headline]
+        - [difference, difference]
+        - [common_groups, common_groups]
+        - [common_group_names, common_group_names, group_list]
+        - [group_match_rule, match_rule, match_rules]
+        - [rows_compared_with_headline, headline_rows, headline_rows]
+      sort: [analysis, target, learner, statistic, reference, model]
+  oot_main:
+    - part: rows
+      source: oot_scoring/counts.csv
+      columns:
+        - [target, target, targets]
+        - [scenario, code_name, scenario_code]
+        - [test_rows, rows]
+        - [test_rows_2025, rows_2025]
+        - [test_rows_2026, rows_2026]
+        - [river_groups, groups]
+        - [groups_included, groups_included]
+        - [groups_below_30_rows, groups_below_min_rows, group_list]
+        - [rows_without_approval_code, missing_approval_rows]
+      sort: [target, scenario]
+    - part: results
+      source: oot_scoring/results.csv
+      columns:
+        - [target, target, targets]
+        - [scenario, code_name, scenario_code]
+        - [learner, learner, learners]
+        - [statistic, statistic, oot_statistics]
+        - [mean_delta, mean_delta]
+        - [interval_lower, interval_lower]
+        - [interval_upper, interval_upper]
+        - [confidence_level, confidence_level]
+        - [gain, gain]
+        - [pooled_delta, pooled_delta_secondary]
+        - [test_rows, test_rows]
+        - [included_groups, included_groups, group_list]
+        - [excluded_groups, excluded_groups, group_list]
+        - [blocks, blocks]
+      sort: [target, scenario, learner]
+    - part: agreement
+      source: oot_scoring/agreement.csv
+      columns:
+        - [target, target, targets]
+        - [scenario, code_name, scenario_code]
+        - [learner, learner, learners]
+        - [agreement_with_cross_validation, tag, agreement]
+        - [mean_delta, mean_delta]
+        - [interval_lower, interval_lower]
+        - [interval_upper, interval_upper]
+        - [gain, gain]
+      sort: [target, scenario]
+  oot_spacecraft:
+    - part: null
+      source: oot_scoring/spacecraft.csv
+      columns:
+        - [target, target, targets]
+        - [scenario, code_name, scenario_code]
+        - [learner, learner, learners]
+        - [spacecraft, spacecraft, spacecraft]
+        - [test_rows, rows]
+        - [pooled_delta, pooled_delta]
+        - [training_note, training_note]
+      sort: [target, scenario, learner, spacecraft]
+  oot_station:
+    - part: null
+      source: oot_scoring/per_station.csv
+      columns:
+        - [target, target, targets]
+        - [scenario, code_name, scenario_code]
+        - [learner, learner, learners]
+        - [station_number, site_no, station]
+        - [test_rows, test_rows]
+        - [mse_full, mse_model]
+        - [mse_r, mse_reference]
+        - [delta, delta]
+      sort: [target, scenario, learner, station_number]
+  oot_rating:
+    - part: comparisons
+      source: oot_scoring/rating_comparisons.csv
+      columns:
+        - [target, target, targets]
+        - [scenario, code_name, scenario_code]
+        - [learner, learner, learners]
+        - [rating_option, option, rating_options]
+        - [option_role, option_role, rating_roles]
+        - [comparison, comparison, comparisons]
+        - [mean_delta, mean_delta]
+        - [interval_lower, interval_lower]
+        - [interval_upper, interval_upper]
+        - [confidence_level, confidence_level]
+        - [gain, gain]
+        - [pooled_delta, pooled_delta_secondary]
+        - [test_rows, test_rows]
+        - [rows_with_rating, rows_with_rating]
+        - [rows_without_rating, rows_without_rating]
+        - [included_groups, included_groups, group_list]
+        - [excluded_groups, excluded_groups, group_list]
+      sort: [target, scenario, learner, rating_option, comparison]
+    - part: stations
+      source: oot_scoring/rating_rows.csv
+      columns:
+        - [target, target, targets]
+        - [scenario, code_name, scenario_code]
+        - [rating_option, option, rating_options]
+        - [station_number, site_no, station]
+        - [test_rows, rows]
+        - [rows_with_rating, rows_with_rating]
+        - [rows_without_rating, rows_without_rating]
+        - [extrapolated_rows, extrapolated_rows]
+        - [extrapolated_share, extrapolated_share]
+      sort: [target, scenario, rating_option, station_number]
+  fchl_kansas:
+    - part: pooled
+      source: sensitivity/fchl_results.csv
+      columns:
+        - [scheme, scheme, schemes]
+        - [learner, learner, learners]
+        - [model, "=Full", sets]
+        - [reference, "=R", sets]
+        - [pooled_delta, mean_delta]
+        - [interval_lower, interval_lower]
+        - [interval_upper, interval_upper]
+        - [confidence_level, confidence_level]
+        - [gain, gain]
+        - [blocks, blocks]
+        - [held_out_rows, test_rows]
+      sort: [scheme, learner]
+    - part: stations
+      source: sensitivity/fchl_per_station.csv
+      columns:
+        - [scheme, scheme, schemes]
+        - [learner, learner, learners]
+        - [station_number, site_no, station]
+        - [held_out_rows, test_rows]
+        - [mse_full, mse_model]
+        - [mse_r, mse_reference]
+        - [delta, delta]
+      sort: [scheme, learner, station_number]
+    - part: skill
+      source: sensitivity/fchl_skill.csv
+      columns:
+        - [scheme, scheme, schemes]
+        - [learner, learner, learners]
+        - [model_kind, model_kind, model_kinds]
+        - [reference, reference, sets]
+        - [feature_set, model, sets]
+        - [held_out_rows, test_rows]
+        - [mse_feature_set, mse_model]
+        - [mse_reference, mse_reference]
+        - [skill, macro_skill]
+      sort: [scheme, learner, reference, feature_set]
+  ladder:
+    - part: skill
+      source: ladder/skill_summary.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [scheme, scheme, schemes]
+        - [split_seed, split_seed]
+        - [comparison_role, role, roles]
+        - [reference, reference, sets]
+        - [feature_set, model, sets]
+        - [macro_skill, macro_skill]
+        - [median_group_skill, median_group_skill]
+        - [pooled_skill, pooled_skill_secondary]
+        - [mean_delta, mean_delta]
+        - [gain, gain]
+        - [groups_won, wins]
+        - [groups_included, wins_denominator]
+        - [worst_group, worst_group_group, group]
+        - [worst_group_skill, worst_group_skill]
+        - [worst_group_delta, worst_group_delta]
+        - [held_out_rows, test_rows]
+      sort: [target, learner, scheme, split_seed, reference, feature_set]
+    - part: inflation
+      source: ladder/inflation.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [decomposition, decomposition, schemes]
+        - [component, component, inflation_components]
+        - [compared_schemes, pair, inflation_pairs]
+        - [leakier_scheme, leaky, schemes]
+        - [less_leaky_scheme, less_leaky, schemes]
+        - [statistic, statistic, statistics]
+        - [feature_set, model, sets]
+        - [reference, reference, sets]
+        - [comparison_role, role, roles]
+        - [split_seed_summary, split_seed_summary, seed_summaries]
+        - [value, value]
+        - [interval_lower, interval_lower]
+        - [interval_upper, interval_upper]
+        - [groups_in_every_scheme, groups_intersection]
+        - [included_groups, included_groups, group_list]
+        - [additivity_claimed, additivity_claimed]
+        - [additivity_residual, additivity_residual]
+      sort: [target, learner, decomposition, statistic, reference, feature_set, component, split_seed_summary]
+    - part: split_seeds
+      source: ladder/split_seed_spread.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [scheme, scheme, schemes]
+        - [comparison_role, role, roles]
+        - [reference, reference, sets]
+        - [feature_set, model, sets]
+        - [statistic, statistic, statistics]
+        - [split_seed_summary, split_seed_summary, seed_summaries]
+        - [value, value]
+      sort: [target, learner, statistic, reference, feature_set, split_seed_summary]
+    - part: conventional
+      source: ladder/conventional_metrics.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [scheme, scheme, schemes]
+        - [split_seed, split_seed]
+        - [split_seed_summary, split_seed_summary, seed_summaries]
+        - [feature_set, model, sets]
+        - [scale, scale, scales]
+        - [metric_unit, scale_name, scale_units]
+        - [aggregation, level, levels]
+        - [river_group, cv_group, fold]
+        - [held_out_rows, test_rows]
+        - [rmse, rmse]
+        - [mae, mae]
+        - [r_squared, r_squared]
+        - [variance_observed, variance_observed]
+      sort: [target, learner, scheme, split_seed, scale, aggregation, river_group, feature_set]
+    - part: years
+      source: ladder/year_supplement.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [scheme, scheme, schemes]
+        - [comparison_role, role, roles]
+        - [reference, reference, sets]
+        - [feature_set, model, sets]
+        - [aggregation, level, levels]
+        - [held_out_year, held_out_year, fold]
+        - [held_out_rows, test_rows]
+        - [mse_feature_set, mse_model]
+        - [mse_reference, mse_reference]
+        - [skill, skill]
+        - [delta, delta]
+        - [included, included]
+        - [below_30_rows, flag_below_min_rows]
+      sort: [target, learner, reference, feature_set, held_out_year]
+  classic_retrievals:
+    - part: comparisons
+      sort: [scheme, learner, reference, model]
+      sources:
+        - source: e1/ext_e1_comparisons.csv
+          columns: &e1_comparison
+            - [target, target, targets]
+            - [scheme, scheme, schemes]
+            - [learner, learner, learners]
+            - [model, model, sets]
+            - [reference, reference, sets]
+            - [mean_delta, mean_delta]
+            - [interval_lower, interval_lower]
+            - [interval_upper, interval_upper]
+            - [confidence_level, confidence_level]
+            - [gain, gain]
+            - [groups_won, wins]
+            - [groups_included, wins_denominator]
+            - [held_out_rows, test_rows]
+        - source: e1/ext_e1_leave_year_out.csv
+          columns: *e1_comparison
+    - part: skill
+      sort: [scheme, learner, feature_set]
+      sources:
+        - source: e1/ext_e1_skill.csv
+          columns: &e1_skill
+            - [target, target, targets]
+            - [scheme, scheme, schemes]
+            - [learner, learner, learners]
+            - [feature_set, model, sets]
+            - [reference, reference, sets]
+            - [macro_skill, macro_skill]
+            - [median_group_skill, median_group_skill]
+            - [pooled_skill, pooled_skill_secondary]
+            - [groups_won, wins]
+            - [groups_included, wins_denominator]
+            - [worst_group, worst_group_group, group]
+            - [worst_group_skill, worst_group_skill]
+            - [worst_group_delta, worst_group_delta]
+            - [held_out_rows, test_rows]
+        - source: e1/ext_e1_leave_year_out_skill.csv
+          columns: *e1_skill
+    - part: group_scores
+      sort: [scheme, learner, river_group, reference, feature_set]
+      sources:
+        - source: e1/ext_e1_group_scores.csv
+          columns: &e1_groups
+            - [target, target, targets]
+            - [scheme, scheme, schemes]
+            - [learner, learner, learners]
+            - [river_group, cv_group, group]
+            - [feature_set, model, sets]
+            - [reference, reference, sets]
+            - [held_out_rows, test_rows]
+            - [mse_feature_set, mse_model]
+            - [mse_reference, mse_reference]
+            - [skill, skill]
+            - [delta, delta]
+            - [included, included]
+            - [below_30_rows, flag_below_min_rows]
+        - source: e1/ext_e1_leave_year_out_group_scores.csv
+          columns: *e1_groups
+    - part: coefficients
+      source: e1/ext_e1_coefficients.csv
+      columns:
+        - [target, target, targets]
+        - [scheme, scheme, schemes]
+        - [held_out_fold, fold, fold]
+        - [form, form, sets]
+        - [training_rows, train_rows]
+        - [held_out_rows, test_rows]
+        - [intercept, intercept]
+        - [slope, slope]
+        - [design_rank, rank]
+        - [condition_number, condition_number]
+        - [training_rows_red_branch, train_rows_red]
+        - [training_rows_blend, train_rows_blend]
+        - [training_rows_near_infrared_branch, train_rows_nir]
+        - [held_out_rows_red_branch, test_rows_red]
+        - [held_out_rows_blend, test_rows_blend]
+        - [held_out_rows_near_infrared_branch, test_rows_nir]
+      sort: [scheme, held_out_fold, form]
+  site_descriptors:
+    - part: descriptors
+      source: e2/ext_e2_descriptors.csv
+      columns:
+        - [station_number, site_no, station]
+        - [river_group, cv_group, group]
+        - [log10_drainage_area, log10_drainage_area]
+        - [regulated, regulated]
+        - [log10_width_pixels, log10_pixels_across]
+      sort: [station_number]
+    - part: comparisons
+      source: e2/ext_e2_comparisons.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [comparison_role, role, roles]
+        - [model, model, sets]
+        - [reference, reference, sets]
+        - [mean_delta, mean_delta]
+        - [interval_lower, interval_lower]
+        - [interval_upper, interval_upper]
+        - [confidence_level, confidence_level]
+        - [gain, gain]
+        - [groups_won, wins]
+        - [groups_included, wins_denominator]
+        - [held_out_rows, test_rows]
+      sort: [target, learner, comparison_role]
+    - part: group_scores
+      source: e2/ext_e2_group_scores.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [comparison_role, role, roles]
+        - [model, model, sets]
+        - [reference, reference, sets]
+        - [river_group, cv_group, group]
+        - [held_out_rows, test_rows]
+        - [mse_model, mse_model]
+        - [mse_reference, mse_reference]
+        - [skill, skill]
+        - [delta, delta]
+      sort: [target, learner, comparison_role, river_group]
+  events_cv:
+    - part: events
+      source: e3/ext_e3_events.csv
+      columns: &e3_events
+        - [target, target, targets]
+        - [threshold, threshold]
+        - [threshold_unit, unit, event_units]
+        - [river_group, cv_group, group]
+        - [held_out_rows, test_rows]
+        - [events, events]
+        - [non_events, non_events]
+        - [evaluable, evaluable]
+      sort: [target, threshold, river_group]
+    - part: scores
+      source: e3/ext_e3_scores.csv
+      columns: &e3_scores
+        - [target, target, targets]
+        - [threshold, threshold]
+        - [learner, learner, learners]
+        - [model, model, sets]
+        - [river_group, cv_group, group]
+        - [held_out_rows, test_rows]
+        - [events, events]
+        - [hit_rate, hit_rate]
+        - [hit_rate_seeds_averaged, hit_rate_seeds_averaged]
+        - [hit_rate_undefined_seeds, hit_rate_not_defined_seeds]
+        - [false_alarm_ratio, false_alarm_ratio]
+        - [false_alarm_ratio_seeds_averaged, false_alarm_ratio_seeds_averaged]
+        - [false_alarm_ratio_undefined_seeds, false_alarm_ratio_not_defined_seeds]
+        - [auc, auc]
+        - [auc_seeds_averaged, auc_seeds_averaged]
+        - [auc_undefined_seeds, auc_not_defined_seeds]
+      sort: [target, threshold, learner, river_group, model]
+    - part: summary
+      source: e3/ext_e3_summary.csv
+      columns: &e3_summary
+        - [target, target, targets]
+        - [threshold, threshold]
+        - [learner, learner, learners]
+        - [metric, metric, event_metrics]
+        - [model, first, sets]
+        - [reference, second, sets]
+        - [evaluable_groups, evaluable_groups]
+        - [groups_used, groups_used]
+        - [groups_undefined, groups_not_defined]
+        - [mean_model, macro_first]
+        - [mean_reference, macro_second]
+        - [difference, difference]
+        - [groups_model_higher, groups_first_higher]
+        - [groups, groups, group_list]
+      sort: [target, threshold, learner, metric]
+  events_oot:
+    - part: events
+      source: e3_oot/ext_e3_oot_events.csv
+      columns:
+        - [row_set, row_set, event_row_sets]
+        - [scenario, scenario, scenario_name]
+        - [target, target, targets]
+        - [threshold, threshold]
+        - [threshold_unit, unit, event_units]
+        - [river_group, cv_group, group]
+        - [test_rows, test_rows]
+        - [events, events]
+        - [non_events, non_events]
+        - [evaluable, evaluable]
+        - [rows_without_rating, rows_without_rating]
+      sort: [row_set, target, threshold, river_group]
+    - part: scores
+      source: e3_oot/ext_e3_oot_scores.csv
+      columns:
+        - [row_set, row_set, event_row_sets]
+        - [target, target, targets]
+        - [threshold, threshold]
+        - [learner, learner, learners]
+        - [model, model, sets]
+        - [river_group, cv_group, group]
+        - [test_rows, test_rows]
+        - [events, events]
+        - [hit_rate, hit_rate]
+        - [hit_rate_seeds_averaged, hit_rate_seeds_averaged]
+        - [hit_rate_undefined_seeds, hit_rate_not_defined_seeds]
+        - [false_alarm_ratio, false_alarm_ratio]
+        - [false_alarm_ratio_seeds_averaged, false_alarm_ratio_seeds_averaged]
+        - [false_alarm_ratio_undefined_seeds, false_alarm_ratio_not_defined_seeds]
+        - [auc, auc]
+        - [auc_seeds_averaged, auc_seeds_averaged]
+        - [auc_undefined_seeds, auc_not_defined_seeds]
+      sort: [row_set, target, threshold, learner, river_group, model]
+    - part: summary
+      source: e3_oot/ext_e3_oot_summary.csv
+      columns:
+        - [row_set, row_set, event_row_sets]
+        - [target, target, targets]
+        - [threshold, threshold]
+        - [learner, learner, learners]
+        - [metric, metric, event_metrics]
+        - [model, first, sets]
+        - [reference, second, sets]
+        - [evaluable_groups, evaluable_groups]
+        - [groups_used, groups_used]
+        - [groups_undefined, groups_not_defined]
+        - [mean_model, macro_first]
+        - [mean_reference, macro_second]
+        - [difference, difference]
+        - [groups_model_higher, groups_first_higher]
+        - [groups, groups, group_list]
+      sort: [row_set, target, threshold, learner, metric, reference, model]
+  intervals_cv:
+    - part: summary
+      source: e4/ext_e4_summary.csv
+      columns: &e4_summary
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [feature_set, feature_set, sets]
+        - [nominal_level, level]
+        - [method, method, interval_methods]
+        - [pooled_coverage, pooled_coverage]
+        - [pooled_mean_width, pooled_mean_width]
+        - [mean_coverage_over_groups, macro_coverage_included_groups]
+        - [groups_included, included_groups]
+        - [groups_more_than_0_05_below_level, groups_below_nominal_minus_margin]
+      sort: [target, learner, nominal_level, method, feature_set]
+    - part: coverage
+      source: e4/ext_e4_coverage.csv
+      columns: &e4_coverage
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [feature_set, feature_set, sets]
+        - [nominal_level, level]
+        - [method, method, interval_methods]
+        - [river_group, cv_group, group]
+        - [held_out_rows, test_rows]
+        - [coverage, coverage]
+        - [mean_width, mean_width]
+        - [seeds_averaged, seeds_averaged]
+        - [unbounded_half_widths, infinite_half_widths]
+      sort: [target, learner, nominal_level, method, feature_set, river_group]
+    - part: width
+      source: e4/ext_e4_width.csv
+      columns: &e4_width
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [nominal_level, level]
+        - [method, method, interval_methods]
+        - [river_group, cv_group, fold]
+        - [mean_width_r, mean_width_R]
+        - [mean_width_full, mean_width_Full]
+        - [width_ratio_full_to_r, width_ratio_Full_over_R]
+        - [seeds_averaged, seeds_averaged]
+      sort: [target, learner, nominal_level, method, river_group]
+    - part: pools
+      source: e4/ext_e4_pools.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [feature_set, feature_set, sets]
+        - [held_out_group, outer_fold, group]
+        - [seed, seed]
+        - [pool_rows, pool_rows]
+        - [bin_rows, bin_rows]
+      sort: [target, learner, feature_set, held_out_group, seed]
+  intervals_oot:
+    - part: summary
+      source: e4_oot/ext_e4_oot_summary.csv
+      columns: *e4_summary
+      sort: [target, learner, nominal_level, method, feature_set]
+    - part: coverage
+      source: e4_oot/ext_e4_oot_coverage.csv
+      columns: *e4_coverage
+      sort: [target, learner, nominal_level, method, feature_set, river_group]
+    - part: width
+      source: e4_oot/ext_e4_oot_width.csv
+      columns: *e4_width
+      sort: [target, learner, nominal_level, method, river_group]
+    - part: pools
+      source: e4_oot/ext_e4_oot_pools.csv
+      columns:
+        - [target, target, targets]
+        - [learner, learner, learners]
+        - [feature_set, feature_set, sets]
+        - [seed, seed]
+        - [pool_rows, pool_rows]
+        - [bin_rows, bin_rows]
+        - [distinct_rows_in_pool, pool_distinct_rows]
+        - [largest_repeat_of_a_row, pool_row_repeat_max]
+      sort: [target, learner, feature_set, seed]
+modelling_rows: {full: Full, without_24h_change: R0}
+screening:
+  not_selected: not selected
+  list_columns: [turbidity_estimated_years, dissolved_oxygen_estimated_years]
+  columns:
+    station_number: site
+    station_name: station
+    state: state
+    census_region: region
+    drainage_area_sq_mi: drainage_area_sqmi
+    width_pixels: pixels_across
+    under_5_pixels: under_min_pixels_across
+    passes_width_rule: pass_width_10px
+    gauge_near_water: gauge_near_water
+    water_share_of_circle: water_share
+    lake_or_estuary_flag: lake_like
+    turbidity_coverage_2025: turb_cov_2025
+    passes_2025_turbidity_rule: pass_turbidity_cov
+    training_years_turbidity: train_years_turbidity
+    training_years_dissolved_oxygen: train_years_do
+    training_years_chlorophyll_fluorescence: train_years_fchl
+    training_years_estimated_as_missing: train_years_conservative
+    passes_training_year_rule: pass_overlap_conservative
+    coverage_estimated: coverage_estimated
+    turbidity_estimated_years: turbidity_estimated_years
+    dissolved_oxygen_estimated_years: dissolved_oxygen_estimated_years
+    chlorophyll_fluorescence_record_before_2025: fchl_before_2025
+    caveat: caveat
+    caveat_reason: caveat_reason
+    eligible_turbidity: target_turbidity_ok
+    eligible_dissolved_oxygen: target_do_ok
+    eligible_chlorophyll_fluorescence: target_fchl_ok
+qc_rule_order: [value_null, unreliable_qualifier, physical_limit, temperature_zero_run, turbidity_ceiling, flatline, negative_discharge_stage]
+qc_rule_texts:
+  empty: "no setting; applies to every parameter"
+  qualifiers: "qualifiers {words}"
+  minimum: "{code} at least {low}"
+  range: "{code} from {low} to {high}"
+  zero_run: "{code}: runs of at least {values} values of exactly {value}; a run ends at a gap longer than {gap} median sampling intervals"
+  no_ceiling: "no ceiling listed; high readings kept"
+  flatline: "{code}: identical values over more than {hours} h"
+  negative: "{codes} below zero; counted, never excluded"
+tuning_settings: [trials, startup_trials, seed, sampler, pruner]
+sufficiency:
+  criteria:
+    pooled_rows: pooled rows
+    fchl_pooled_rows: pooled rows, four Kansas River stations
+    evaluable_groups: evaluable river groups
+    largest_group_share: largest group share
+    stations_with_30_rows: stations with at least 30 rows
+    overall: all criteria
+    regime_rows: "informational: rows at or above 200 FNU"
+    approved_rows: "informational: approved-only rows, 2025 onward"
+  thresholds:
+    pooled_rows: "met at {go_pooled_min_rows} or more; not met below {no_go_pooled_below_rows}"
+    evaluable_groups: "met at {required} or more (the larger of {go_groups_floor} and 75% of groups with primary stations); not met below {no_go_groups_below}"
+    largest_group_share: "met at {share_percent}% or less"
+    stations_with_30_rows: "met at {fchl_go_min_stations} or more; otherwise exploratory"
+    fchl_pooled_rows: "met at {fchl_go_pooled_min_rows} or more; otherwise exploratory"
+    regime_rows: "met at {regime_min} or more"
+    approved_rows: "met at {approved_min} or more"
+  outcome_words: {met: met, not_met: not met}
+  document_header: [Target, Criterion, Threshold, Scene-level value, One row per overpass value, Scene-level outcome, One row per overpass outcome, Governing outcome]
+stations_document:
+  with_classes: false
+  header: [Station, Name, State, Census region, Layer, River, HUC4, River group, Drainage area (mi²), Width (10 m pixels), Turbidity, Dissolved oxygen, Chlorophyll fluorescence]
+  class_header: [Turbidity class, Regulation, Flow regime, Cloud class]
+regimes_document:
+  small_mark: fewer than 30 rows
+  label_a: A
+  label_b: B
+  header_a: [Side, Learner, Rows, Groups with rows, Log error Full (95% interval), Log error R (95% interval), δ (95% interval), Bias Full (95% interval), Bias R (95% interval), Dropped replicates, Minimum rows per replicate, 5th percentile of rows per replicate]
+  header_b: [Decile, Observed turbidity (FNU), Learner, Rows, Log error Full, Log error R, δ, Bias Full, Bias R, Flag]
+oot_document:
+  pooled_statistic: pooled over all rows
+  header: [Target, Scenario, Test rows 2025, Test rows 2026, River groups, Groups included, Groups under 30 rows, Random forest mean δ (95% interval), Random forest gain, Random forest pooled δ, Gradient boosting mean δ (95% interval), Gradient boosting gain, Gradient boosting pooled δ, Agreement with cross-validation (random forest)]
+software:
+  platform: linux
+  not_recorded: not recorded
+  operating_system_label: Operating system
+  operating_system_source: Section 2.11
+  recorded_source: run records
+  both_source: run records and uv.lock
+  lock_source: uv.lock
+  computers:
+    laptop:
+      operating_system: Debian Linux (Windows Subsystem for Linux)
+    desktop:
+      operating_system: Debian Linux
+      versions_from: [headline, provenance.json]
+  libraries:
+    - {name: scikit-learn, lock: scikit-learn}
+    - {name: Optuna, lock: optuna}
+    - {name: NumPy, lock: numpy}
+    - {name: pandas, lock: pandas}
+    - {name: SciPy, lock: scipy}
+    - {name: pyarrow, lock: pyarrow}
+    - {name: joblib, lock: joblib}
+    - {name: earthengine-api, lock: earthengine-api}
+    - {name: dataretrieval, lock: dataretrieval}
+    - {name: geopandas, lock: geopandas}
+    - {name: rasterio, lock: rasterio}
+    - {name: pynhd, lock: pynhd}
+    - {name: PyYAML, lock: pyyaml}
+    - {name: Matplotlib, lock: matplotlib}
+    - {name: pytest, lock: pytest}
+    - {name: Ruff, lock: ruff}
+  hash_sources:
+    file: file checked against this hash in the build
+    list: checksum list checked against this hash in the build
+    field: recorded in the out-of-time scoring provenance
+    none: no checksum list found in the output folder
+  records:
+    - {record: Model-run plan file, file: data/interim/validation_runner/runs/models_v1/plan.csv, kind: file, source: runner/plan.csv}
+    - {record: Headline outcome file, file: data/interim/gate_b_scoring/models_v1/labels.csv, kind: file, source: headline/labels.csv}
+    - {record: Out-of-time ledger, file: out-of-time ledger of the run, kind: field, source: oot_scoring/provenance.json, field: ledger_sha256}
+    - {record: Out-of-time run checksum list, file: sha256sums.txt of the out-of-time run, kind: field, source: oot_scoring/provenance.json, field: run_checksums_sha256}
+    - {record: Out-of-time scoring provenance, file: data/interim/out_of_time_scoring/oot_v1/provenance.json, kind: file, source: oot_scoring/provenance.json}
+    - {record: Sensitivity outputs checksum list (kept beside the folder), file: rivwq_CC/hash_lists/sensitivity_v1_sha256_20261207.txt, kind: list, source: sensitivity}
+    - {record: Ladder outputs checksum list, file: data/interim/ladder_scoring/ladder_v1_sha256.txt, kind: list, source: ladder}
+    - {record: Extension E1 checksum list, file: data/interim/extension/ext_v1/e1/sha256sums.txt, kind: list, source: e1}
+    - {record: Extension E2 checksum list, file: data/interim/extension/ext_v1/e2/sha256sums.txt, kind: list, source: e2}
+    - {record: Extension E3 checksum list, file: data/interim/extension/ext_v1/e3/sha256sums.txt, kind: list, source: e3}
+    - {record: Extension E3 out-of-time checksum list, file: data/interim/extension/ext_v1/e3_oot/sha256sums.txt, kind: list, source: e3_oot}
+    - {record: Extension E4 checksum list, file: data/interim/extension/ext_v1/e4/sha256sums.txt, kind: list, source: e4}
+    - {record: Extension E4 out-of-time checksum list, file: data/interim/extension/ext_v1/e4_oot/sha256sums.txt, kind: list, source: e4_oot}
+    - {record: Extension E5 checksum list, file: data/interim/extension/ext_v1/e5/sha256sums.txt, kind: list, source: e5}
+  availability:
+    - {item: "Operating system, laptop (model fitting)", value: Debian Linux (Windows Subsystem for Linux)}
+    - {item: "Operating system, desktop (scoring)", value: Debian Linux}
+    - {item: Code repository, value: "https://github.com/farzadasgari/rivwq"}
+    - {item: License, value: Apache License 2.0}
+    - {item: Archive of all files produced by the analysis, value: "https://doi.org/10.5281/zenodo.24722566"}
+    - {item: In-situ data, value: USGS Water Data APIs (public)}
+    - {item: Satellite data, value: "Sentinel-2, Cloud Score+ and Global Surface Water through Google Earth Engine"}
+  document:
+    commit_digits: 7
+    label_a: A
+    label_b: B
+    label_c: C
+    label_d: D
+    header_a: [Component, Laptop (model fitting), Desktop (scoring)]
+    header_b: [Tag, Date and time (UTC), Commit, Configuration file and SHA-256]
+    header_c: [Record, SHA-256]
+    header_d: [Item, Value]
+    version_groups: 3
+    shares_a: [0.12, 0.12, 0.093, 0.12, 0.12, 0.093, 0.12, 0.12, 0.093]
+    shares_b: [0.16, 0.14, 0.06, 0.64]
+    shares_c: [0.4, 0.6]
+    shares_d: [0.3, 0.7]
+variables:
+  member_mark: "•"
+  no_membership_roles: [target]
+  band_mean_summary: Band means (sensitivity, medians replaced by means)
+  band_mean_bands: same bands and indices as the medians
+  roles:
+    duplicate: removed duplicate index
+    excluded: excluded on purpose
+    metadata: excluded scene metadata
+    band_mean: optical mean, sensitivity only
+  excluded_names:
+    year: year
+    trend: trend
+    raw_stage: raw stage
+    station_id: station identifier
+    coordinates: coordinates
+    drainage_area: drainage area
+    valid_pixel_share: valid-pixel share
+    pixel_counts: pixel counts
+    spread: spread within the ROI
+    sun_angles: sun angles
+    view_angles: view angles
+  matching:
+    nearest: nearest reading
+    lagged: nearest reading, 24 h earlier
+    optical: ROI median
+    optical_mean: ROI mean
+    date: scene date
+  formulas:
+    sin: "sin(2π·{order}·d/{period})"
+    cos: "cos(2π·{order}·d/{period})"
+    index: "({first} - {second})/({first} + {second})"
+    band: "DN/{divisor}"
+    log_q_spec: "log10(Q/A)"
+    dlogq_24h: "log10 Q(t) - log10 Q(t - 24 h)"
+  document_header: [Variable, Role, USGS code or band, Unit, Model scale, Matching rule, S, S + H, R, O, O + S, Full, Formula, "Missing, turbidity", "Missing, dissolved oxygen", "Missing, chlorophyll fluorescence"]
+  rows:
+    - {key: turbidity, name: turbidity, role: target, source: "63680", unit: FNU, scale: log10 FNU, matching: nearest}
+    - {key: dissolved_oxygen, name: dissolved oxygen, role: target, source: "00300", unit: mg L⁻¹, scale: mg L⁻¹, matching: nearest}
+    - {key: fchl, name: chlorophyll fluorescence, role: target, source: "32320", unit: RFU, scale: RFU, matching: nearest}
+    - {key: doy_sin_1, name: "season, sine 1", role: seasonality (S), unit: none, scale: unchanged, matching: date}
+    - {key: doy_cos_1, name: "season, cosine 1", role: seasonality (S), unit: none, scale: unchanged, matching: date}
+    - {key: doy_sin_2, name: "season, sine 2", role: seasonality (S), unit: none, scale: unchanged, matching: date}
+    - {key: doy_cos_2, name: "season, cosine 2", role: seasonality (S), unit: none, scale: unchanged, matching: date}
+    - {key: log_q_spec, name: specific discharge, role: hydraulics (H), source: "00060", unit: ft³ s⁻¹ mi⁻², scale: log10, matching: nearest}
+    - {key: dlogq_24h, name: 24 h change in discharge, role: hydraulics (H), source: "00060", unit: ft³ s⁻¹, scale: change in log10, matching: lagged}
+    - {key: temp_c, name: water temperature, role: water temperature (T), source: "00010", unit: °C, scale: °C, matching: nearest}
+    - {key: B2, role: optical (O), source: B2, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B3, role: optical (O), source: B3, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B4, role: optical (O), source: B4, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B5, role: optical (O), source: B5, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B6, role: optical (O), source: B6, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B7, role: optical (O), source: B7, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B8, role: optical (O), source: B8, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B8A, role: optical (O), source: B8A, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B11, role: optical (O), source: B11, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B12, role: optical (O), source: B12, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: NDCI, role: optical (O), source: "B5, B4", unit: none, scale: unchanged, matching: optical}
+    - {key: NDTI, role: optical (O), source: "B4, B3", unit: none, scale: unchanged, matching: optical}
+    - {key: NDWI, role: optical (O), source: "B3, B8", unit: none, scale: unchanged, matching: optical}
+    - {key: MNDWI, role: optical (O), source: "B3, B11", unit: none, scale: unchanged, matching: optical}
+    - {key: NDVI, role: optical (O), source: "B8, B4", unit: none, scale: unchanged, matching: optical}
+    - {key: B1, role: "optical, sensitivity only", source: B1, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B9, role: "optical, sensitivity only", source: B9, unit: reflectance, scale: reflectance, matching: optical}
+    - {key: B2_mean, role: "optical mean, sensitivity only", source: B2, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B3_mean, role: "optical mean, sensitivity only", source: B3, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B4_mean, role: "optical mean, sensitivity only", source: B4, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B5_mean, role: "optical mean, sensitivity only", source: B5, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B6_mean, role: "optical mean, sensitivity only", source: B6, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B7_mean, role: "optical mean, sensitivity only", source: B7, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B8_mean, role: "optical mean, sensitivity only", source: B8, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B8A_mean, role: "optical mean, sensitivity only", source: B8A, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B11_mean, role: "optical mean, sensitivity only", source: B11, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: B12_mean, role: "optical mean, sensitivity only", source: B12, unit: reflectance, scale: reflectance, matching: optical_mean}
+    - {key: NDCI_mean, role: "optical mean, sensitivity only", source: "B5, B4", unit: none, scale: unchanged, matching: optical_mean}
+    - {key: NDTI_mean, role: "optical mean, sensitivity only", source: "B4, B3", unit: none, scale: unchanged, matching: optical_mean}
+    - {key: NDWI_mean, role: "optical mean, sensitivity only", source: "B3, B8", unit: none, scale: unchanged, matching: optical_mean}
+    - {key: MNDWI_mean, role: "optical mean, sensitivity only", source: "B3, B11", unit: none, scale: unchanged, matching: optical_mean}
+    - {key: NDVI_mean, role: "optical mean, sensitivity only", source: "B8, B4", unit: none, scale: unchanged, matching: optical_mean}
+columns:
+  file: {meaning: name of the CSV file that holds the column}
+  column: {meaning: column name in that file}
+  meaning: {meaning: what the column holds}
+  unit: {meaning: unit of the column values; empty for text, flags and counts without a unit}
+  additivity_claimed: {meaning: whether the tuning and split parts are stated to add up to the total for this row}
+  additivity_residual: {meaning: total inflation minus the sum of the tuning and split parts, as saved by the ladder scoring, unit: unit of the statistic}
+  aggregation: {meaning: level at which the metric is computed (pooled over rows, per group, per held-out year or mean over years)}
+  agreement_with_cross_validation: {meaning: agreement of the random-forest out-of-time result with the cross-validated conclusion; empty for chlorophyll fluorescence}
+  analysis: {meaning: sensitivity analysis of Text S7; the headline rows are the reference}
+  auc: {meaning: area under the receiver operating characteristic curve, averaged over the learner seeds where defined, unit: none}
+  auc_seeds_averaged: {meaning: learner seeds averaged for the area under the curve, unit: seeds}
+  auc_undefined_seeds: {meaning: learner seeds for which the area under the curve is undefined, unit: seeds}
+  available: {meaning: whether the variant exists at the station (for example the extended ROI only where it is valid)}
+  below_30_effective: {meaning: whether the effective sample size is below 30}
+  below_30_rows: {meaning: whether the group or decile has fewer than 30 rows; such entries enter no summary statistic}
+  best_interior_objective: {meaning: lowest objective among the trials with no parameter within 1% of a bound, unit: squared model-scale unit of the target}
+  best_objective: {meaning: lowest inner-fold objective of the optimization, unit: squared model-scale unit of the target}
+  best_objective_after_10_trials_median: {meaning: median over optimizations of the best objective after 10 trials, unit: squared model-scale unit of the target}
+  best_objective_after_25_trials_median: {meaning: median over optimizations of the best objective after 25 trials, unit: squared model-scale unit of the target}
+  best_objective_after_50_trials_median: {meaning: median over optimizations of the best objective after 50 trials, unit: squared model-scale unit of the target}
+  best_trial_at_bound: {meaning: whether any parameter of the best trial lies within 1% of a search bound}
+  best_trial_number: {meaning: number of the best trial (0 to 49), unit: trial}
+  best_trial_number_max: {meaning: largest best-trial number over the optimizations, unit: trial}
+  best_trial_number_median: {meaning: median best-trial number over the optimizations, unit: trial}
+  bias_fnu: {meaning: mean of predicted minus observed turbidity after back-transforming each seed's prediction as 10 to the power of the prediction without correction, unit: FNU}
+  bias_full: {meaning: mean of predicted minus observed value of Full on the log10 scale, unit: log10 FNU}
+  bias_full_interval_lower: {meaning: lower end of the 95% group-bootstrap interval of the Full bias, unit: log10 FNU}
+  bias_full_interval_upper: {meaning: upper end of the 95% group-bootstrap interval of the Full bias, unit: log10 FNU}
+  bias_r: {meaning: mean of predicted minus observed value of R on the log10 scale, unit: log10 FNU}
+  bias_r_interval_lower: {meaning: lower end of the 95% group-bootstrap interval of the R bias, unit: log10 FNU}
+  bias_r_interval_upper: {meaning: upper end of the 95% group-bootstrap interval of the R bias, unit: log10 FNU}
+  bin_rows: {meaning: calibration rows in each of the five bins, separated by semicolons, unit: rows}
+  block_rule: {meaning: block length of the per-group month-block bootstrap (one-month blocks, or three-month blocks as a sensitivity)}
+  blocks: {meaning: number of time blocks resampled, unit: blocks}
+  bound_gap: {meaning: relative gap between the best trial and the best interior trial, (interior minus best) divided by best, unit: fraction}
+  caveat: {meaning: whether the station carries a caveat assigned before selection}
+  caveat_reason: {meaning: reason for the caveat or for the move to the caveat layer}
+  census_region: {meaning: U.S. Census region of the station}
+  chlorophyll_fluorescence_record_before_2025: {meaning: whether the chlorophyll fluorescence series has at least one year of record before 2025}
+  close_pairs: {meaning: pairs of consecutive matched dates at most 6 days apart used for the lag-1 correlation, unit: pairs}
+  cloud_class: {meaning: descriptive cloud class from the scouting stage; used by no selection rule}
+  commit: {meaning: commit identifier the annotated tag points to}
+  common_group_names: {meaning: groups present in both the sensitivity analysis and the headline}
+  common_groups: {meaning: number of groups present in both the sensitivity analysis and the headline, unit: groups}
+  compared_schemes: {meaning: the two validation schemes whose difference forms the inflation}
+  compared_sets: {meaning: feature sets compared by the decision rule}
+  comparison: {meaning: compared pair of feature set or rating}
+  comparison_role: {meaning: role of the row in the analysis, as labelled by the scoring step (main, secondary, supplement, against Full or against R)}
+  component: {meaning: part of the inflation (total, tuning part or split part)}
+  condition_number: {meaning: condition number of the least-squares design matrix, unit: none}
+  confidence_level: {meaning: nominal level of the interval, unit: fraction}
+  configuration_file: {meaning: configuration file named in the tag message, separated by semicolons when several}
+  coverage: {meaning: share of slots (S3) or of held-out rows (S23, S24) covered, unit: fraction}
+  coverage_estimated: {meaning: whether any coverage value of the station was estimated from daily values or sampled windows}
+  criterion: {meaning: sample-sufficiency criterion or informational check}
+  decile: {meaning: decile of the pooled observed turbidity, 1 lowest, unit: decile}
+  decile_lower_fnu: {meaning: lower edge of the decile of observed turbidity, unit: FNU}
+  decile_upper_fnu: {meaning: upper edge of the decile of observed turbidity, unit: FNU}
+  decomposition: {meaning: weaker validation scheme whose inflation over the headline is decomposed}
+  delta: {meaning: "δ = ln(mean squared error of the feature set / mean squared error of the reference) for one group, station, year, side or decile; negative means a lower error than the reference", unit: none}
+  design: {meaning: validation design of the optimization (headline folds, all-data, or one of the two chlorophyll fluorescence schemes)}
+  design_rank: {meaning: rank of the least-squares design matrix, unit: none}
+  desktop_scoring: {meaning: version on the desktop computer that ran scoring and every step reading out-of-time data}
+  detail: {meaning: address, license or data source}
+  difference: {meaning: sensitivity value minus headline value (S11) or mean of the model minus mean of the reference (S21, S22), unit: unit of the statistic}
+  dissolved_oxygen_estimated_years: {meaning: years whose dissolved oxygen coverage was estimated, separated by semicolons}
+  distinct_dates: {meaning: distinct matched dates of the station and target, unit: dates}
+  distinct_rows_in_pool: {meaning: distinct 2018 to 2024 rows in the pooled calibration, unit: rows}
+  distribution: {meaning: sampling distribution of the searched parameter}
+  drainage_area_sq_mi: {meaning: drainage area of the station, unit: mi²}
+  dropped_replicates: {meaning: bootstrap replicates dropped because they had no row on that side, unit: replicates}
+  effective_sample_size: {meaning: "sum over stations of n(1 − r)/(1 + r) with r the clipped lag-1 correlation", unit: rows}
+  effective_size_status: {meaning: whether the effective sample size is at or above 30 or below 30}
+  eligible_chlorophyll_fluorescence: {meaning: whether the station is eligible for the chlorophyll fluorescence target}
+  eligible_dissolved_oxygen: {meaning: whether the station is eligible for the dissolved oxygen target}
+  eligible_turbidity: {meaning: whether the station is eligible for the turbidity target}
+  evaluable: {meaning: "whether the group is evaluable (at least 30 rows, 10 events and 10 non-events)"}
+  evaluable_groups: {meaning: groups that meet the evaluability rule, unit: groups}
+  events: {meaning: observed events in the rows, unit: rows}
+  excluded_groups: {meaning: groups left out of the mean because they have fewer than 30 rows}
+  excludes_values: {meaning: whether values flagged by the rule are excluded (false means counted only)}
+  extrapolated_rows: {meaning: test rows with log specific discharge outside the training range of the station's rating, unit: rows}
+  extrapolated_share: {meaning: extrapolated rows divided by test rows, unit: fraction}
+  factor: {meaning: setting changed by the counting variant}
+  failed_trials: {meaning: trials that failed, unit: trials}
+  false_alarm_ratio: {meaning: "false alarms divided by predicted events, FP/(TP + FP), averaged over the seeds where defined", unit: none}
+  false_alarm_ratio_seeds_averaged: {meaning: learner seeds averaged for the false-alarm ratio, unit: seeds}
+  false_alarm_ratio_undefined_seeds: {meaning: learner seeds with no predicted event, for which the false-alarm ratio is undefined, unit: seeds}
+  feature_set: {meaning: feature set, floor or retrieval form scored in the row}
+  file_path: {meaning: file whose SHA-256 hash is listed, as a repository path or a description}
+  fixed_value: {meaning: value of a fixed parameter or of a tuning budget setting}
+  flagged_values: {meaning: values flagged by the rule at this level, station and parameter, unit: values}
+  flow_regime: {meaning: descriptive flow regime class from the scouting stage; used by no selection rule}
+  fold_class: {meaning: whether the optimization belongs to the headline folds or to another design}
+  form: {meaning: recalibrated retrieval form}
+  formula: {meaning: formula of the predictor (d is the day of year of the UTC scene date; Q discharge; A drainage area; DN digital number)}
+  gain: {meaning: "1 − exp(δ) of the row (mean δ, pooled δ or inflation statistic as stated)", unit: none}
+  gain_gradient_boosting: {meaning: gain of the gradient boosting evidence, unit: none}
+  gain_random_forest: {meaning: gain of the random forest evidence, unit: none}
+  gain_threshold_sensitivity: {meaning: gain threshold of the sensitivity version of the decision rule, unit: none}
+  gauge_near_water: {meaning: whether surface water lies near the gauge (descriptive flag)}
+  governing_outcome: {meaning: less favorable outcome of the two units, which governs the wording}
+  group_match_rule: {meaning: rule that pairs a sensitivity group with a headline group}
+  grouping: {meaning: grouping of stations into held-out groups}
+  groups: {meaning: groups used in the mean, separated by semicolons}
+  groups_below_30_rows: {meaning: groups with fewer than 30 test rows, which are shown and flagged and leave the mean}
+  groups_in_every_scheme: {meaning: groups included in every scheme of the decomposition, unit: groups}
+  groups_included: {meaning: groups that enter the mean, unit: groups}
+  groups_included_gradient_boosting: {meaning: groups that enter the gradient boosting evidence, unit: groups}
+  groups_included_random_forest: {meaning: groups that enter the random forest evidence, unit: groups}
+  groups_model_higher: {meaning: groups in which the model value is higher than the reference value, unit: groups}
+  groups_more_than_0_05_below_level: {meaning: groups whose coverage is more than 0.05 below the nominal level (descriptive count), unit: groups}
+  groups_resampled: {meaning: groups drawn in each bootstrap replicate, unit: groups}
+  groups_undefined: {meaning: evaluable groups in which the metric is undefined, unit: groups}
+  groups_used: {meaning: groups that enter the mean of the metric, unit: groups}
+  groups_with_all_data_hyperparameters: {meaning: groups scored with the all-data hyperparameters}
+  groups_with_rows: {meaning: groups with at least one row on that side, unit: groups}
+  groups_won: {meaning: groups in which the model has a lower mean squared error than the reference, unit: groups}
+  groups_won_gradient_boosting: {meaning: groups won by Full with gradient boosting, unit: groups}
+  groups_won_random_forest: {meaning: groups won by Full with random forest, unit: groups}
+  hash_source: {meaning: where the hash comes from and how the build checked it}
+  headline_model: {meaning: headline feature set matched to the sensitivity model}
+  headline_reference: {meaning: headline reference matched to the sensitivity reference}
+  headline_value: {meaning: value of the statistic in the headline on the common groups, unit: unit of the statistic}
+  held_out_fold: {meaning: held-out group, station or year of the fold; all 2018 to 2024 rows for the all-data design}
+  held_out_group: {meaning: held-out river group of the outer fold}
+  held_out_rows: {meaning: held-out rows scored, unit: rows}
+  held_out_rows_blend: {meaning: held-out rows in the linear blend range of the switching form, unit: rows}
+  held_out_rows_near_infrared_branch: {meaning: held-out rows on the near-infrared branch of the switching form, unit: rows}
+  held_out_rows_red_branch: {meaning: held-out rows on the red branch of the switching form, unit: rows}
+  held_out_year: {meaning: held-out year, or the mean over included years}
+  hit_rate: {meaning: "detected events divided by observed events, TP/(TP + FN), averaged over the seeds where defined", unit: none}
+  hit_rate_seeds_averaged: {meaning: learner seeds averaged for the hit rate, unit: seeds}
+  hit_rate_undefined_seeds: {meaning: learner seeds for which the hit rate is undefined, unit: seeds}
+  huc4_basin: {meaning: 4-digit hydrologic unit code of the station's basin}
+  hyperparameter: {meaning: searched or fixed learner parameter, or tuning budget setting}
+  in_full: {meaning: whether the predictor belongs to Full}
+  in_o: {meaning: whether the predictor belongs to O}
+  in_o_plus_s: {meaning: whether the predictor belongs to O + S}
+  in_r: {meaning: whether the predictor belongs to R}
+  in_s: {meaning: whether the predictor belongs to S}
+  in_s_plus_h: {meaning: whether the predictor belongs to S + H}
+  included: {meaning: whether the entry has at least 30 rows and enters summary statistics}
+  included_groups: {meaning: groups that enter the mean, separated by semicolons}
+  intercept: {meaning: fitted intercept of the retrieval form, unit: log10 FNU}
+  interior_trials: {meaning: trials with no parameter within 1% of a bound, unit: trials}
+  interval_lower: {meaning: lower end of the 95% interval of the row's δ or statistic, unit: unit of the statistic}
+  interval_lower_gradient_boosting: {meaning: lower end of the 95% interval of the gradient boosting mean δ, unit: none}
+  interval_lower_random_forest: {meaning: lower end of the 95% interval of the random forest mean δ, unit: none}
+  interval_upper: {meaning: upper end of the 95% interval of the row's δ or statistic, unit: unit of the statistic}
+  interval_upper_gradient_boosting: {meaning: upper end of the 95% interval of the gradient boosting mean δ, unit: none}
+  interval_upper_random_forest: {meaning: upper end of the 95% interval of the random forest mean δ, unit: none}
+  item: {meaning: availability item}
+  jackknife_least_negative_mean_delta: {meaning: largest (least negative) mean δ after leaving out any one group, unit: none}
+  jackknife_least_negative_mean_delta_random_forest: {meaning: largest mean δ of the random forest evidence after leaving out any one group, unit: none}
+  lag1_correlation: {meaning: Pearson correlation of target values on consecutive matched dates at most 6 days apart, unit: none}
+  lag1_correlation_min: {meaning: smallest station lag-1 correlation, unit: none}
+  lag1_correlation_median: {meaning: median station lag-1 correlation, unit: none}
+  lag1_correlation_max: {meaning: largest station lag-1 correlation, unit: none}
+  lag1_correlation_pair_weighted: {meaning: lag-1 correlation pooled over stations with each station weighted by its close pairs, unit: none}
+  lag1_correlation_clipped_pair_weighted: {meaning: pair-weighted lag-1 correlation of the clipped station values, unit: none}
+  stations_included: {meaning: stations counted (primary stations, or all 24 stations)}
+  rows_complete_for_full: {meaning: station-days of the modeling table complete for every Full predictor (the rows used in models), unit: rows}
+  rows_complete_without_24h_change: {meaning: station-days complete for Full without the 24 h discharge change (the rows of that sensitivity analysis), unit: rows}
+  lag1_correlation_clipped: {meaning: lag-1 correlation clipped to 0 to 0.99 for the effective sample size, unit: none}
+  lake_or_estuary_flag: {meaning: whether water covers 0.40 or more of the 2 km circle (descriptive flag)}
+  laptop_model_fitting: {meaning: version on the laptop that fitted every model}
+  largest_group: {meaning: group with the largest share of rows}
+  largest_group_share: {meaning: rows of the largest group divided by pooled rows, unit: fraction}
+  largest_repeat_of_a_row: {meaning: largest number of times one 2018 to 2024 row enters the pooled calibration, unit: times}
+  layer: {meaning: station layer (primary or caveat)}
+  leakier_scheme: {meaning: the leakier scheme of the compared pair}
+  learner: {meaning: learner; empty for the floors and ratings}
+  learning_rate_at_lower_bound: {meaning: optimizations with learning rate at the lower bound, unit: optimizations}
+  learning_rate_at_upper_bound: {meaning: optimizations with learning rate at the upper bound, unit: optimizations}
+  less_leaky_scheme: {meaning: the less leaky scheme of the compared pair}
+  log10_drainage_area: {meaning: log10 of the drainage area in mi², unit: log10 mi²}
+  log10_width_pixels: {meaning: log10 of the river width in 10 m pixels, unit: log10 pixels}
+  log_error_full: {meaning: mean squared error of Full on the log10 scale, unit: (log10 FNU)²}
+  log_error_full_interval_lower: {meaning: lower end of the 95% group-bootstrap interval of the Full log error, unit: (log10 FNU)²}
+  log_error_full_interval_upper: {meaning: upper end of the 95% group-bootstrap interval of the Full log error, unit: (log10 FNU)²}
+  log_error_r: {meaning: mean squared error of R on the log10 scale, unit: (log10 FNU)²}
+  log_error_r_interval_lower: {meaning: lower end of the 95% group-bootstrap interval of the R log error, unit: (log10 FNU)²}
+  log_error_r_interval_upper: {meaning: upper end of the 95% group-bootstrap interval of the R log error, unit: (log10 FNU)²}
+  lower_bound: {meaning: lower bound of the search range}
+  macro_skill: {meaning: mean over included groups of the per-group skill against the reference, unit: none}
+  mae: {meaning: mean absolute error, unit: metric unit of the row}
+  mae_fnu: {meaning: mean absolute error after back-transforming each seed's prediction without correction, unit: FNU}
+  matching_rule: {meaning: rule that pairs the variable with the scene}
+  max_features_at_lower_bound: {meaning: optimizations with max_features at the lower bound, unit: optimizations}
+  max_features_at_upper_bound: {meaning: optimizations with max_features at the upper bound, unit: optimizations}
+  max_iter_at_lower_bound: {meaning: optimizations with max_iter at the lower bound, unit: optimizations}
+  max_iter_at_upper_bound: {meaning: optimizations with max_iter at the upper bound, unit: optimizations}
+  max_leaf_nodes_at_lower_bound: {meaning: optimizations with max_leaf_nodes at the lower bound, unit: optimizations}
+  max_leaf_nodes_at_upper_bound: {meaning: optimizations with max_leaf_nodes at the upper bound, unit: optimizations}
+  mean_coverage_over_groups: {meaning: mean coverage over the included groups, unit: fraction}
+  mean_delta: {meaning: mean δ over the included groups (pooled δ over all rows where the statistic column says so), unit: none}
+  mean_delta_gradient_boosting: {meaning: mean δ of Full against R with gradient boosting, unit: none}
+  mean_delta_random_forest: {meaning: mean δ of Full against R with random forest, unit: none}
+  mean_model: {meaning: mean of the metric for the model over the groups used, unit: none}
+  mean_reference: {meaning: mean of the metric for the reference over the groups used, unit: none}
+  mean_width: {meaning: mean interval width, unit: model-scale unit of the target (log10 FNU or mg L⁻¹)}
+  mean_width_full: {meaning: mean interval width of Full, unit: model-scale unit of the target (log10 FNU or mg L⁻¹)}
+  mean_width_r: {meaning: mean interval width of R, unit: model-scale unit of the target (log10 FNU or mg L⁻¹)}
+  median_group_skill: {meaning: median over included groups of the per-group skill, unit: none}
+  method: {meaning: interval method (binned by five equal-count bins of the predicted value, or unbinned)}
+  metric: {meaning: event-detection metric}
+  metric_unit: {meaning: unit of the error metrics of the row}
+  min_samples_leaf_at_lower_bound: {meaning: optimizations with min_samples_leaf at the lower bound, unit: optimizations}
+  min_samples_leaf_at_upper_bound: {meaning: optimizations with min_samples_leaf at the upper bound, unit: optimizations}
+  minimum_rows: {meaning: minimum rows for numbers to be reported, unit: rows}
+  missing_chlorophyll_fluorescence_rows: {meaning: rows of the chlorophyll fluorescence modeling table with a missing value of the predictor, unit: rows}
+  missing_dissolved_oxygen_rows: {meaning: rows of the dissolved oxygen modeling table with a missing value of the predictor, unit: rows}
+  missing_turbidity_rows: {meaning: rows of the turbidity modeling table with a missing value of the predictor, unit: rows}
+  model: {meaning: feature set or rating whose error is compared with the reference}
+  model_kind: {meaning: learner-based feature set or floor}
+  model_scale: {meaning: scale on which the variable enters the models}
+  model_worse_than_reference: {meaning: whether the mean δ is positive, so that the model has a higher error than the reference}
+  mse_feature_set: {meaning: mean squared error of the feature set or floor on the model scale, unit: squared model-scale unit of the target}
+  mse_full: {meaning: mean squared error of Full on the model scale, unit: squared model-scale unit of the target}
+  mse_model: {meaning: mean squared error of the model on the model scale, unit: squared model-scale unit of the target}
+  mse_r: {meaning: mean squared error of R on the model scale, unit: squared model-scale unit of the target}
+  mse_reference: {meaning: mean squared error of the reference on the model scale, unit: squared model-scale unit of the target}
+  n_estimators_at_lower_bound: {meaning: optimizations with n_estimators at the lower bound, unit: optimizations}
+  n_estimators_at_upper_bound: {meaning: optimizations with n_estimators at the upper bound, unit: optimizations}
+  nash_sutcliffe_efficiency: {meaning: Nash–Sutcliffe efficiency on the raw scale, unit: none}
+  nominal_level: {meaning: nominal coverage level of the interval, unit: fraction}
+  non_events: {meaning: rows without an observed event, unit: rows}
+  optimizations: {meaning: Bayesian optimizations in the row, unit: optimizations}
+  optimizations_with_bound_hit: {meaning: optimizations with any parameter of the best trial within 1% of a bound, unit: optimizations}
+  option_role: {meaning: role of the rating option (main or supplement)}
+  outcome_one_row_per_overpass: {meaning: outcome under the one-row-per-overpass unit}
+  outcome_scene_level: {meaning: outcome under the scene-level unit}
+  overlap_slots: {meaning: slots covered by two sensors at once, counted once, unit: slots}
+  parameter: {meaning: USGS parameter name}
+  parameter_code: {meaning: USGS parameter code}
+  parameter_kind: {meaning: searched parameter, fixed parameter or tuning budget setting}
+  passes_2025_turbidity_rule: {meaning: whether 2025 turbidity coverage is at least 0.80}
+  passes_training_year_rule: {meaning: whether at least three years from 2018 to 2024 pass the coverage rule with estimated years treated as missing}
+  passes_width_rule: {meaning: whether the river is at least 10 pixels wide}
+  period: {meaning: period of the counts}
+  pool_rows: {meaning: rows in the calibration pool, unit: rows}
+  pooled_coverage: {meaning: coverage pooled over all held-out or test rows, unit: fraction}
+  pooled_delta: {meaning: δ pooled over all rows of the row's set (secondary statistic), unit: none}
+  pooled_mean_width: {meaning: mean interval width pooled over all rows, unit: model-scale unit of the target (log10 FNU or mg L⁻¹)}
+  pooled_skill: {meaning: skill computed on all rows pooled (secondary statistic), unit: none}
+  predictors: {meaning: predictors in the feature set, unit: predictors}
+  provisional_readings: {meaning: quality-controlled readings with provisional approval status, unit: readings}
+  provisional_share: {meaning: provisional readings divided by readings, unit: fraction}
+  qc_level: {meaning: quality-control level}
+  qc_levels: {meaning: quality-control levels at which the rule applies}
+  r_squared: {meaning: coefficient of determination, unit: none}
+  rating_option: {meaning: rating baseline option (A, log specific discharge; B, adds four seasonal harmonics)}
+  readings: {meaning: quality-controlled readings at the standard level, unit: readings}
+  record: {meaning: record whose hash is listed}
+  reference: {meaning: reference feature set, floor or form of the comparison}
+  regulated: {meaning: regulation indicator (1 regulated; 0 free-flowing or mixed), unit: none}
+  regulation: {meaning: descriptive regulation class from the scouting stage; used by no selection rule}
+  replicate_rows_5th_percentile: {meaning: 5th percentile of rows per bootstrap replicate on that side, unit: rows}
+  replicate_rows_minimum: {meaning: minimum rows per bootstrap replicate on that side, unit: rows}
+  replicates: {meaning: bootstrap replicates drawn, unit: replicates}
+  river_group: {meaning: river group of Text S1 (or of the grouping named in the row)}
+  river_groups: {meaning: river groups with rows, unit: groups}
+  river_name: {meaning: short river name}
+  rmse: {meaning: root mean squared error, unit: metric unit of the row}
+  rmse_fnu: {meaning: root mean squared error after back-transforming each seed's prediction without correction, unit: FNU}
+  row_set: {meaning: rows scored (all scenario rows, or rows with a rating)}
+  rows_2018_2024: {meaning: rows in 2018 to 2024 under the row's unit or variant, unit: rows}
+  rows_2025_onward: {meaning: rows from 1 January 2025 onward under the row's unit, unit: rows}
+  rows_at_threshold: {meaning: rows at exactly 200 FNU, counted above, unit: rows}
+  rows_compared_with_headline: {meaning: whether the sensitivity uses the same rows as the headline}
+  rows_differ_from_headline: {meaning: marks analyses whose rows differ from the headline rows}
+  rows_dropped_2018_2024: {meaning: rows removed by the collapse to one row per station, UTC date and target in 2018 to 2024, unit: rows}
+  rows_dropped_2025_onward: {meaning: rows removed by the collapse from 2025 onward, unit: rows}
+  rows_with_rating: {meaning: test rows with a fitted rating, unit: rows}
+  rows_without_approval_code: {meaning: test rows whose target reading has no approval code, unit: rows}
+  rows_without_rating: {meaning: test rows without a fitted rating, unit: rows}
+  rule: {meaning: quality-control rule}
+  rule_outcome_gradient_boosting: {meaning: outcome of the decision rule applied to gradient boosting}
+  rule_outcome_random_forest: {meaning: outcome of the decision rule applied to random forest}
+  rule_outcome_with_gain_threshold_sensitivity: {meaning: outcome of the decision rule with the sensitivity gain threshold}
+  scale: {meaning: scale of the error metrics (log10 or raw)}
+  scenario: {meaning: out-of-time scenario}
+  scene_rows_passing_quality_control: {meaning: scene rows with a reading that passes quality control at the standard level (matched rows), unit: rows}
+  scenes_extracted: {meaning: scenes extracted for the station, unit: scenes}
+  scenes_with_reading: {meaning: valid scenes with a reading within the matching tolerance, unit: scenes}
+  scenes_with_valid_pixels: {meaning: scenes with a valid-pixel share of at least 0.5 in the reach ROI, unit: scenes}
+  scheme: {meaning: validation scheme}
+  seed: {meaning: learner seed, unit: none}
+  seeds_averaged: {meaning: learner seeds averaged, unit: seeds}
+  seeds_combined: {meaning: learner seeds combined in the raw-scale metrics, unit: seeds}
+  sensitivity_value: {meaning: value of the statistic in the sensitivity analysis on the common groups, unit: unit of the statistic}
+  sensors: {meaning: sensors joined for the series, unit: sensors}
+  series: {meaning: target or covariate series}
+  setting: {meaning: threshold or setting of the rule}
+  sha256: {meaning: SHA-256 hash; several are separated by semicolons}
+  side: {meaning: side of 200 FNU of the observed turbidity}
+  sign_flip_p_value: {meaning: exact two-sided sign-flip p value of the mean δ, unit: none}
+  sign_flip_p_value_random_forest: {meaning: sign-flip p value of the random forest evidence, unit: none}
+  skill: {meaning: "1 − mean squared error of the feature set / mean squared error of the reference", unit: none}
+  slope: {meaning: fitted slope of the retrieval form, unit: log10 FNU per unit of the transformed reflectance}
+  slot_minutes: {meaning: slot length, the median sampling step of the series, unit: minutes}
+  slots_covered: {meaning: slots holding at least one value that survives the standard quality-control level, unit: slots}
+  slots_expected: {meaning: slots in the calendar year (to 4 November 2026 for 2026), unit: slots}
+  source: {meaning: where the version is recorded}
+  spacecraft: {meaning: Sentinel-2 spacecraft of the test rows}
+  split_seed: {meaning: split seed of the random 5-fold scheme; empty for other schemes, unit: none}
+  split_seed_summary: {meaning: summary over the five split seeds, or the seed itself}
+  state: {meaning: U.S. state of the station}
+  station_days_2018_2024: {meaning: distinct station-days in 2018 to 2024 (one row per station, UTC date and target), unit: station-days}
+  station_days_2025_onward: {meaning: distinct station-days from 1 January 2025 onward, unit: station-days}
+  station_name: {meaning: USGS station name}
+  station_number: {meaning: USGS station number}
+  stations: {meaning: stations in the row, unit: stations}
+  stations_with_effective_size: {meaning: stations with an effective sample size, unit: stations}
+  statistic: {meaning: statistic of the row}
+  tag_name: {meaning: annotated tag of the frozen step}
+  tagged_utc: {meaning: date and time of the tag, unit: UTC}
+  target: {meaning: target variable}
+  test_rows: {meaning: out-of-time test rows (S13 to S16, S22, S24) or held-out rows of the form, unit: rows}
+  test_rows_2025: {meaning: test rows in 2025, unit: rows}
+  test_rows_2026: {meaning: test rows in 2026 (to 3 November), unit: rows}
+  threshold: {meaning: event threshold (turbidity at or above; dissolved oxygen below), unit: see threshold_unit}
+  threshold_fnu: {meaning: turbidity threshold that splits the sides, unit: FNU}
+  threshold_rule: {meaning: threshold of the criterion as written before any matched count was read}
+  threshold_unit: {meaning: unit of the event threshold}
+  training_note: {meaning: note on the training rows of the spacecraft}
+  training_rows: {meaning: outer-training rows used to fit the form, unit: rows}
+  training_rows_blend: {meaning: training rows in the linear blend range of the switching form, unit: rows}
+  training_rows_near_infrared_branch: {meaning: training rows on the near-infrared branch of the switching form, unit: rows}
+  training_rows_red_branch: {meaning: training rows on the red branch of the switching form, unit: rows}
+  training_years_chlorophyll_fluorescence: {meaning: years 2018 to 2024 that pass the coverage rule for chlorophyll fluorescence, unit: years}
+  training_years_dissolved_oxygen: {meaning: years 2018 to 2024 that pass the coverage rule for dissolved oxygen, unit: years}
+  training_years_estimated_as_missing: {meaning: years 2018 to 2024 that pass the coverage rule with estimated years treated as missing, unit: years}
+  training_years_turbidity: {meaning: years 2018 to 2024 that pass the coverage rule for turbidity, unit: years}
+  trial_seconds_max: {meaning: largest trial duration, unit: s}
+  trial_seconds_median: {meaning: median trial duration, unit: s}
+  trial_seconds_p95: {meaning: 95th percentile of trial duration, unit: s}
+  trial_seconds_total: {meaning: summed trial duration, unit: s}
+  turbidity_class: {meaning: descriptive turbidity class from the scouting stage; used by no selection rule}
+  turbidity_coverage_2025: {meaning: turbidity coverage in 2025 used by the screening rule, unit: fraction}
+  turbidity_estimated_years: {meaning: years whose turbidity coverage was estimated, separated by semicolons}
+  unbounded_half_widths: {meaning: intervals with an unbounded half-width, unit: intervals}
+  under_5_pixels: {meaning: whether the river is under 5 pixels wide, which excluded the station from the start}
+  unit_of_analysis: {meaning: unit of the counts (scene-level, one row per overpass, or one row per datatake)}
+  upper_bound: {meaning: upper bound of the search range}
+  upper_bound_if_stations_dependent: {meaning: whether the effective size is an upper bound when stations are dependent}
+  usgs_code_or_band: {meaning: USGS parameter code or Sentinel-2 band}
+  value: {meaning: value of the statistic named in the statistic column, unit: unit of the statistic}
+  value_one_row_per_overpass: {meaning: value under the one-row-per-overpass unit, unit: as in the criterion}
+  value_scene_level: {meaning: value under the scene-level unit, unit: as in the criterion}
+  value_type: {meaning: integer or real search range}
+  values: {meaning: values in the station-year files of the station and parameter, unit: values}
+  variable: {meaning: target, predictor or excluded variable}
+  variable_role: {meaning: role of the variable}
+  variable_unit: {meaning: unit of the variable as measured or computed}
+  variance_observed: {meaning: variance of the observed values, unit: squared metric unit of the row}
+  variant: {meaning: level of the changed setting}
+  version: {meaning: version of the effective sample size (from raw targets or from out-of-group residuals of R)}
+  water_share_of_circle: {meaning: share of the 2 km circle covered by water, unit: fraction}
+  width_pixels: {meaning: river width estimated from Global Surface Water, in 10 m Sentinel-2 pixels, unit: pixels}
+  width_ratio_full_to_r: {meaning: mean width of Full divided by mean width of R, unit: none}
+  worst_group: {meaning: group with the highest δ of the model against the reference}
+  worst_group_delta: {meaning: δ of the worst group, unit: none}
+  worst_group_held_out_rows: {meaning: held-out rows of the worst group, unit: rows}
+  worst_group_skill: {meaning: skill of the worst group, unit: none}
+  year: {meaning: calendar year (UTC)}
