@@ -1574,7 +1574,7 @@ sufficiency:
     largest_group_share: largest group share
     stations_with_30_rows: stations with at least 30 rows
     overall: all criteria
-    regime_rows: "informational: rows at or above 200 FNU"
+    regime_rows: "informational: rows above 200 FNU"
     approved_rows: "informational: approved-only rows, 2025 onward"
   thresholds:
     pooled_rows: "met at {go_pooled_min_rows} or more; not met below {no_go_pooled_below_rows}"
